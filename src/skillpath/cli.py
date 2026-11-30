@@ -82,20 +82,8 @@ def main(argv: list[str] | None = None) -> int:
                              "reject" if args.reject else "approve", args.comment)
         print(f"PLAN-{k} v{args.version}: {'REJECTED' if args.reject else 'APPROVED'} by {args.as_role}:{args.approver}")
     elif args.cmd == "view":
-        from skillpath.common.io import read_json
-        from skillpath.common.rbac import view
-        k = key(args.employee_id)
-        prof = read_json(config.SILVER / "profiles" / f"{k}.json")
-        sched = read_json(config.SILVER / "schedules" / f"{k}.json")
-        with oltp.connect() as con:
-            pii = dict(con.execute("SELECT full_name, email, phone FROM pii_vault WHERE employee_key=?", (k,)).fetchone())
-        rec = {**pii, "employee_key": k, "track": prof["track"],
-               "interview_feedback": prof["evidence"] if prof["track"] == "onboarding" else None,
-               "feedback_360": prof["evidence"] if prof["track"] == "promotion" else None,
-               "appraisals": prof["appraisals"],
-               "promotion_committee_notes": prof["restricted"].get("promotion_committee_notes"),
-               "calendar": sched["calendar"], "plan": oltp.active_plan(k) and f"PLAN-{k} (active)"}
-        print(json.dumps(view({k2: v2 for k2, v2 in rec.items() if v2 is not None}, args.as_role), indent=2))
+        from skillpath.services import role_view
+        print(json.dumps(role_view(args.employee_id, args.as_role), indent=2))
     elif args.cmd == "search":
         from skillpath.storage.vector import VectorStore
         for h in VectorStore.load().search(args.query, k=5):

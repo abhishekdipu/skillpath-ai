@@ -8,6 +8,8 @@ dependencies = [
   "pydantic>=2.6",
   "duckdb>=1.0",
   "pyyaml>=6.0",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
 ]
 
 [dependency-groups]
@@ -15,6 +17,7 @@ dev = ["pytest>=8.0"]
 
 [project.scripts]
 skillpath = "skillpath.cli:main"
+skillpath-api = "skillpath.api.app:main"
 
 [build-system]
 requires = ["hatchling"]

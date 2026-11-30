@@ -1,0 +1,305 @@
+{
+  "plan_id": "PLAN-EK-eab303c947",
+  "version": 3,
+  "parent_version": 2,
+  "employee_key": "EK-eab303c947",
+  "record_id": "REC-2002",
+  "track": "promotion",
+  "track_label": "Internal Promotion",
+  "target": "ROLE-TL",
+  "created_at": "2026-11-30T18:49:17.638466+00:00",
+  "trigger": "UI-T1",
+  "status": "PENDING_APPROVAL",
+  "approval_required_from": "reporting_manager",
+  "plan_start": "2026-12-07",
+  "capacity": {
+    "baseline_hours_per_week": 5,
+    "calendar": [
+      {
+        "type": "shift_duty",
+        "start": "2027-01-04",
+        "end": "2027-01-10",
+        "hours_per_week": 3,
+        "source": "roster"
+      },
+      {
+        "type": "client_travel",
+        "start": "2026-12-21",
+        "end": "2027-01-03",
+        "hours_per_week": 1,
+        "source": "travel_desk",
+        "event_id": "EVT-002"
+      },
+      {
+        "type": "approved_leave",
+        "start": "2027-01-11",
+        "end": "2027-01-15",
+        "hours_per_week": 0.0,
+        "source": "ui",
+        "event_id": "UI-T1"
+      }
+    ],
+    "fallback_used": false
+  },
+  "gap_summary": {
+    "jd_match_score": 0.8095,
+    "skill_gaps": {
+      "incident_mgmt": 3,
+      "mentoring": 1,
+      "project_planning": 1,
+      "stakeholder_mgmt": 1,
+      "system_design": 1
+    },
+    "unsaid_skills": [
+      "incident_mgmt"
+    ],
+    "requirement_source": {
+      "code_review": "formal",
+      "incident_mgmt": "unsaid",
+      "java": "formal",
+      "mentoring": "formal",
+      "project_planning": "formal",
+      "stakeholder_mgmt": "formal",
+      "system_design": "formal"
+    },
+    "uncovered_skills": []
+  },
+  "items": [
+    {
+      "seq": 1,
+      "module_id": "M09",
+      "title": "Observability & On-call",
+      "hours": 6,
+      "skills": {
+        "observability": 3,
+        "incident_mgmt": 3
+      },
+      "prerequisites": [],
+      "priority": "core",
+      "reason": "gap:incident_mgmt (0->3)",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-14",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Build a Grafana panel for pipeline freshness and handle a simulated P2 incident using the runbook.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-SRE-01"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2026-12-16",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 2,
+      "module_id": "M11",
+      "title": "Stakeholder Management",
+      "hours": 5,
+      "skills": {
+        "stakeholder_mgmt": 3
+      },
+      "prerequisites": [],
+      "priority": "supplementary",
+      "reason": "gap:stakeholder_mgmt (2->3)",
+      "start_date": "2026-12-15",
+      "end_date": "2026-12-25",
+      "evaluation": {
+        "evaluation_type": "scenario_roleplay",
+        "task": "Run a mock status review with a 'difficult' stakeholder and send a written status update.",
+        "rubric_id": "RB-BEHAV",
+        "rubric_version": "1.2",
+        "criteria": [
+          {
+            "name": "Situation handling",
+            "weight": 0.4
+          },
+          {
+            "name": "Communication clarity",
+            "weight": 0.3
+          },
+          {
+            "name": "Outcome & follow-through",
+            "weight": 0.3
+          }
+        ],
+        "pass_threshold": 65,
+        "reviewers": [
+          {
+            "role": "reporting_manager",
+            "id": "MGR-34"
+          },
+          {
+            "role": "mentor",
+            "id": "MEN-11"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2026-12-29",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 3,
+      "module_id": "M12",
+      "title": "Mentoring & Code Review",
+      "hours": 4,
+      "skills": {
+        "mentoring": 3,
+        "code_review": 4
+      },
+      "prerequisites": [],
+      "priority": "supplementary",
+      "reason": "gap:mentoring (2->3)",
+      "start_date": "2026-12-28",
+      "end_date": "2027-01-08",
+      "evaluation": {
+        "evaluation_type": "scenario_roleplay",
+        "task": "Mentor a junior through one PR and submit three annotated code reviews.",
+        "rubric_id": "RB-BEHAV",
+        "rubric_version": "1.2",
+        "criteria": [
+          {
+            "name": "Situation handling",
+            "weight": 0.4
+          },
+          {
+            "name": "Communication clarity",
+            "weight": 0.3
+          },
+          {
+            "name": "Outcome & follow-through",
+            "weight": 0.3
+          }
+        ],
+        "pass_threshold": 65,
+        "reviewers": [
+          {
+            "role": "reporting_manager",
+            "id": "MGR-34"
+          },
+          {
+            "role": "mentor",
+            "id": "MEN-11"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-01-12",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 4,
+      "module_id": "M13",
+      "title": "Technical Leadership & Planning",
+      "hours": 6,
+      "skills": {
+        "project_planning": 3,
+        "system_design": 4
+      },
+      "prerequisites": [
+        "M10",
+        "M11"
+      ],
+      "priority": "supplementary",
+      "reason": "gap:project_planning (2->3)",
+      "start_date": "2027-01-18",
+      "end_date": "2027-01-25",
+      "evaluation": {
+        "evaluation_type": "scenario_roleplay",
+        "task": "Plan a two-sprint delivery with estimates, risks and a design sign-off, and present it to the panel.",
+        "rubric_id": "RB-BEHAV",
+        "rubric_version": "1.2",
+        "criteria": [
+          {
+            "name": "Situation handling",
+            "weight": 0.4
+          },
+          {
+            "name": "Communication clarity",
+            "weight": 0.3
+          },
+          {
+            "name": "Outcome & follow-through",
+            "weight": 0.3
+          }
+        ],
+        "pass_threshold": 65,
+        "reviewers": [
+          {
+            "role": "reporting_manager",
+            "id": "MGR-34"
+          },
+          {
+            "role": "mentor",
+            "id": "MEN-11"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-01-27",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    }
+  ],
+  "references": [
+    {
+      "doc_id": "DOC:MTG-0110",
+      "score": 0.1013,
+      "metadata": {
+        "kind": "meeting_notes",
+        "employee_key": "EK-eab303c947"
+      }
+    }
+  ],
+  "versions": {
+    "rules": "rules-1.0.0",
+    "features": "feat-1.0.0",
+    "catalogue": "cat-2026.11",
+    "rubrics": {
+      "RB-HANDSON": "2.1",
+      "RB-QUIZTASK": "1.4",
+      "RB-BEHAV": "1.2",
+      "RB-DEMO": "1.0"
+    }
+  },
+  "lineage": {
+    "ingest_id": "profiles:case2_promotion",
+    "source_sha256": "2ae230909c50000fe6e8b5720b338dd559ebb10d25d5a708629099f2cc7aa5cd"
+  },
+  "summary": {
+    "modules": 4,
+    "total_hours": 21,
+    "first_start": "2026-12-07",
+    "final_checkpoint": "2027-01-27"
+  },
+  "timeline_status": {
+    "status": "ON_TRACK"
+  }
+}

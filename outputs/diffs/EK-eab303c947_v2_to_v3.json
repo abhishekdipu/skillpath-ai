@@ -1,0 +1,101 @@
+{
+  "event": {
+    "event_id": "UI-T1",
+    "employee_id": "E2002",
+    "type": "approved_leave",
+    "start": "2027-01-11",
+    "end": "2027-01-15",
+    "hours_per_week": 0.0,
+    "source": "ui",
+    "note": ""
+  },
+  "plan_id": "PLAN-EK-eab303c947",
+  "from_version": 2,
+  "to_version": 3,
+  "trigger": "UI-T1",
+  "module_order_unchanged": true,
+  "final_checkpoint": [
+    "2027-01-20",
+    "2027-01-27"
+  ],
+  "plan_slip_days": 7,
+  "timeline_status": [
+    "ON_TRACK",
+    "ON_TRACK"
+  ],
+  "modules": [
+    {
+      "module_id": "M09",
+      "title": "Observability & On-call",
+      "start": [
+        "2026-12-07",
+        "2026-12-07"
+      ],
+      "end": [
+        "2026-12-14",
+        "2026-12-14"
+      ],
+      "checkpoint": [
+        "2026-12-16",
+        "2026-12-16"
+      ],
+      "shift_days": 0,
+      "changed": false
+    },
+    {
+      "module_id": "M11",
+      "title": "Stakeholder Management",
+      "start": [
+        "2026-12-15",
+        "2026-12-15"
+      ],
+      "end": [
+        "2026-12-25",
+        "2026-12-25"
+      ],
+      "checkpoint": [
+        "2026-12-29",
+        "2026-12-29"
+      ],
+      "shift_days": 0,
+      "changed": false
+    },
+    {
+      "module_id": "M12",
+      "title": "Mentoring & Code Review",
+      "start": [
+        "2026-12-28",
+        "2026-12-28"
+      ],
+      "end": [
+        "2027-01-08",
+        "2027-01-08"
+      ],
+      "checkpoint": [
+        "2027-01-12",
+        "2027-01-12"
+      ],
+      "shift_days": 0,
+      "changed": false
+    },
+    {
+      "module_id": "M13",
+      "title": "Technical Leadership & Planning",
+      "start": [
+        "2027-01-11",
+        "2027-01-18"
+      ],
+      "end": [
+        "2027-01-18",
+        "2027-01-25"
+      ],
+      "checkpoint": [
+        "2027-01-20",
+        "2027-01-27"
+      ],
+      "shift_days": 7,
+      "changed": true
+    }
+  ],
+  "latency_ms": 26.71
+}
