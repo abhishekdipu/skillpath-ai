@@ -182,7 +182,12 @@ Each step should leave the tests green and be pushed on its own.
 - [x] **D4 (P2)** Evaluation results capture: an SME records rubric scores, skill lift is computed, and the "skill lift after training" metric becomes real
   ✅ **Done:** stage `s8_evaluation_results`: a designated reviewer records rubric scores; the weighted score is compared with the threshold; a pass records the skills demonstrated, a fail produces a remediation proposal (never a verdict). Skill lift = demonstrated − baseline level. API `POST/GET /api/employees/{id}/evaluations` (`evaluations.submit` / `evaluations.read`); sample results are replayed with `--with-events`; a UI card shows results and lets you record one. Tests.
 - [x] **D5 (P2)** CI: a GitHub Actions workflow running `pytest`, the UI type-check and build, and `dvc repro --dry`
-  ✅ **Done:** `.github/workflows/ci.yml` runs three jobs: backend (pytest + `dvc repro --dry`), frontend (`npm ci`, type-check, build), and contract (regenerated OpenAPI/TS types must match the committed ones).
+  ✅ **Done, and green:** `.github/workflows/ci.yml` runs three jobs:
+  - backend: pytest, a real `dvc repro` from a clean checkout, and a check that `dvc.lock` is unchanged;
+  - frontend: a public-registry lockfile guard, `npm ci`, the type-check and the build;
+  - contract: the regenerated OpenAPI/TS types must match the committed ones.
+
+  Getting it green surfaced three portability fixes: the optional SDK import, `.pyc` files hashed in `dvc.lock`, and a lockfile pointing at an internal npm mirror.
 
 ---
 
