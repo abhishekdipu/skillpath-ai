@@ -27,6 +27,9 @@ CREATE TABLE IF NOT EXISTS online_features (
 CREATE TABLE IF NOT EXISTS events_processed (
   event_id TEXT PRIMARY KEY, employee_key TEXT, type TEXT, processed_at TEXT, latency_ms REAL,
   from_version INTEGER, to_version INTEGER, event_json TEXT);
+CREATE TABLE IF NOT EXISTS evaluation_results (
+  plan_id TEXT, version INTEGER, module_id TEXT, reviewer_id TEXT, reviewer_role TEXT, passed INTEGER,
+  weighted_score REAL, result_json TEXT, recorded_at TEXT, PRIMARY KEY (plan_id, module_id, reviewer_id));
 CREATE TABLE IF NOT EXISTS approvals (
   plan_id TEXT, version INTEGER, approver_role TEXT, approver_id TEXT, decision TEXT, comment TEXT, ts TEXT);
 """
@@ -136,6 +139,21 @@ def record_approval(plan_id: str, version: int, role: str, approver_id: str, dec
         plan["approval"] = {"by_role": role, "by": approver_id, "decision": decision, "comment": comment}
         con.execute("UPDATE plans SET status=?, plan_json=? WHERE plan_id=? AND version=?",
                     (status, json.dumps(plan, default=str), plan_id, version))
+
+
+def record_evaluation(result: dict) -> None:
+    with connect() as con:
+        con.execute("INSERT OR REPLACE INTO evaluation_results VALUES (?,?,?,?,?,?,?,?,?)", (
+            result["plan_id"], result["version"], result["module_id"], result["reviewer_id"], result["reviewer_role"],
+            int(result["passed"]), result["weighted_score"], json.dumps(result, default=str),
+            datetime.now(timezone.utc).isoformat()))
+
+
+def evaluation_results(plan_id: str | None = None) -> list[dict]:
+    with connect() as con:
+        q = "SELECT result_json FROM evaluation_results" + (" WHERE plan_id=?" if plan_id else "") + " ORDER BY recorded_at, rowid"
+        rows = con.execute(q, (plan_id,) if plan_id else ()).fetchall()
+        return [json.loads(r["result_json"]) for r in rows]
 
 
 def write_online_features(employee_key: str, feats: dict, as_of: str, version: str) -> None:

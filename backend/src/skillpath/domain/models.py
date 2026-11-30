@@ -286,6 +286,35 @@ class Diff(Contract):
     event: ScheduleEvent | None = None
 
 
+# ------------------------------------------------------------------ evaluation results (training feedback loop)
+class EvaluationResult(Contract):
+    plan_id: str
+    version: int
+    module_id: str
+    rubric_id: str
+    rubric_version: str
+    scores: dict[str, float]
+    weighted_score: float
+    pass_threshold: int
+    passed: bool
+    reviewer_role: str
+    reviewer_id: str
+    comment: str = ""
+    skills_demonstrated: dict[str, int]          # module levels the learner demonstrated (empty if not passed)
+    next_step: str                               # pass -> sign-off; fail -> remediation proposal (never a verdict)
+
+
+class SkillLift(Contract):
+    employee_key: str
+    plan_id: str
+    modules_total: int
+    modules_evaluated: int
+    modules_passed: int
+    lift_points: int                             # sum over skills of (demonstrated level - baseline level)
+    per_skill: dict[str, dict[str, int]]         # skill -> {"baseline": b, "after": a}
+    results: list[EvaluationResult]
+
+
 # ------------------------------------------------------------------ API read models
 class EmployeeSummary(Contract):
     employee_id: str

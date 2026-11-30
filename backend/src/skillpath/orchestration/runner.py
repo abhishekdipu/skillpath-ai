@@ -45,7 +45,7 @@ def run(fresh: bool = True, with_events: bool = False) -> dict:
     if fresh:
         reset_derived()
     manifest = new_manifest("python", fresh)
-    for name in CORE + (["schedule_events"] if with_events else []):
+    for name in CORE + (["schedule_events", "evaluation_results"] if with_events else []):
         entry = run_stage(name)
         manifest["stages"].append(entry)
         if entry["status"] == "FAILED":

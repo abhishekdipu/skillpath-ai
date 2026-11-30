@@ -1,0 +1,14 @@
+{
+  "result_id": "EVR-003",
+  "employee_id": "E2002",
+  "module_id": "M09",
+  "reviewer_role": "sme_assessor",
+  "reviewer_id": "SME-SRE-01",
+  "scores": {
+    "Functional correctness": 90,
+    "Code / artefact quality": 80,
+    "Operational readiness (tests, logging, runbook)": 85,
+    "Explains design choices": 80
+  },
+  "comment": "Strong incident handling."
+}

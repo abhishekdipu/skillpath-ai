@@ -1,5 +1,5 @@
-import type { ApprovalRequest, ApprovalResult, Diff, Employee, Insights, Manifest, Meta, Plan, Quality,
-  ScheduleEvent, SearchHit } from "./types";
+import type { ApprovalRequest, ApprovalResult, Diff, Employee, EvaluationRequest, EvaluationResult, Insights, Manifest,
+  Meta, Plan, Quality, ScheduleEvent, SearchHit, SkillLift } from "./types";
 import { getSession } from "./session";
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
@@ -33,6 +33,8 @@ export const api = {
   insights: (id: string) => req<Insights>(`/employees/${id}/insights`),
   view: (id: string, role: string) => req<Record<string, unknown>>(`/employees/${id}/view?role=${role}`),
   approve: (id: string, body: ApprovalRequest) => post<ApprovalResult>(`/employees/${id}/approvals`, body),
+  evaluations: (id: string) => req<SkillLift>(`/employees/${id}/evaluations`),
+  recordEvaluation: (id: string, body: EvaluationRequest) => post<EvaluationResult>(`/employees/${id}/evaluations`, body),
   diffs: (id?: string) => req<Diff[]>(`/diffs${id ? `?employee_id=${id}` : ""}`),
   event: (body: ScheduleEvent) => post<Diff>("/events", body),
 };

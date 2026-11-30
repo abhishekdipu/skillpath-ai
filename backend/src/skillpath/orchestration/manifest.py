@@ -93,6 +93,13 @@ def export_samples(dest=None) -> list[str]:
             if (runs[-1].parent / f).exists():
                 shutil.copy(runs[-1].parent / f, dest / "run" / f)
                 copied.append(f"run/{f}")
+    from skillpath.pipeline.s8_evaluation_results.results import EvaluationError, skill_lift
+    for k in sorted(keys):
+        try:
+            write_json(dest / "evaluations" / f"{k}_skill_lift.json", skill_lift(k))
+            copied.append(f"evaluations/{k}_skill_lift.json")
+        except EvaluationError:
+            pass
     gov = settings.paths().governance_out / "fairness_report.json"
     if gov.exists():
         shutil.copy(gov, dest / "fairness_report.json")

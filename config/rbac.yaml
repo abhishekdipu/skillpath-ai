@@ -1,5 +1,5 @@
 # Role-based visibility (DPDP: purpose limitation & data minimisation)
-rbac_version: "rbac-1.1.0"
+rbac_version: "rbac-1.2.0"
 data_classes:
   identity_pii: [full_name, email, phone]
   interview_notes: [interview_feedback]
@@ -30,6 +30,8 @@ api_access:
   events.submit:     [ld_partner, reporting_manager, poc_manager]
   diffs.read:        [ld_partner, reporting_manager, hiring_manager, poc_manager, promotion_committee, employee]
   approvals.submit:  [reporting_manager, poc_manager]     # and only the plan's approval_required_from role
+  evaluations.submit: [sme_assessor, reporting_manager, poc_manager]   # and only a designated reviewer of that module
+  evaluations.read:  [ld_partner, reporting_manager, hiring_manager, poc_manager, promotion_committee, sme_assessor, employee]
   rbac.view_as:      [ld_partner, dpo]
   search.read:       [ld_partner, reporting_manager, hiring_manager, poc_manager, sme_assessor]
 self_scoped_roles: [employee]                              # may only access their own employee_id (X-User)

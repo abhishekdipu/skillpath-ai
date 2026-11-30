@@ -45,6 +45,14 @@ Silver is rebuilt from the source systems on every run, but events happened *aft
 - an on-demand regeneration keeps a shifted deadline;
 - regeneration is **idempotent**: if a newly generated plan has the same content as the active version, no new version is created, so approvals are preserved.
 
+## Post-training evaluation results (stage 8: `pipeline/s8_evaluation_results/`)
+- A **designated reviewer** of the module (e.g. the SME assessor) records a 0–100 score per rubric criterion. Any other role gets 403.
+- The weighted score is compared with the rubric's pass threshold:
+  - **pass:** the module's skill levels are recorded as demonstrated, and the module is signed off;
+  - **fail:** the result is a remediation proposal (the rubric's `on_fail`). It is never an automated verdict on the person.
+- **Skill lift** = Σ over skills (demonstrated level − baseline level), where the baseline is the point-in-time feature snapshot.
+- Sample results replayed by `make run`: E1001 passes M08 (SSIS 0 → 3) and does not yet pass M09; E2002 passes M09; E3003 passes M04.
+
 ## Results (showcase cases, `report/sample_outputs/`)
 
 | Case | Plan v1 | Schedule event | Plan v2 |

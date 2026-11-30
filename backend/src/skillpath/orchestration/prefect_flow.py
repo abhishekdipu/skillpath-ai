@@ -40,7 +40,7 @@ def skillpath_flow(with_events: bool = False, fresh: bool = True) -> dict:
     if fresh:
         reset_derived()
     manifest = new_manifest("prefect", fresh)
-    for name in CORE + (["schedule_events"] if with_events else []):
+    for name in CORE + (["schedule_events", "evaluation_results"] if with_events else []):
         try:
             entry = TASKS[name]()
         except Exception as exc:  # task exhausted its retries

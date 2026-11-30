@@ -39,3 +39,15 @@ def test_schedule_event_contract_rejects_bad_shapes(bad):
 def test_contract_forbids_unknown_fields():
     with pytest.raises(ValueError):
         contract(Plan, {"plan_id": "P", "surprise": True})
+
+
+def test_d4_rubric_scoring():
+    import pytest
+    from skillpath.pipeline.s8_evaluation_results.results import EvaluationError, score
+    rubric = {"pass_threshold": 70, "criteria": [{"name": "a", "weight": 0.6}, {"name": "b", "weight": 0.4}]}
+    assert score(rubric, {"a": 80, "b": 60}) == (72.0, True)
+    assert score(rubric, {"a": 60, "b": 70}) == (64.0, False)
+    with pytest.raises(EvaluationError):
+        score(rubric, {"a": 80})                      # missing criterion
+    with pytest.raises(EvaluationError):
+        score(rubric, {"a": 120, "b": 50})            # out of range

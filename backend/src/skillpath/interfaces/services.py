@@ -107,6 +107,18 @@ def approve(employee_id: str, version: int, role: str, approver: str, decision: 
     return {"plan_id": f"PLAN-{key}", "version": version, "decision": decision}
 
 
+# ---------------- evaluation results (post-training feedback) ----------------
+def record_evaluation(employee_id: str, module_id: str, role: str, reviewer_id: str, scores: dict[str, float],
+                      comment: str = "", version: int | None = None) -> dict:
+    from skillpath.pipeline.s8_evaluation_results.results import record
+    return record(key_for(employee_id), module_id, role, reviewer_id, scores, comment, version)
+
+
+def evaluations(employee_id: str) -> dict:
+    from skillpath.pipeline.s8_evaluation_results.results import skill_lift
+    return skill_lift(key_for(employee_id))
+
+
 # ---------------- insights / features ----------------
 def profile_insights(employee_id: str) -> dict:
     from skillpath.pipeline.s4_feature_store.store import skew_check

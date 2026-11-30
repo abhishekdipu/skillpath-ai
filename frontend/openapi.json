@@ -902,6 +902,171 @@
     }
    }
   },
+  "/api/employees/{employee_id}/evaluations": {
+   "post": {
+    "tags": [
+     "employees"
+    ],
+    "summary": "Record Evaluation",
+    "description": "Post-training feedback: a designated reviewer records rubric scores for one module.",
+    "operationId": "record_evaluation_api_employees__employee_id__evaluations_post",
+    "parameters": [
+     {
+      "name": "employee_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee Id"
+      }
+     },
+     {
+      "name": "x-role",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Caller role (demo-grade, not authentication)",
+       "title": "X-Role"
+      },
+      "description": "Caller role (demo-grade, not authentication)"
+     },
+     {
+      "name": "x-user",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Caller employee id, for self-scoped roles",
+       "title": "X-User"
+      },
+      "description": "Caller employee id, for self-scoped roles"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EvaluationRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvaluationResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "employees"
+    ],
+    "summary": "Evaluations",
+    "operationId": "evaluations_api_employees__employee_id__evaluations_get",
+    "parameters": [
+     {
+      "name": "employee_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee Id"
+      }
+     },
+     {
+      "name": "x-role",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Caller role (demo-grade, not authentication)",
+       "title": "X-Role"
+      },
+      "description": "Caller role (demo-grade, not authentication)"
+     },
+     {
+      "name": "x-user",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Caller employee id, for self-scoped roles",
+       "title": "X-User"
+      },
+      "description": "Caller employee id, for self-scoped roles"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillLift"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/events": {
    "post": {
     "tags": [
@@ -1675,6 +1840,134 @@
      "status"
     ],
     "title": "Evaluation"
+   },
+   "EvaluationRequest": {
+    "properties": {
+     "module_id": {
+      "type": "string",
+      "title": "Module Id"
+     },
+     "scores": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Scores"
+     },
+     "reviewer_id": {
+      "type": "string",
+      "title": "Reviewer Id"
+     },
+     "comment": {
+      "type": "string",
+      "title": "Comment",
+      "default": ""
+     },
+     "version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "module_id",
+     "scores",
+     "reviewer_id"
+    ],
+    "title": "EvaluationRequest",
+    "description": "Rubric scores (0-100 per criterion) recorded by the caller's X-Role, which must be a designated reviewer."
+   },
+   "EvaluationResult": {
+    "properties": {
+     "plan_id": {
+      "type": "string",
+      "title": "Plan Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "module_id": {
+      "type": "string",
+      "title": "Module Id"
+     },
+     "rubric_id": {
+      "type": "string",
+      "title": "Rubric Id"
+     },
+     "rubric_version": {
+      "type": "string",
+      "title": "Rubric Version"
+     },
+     "scores": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Scores"
+     },
+     "weighted_score": {
+      "type": "number",
+      "title": "Weighted Score"
+     },
+     "pass_threshold": {
+      "type": "integer",
+      "title": "Pass Threshold"
+     },
+     "passed": {
+      "type": "boolean",
+      "title": "Passed"
+     },
+     "reviewer_role": {
+      "type": "string",
+      "title": "Reviewer Role"
+     },
+     "reviewer_id": {
+      "type": "string",
+      "title": "Reviewer Id"
+     },
+     "comment": {
+      "type": "string",
+      "title": "Comment",
+      "default": ""
+     },
+     "skills_demonstrated": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Skills Demonstrated"
+     },
+     "next_step": {
+      "type": "string",
+      "title": "Next Step"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "plan_id",
+     "version",
+     "module_id",
+     "rubric_id",
+     "rubric_version",
+     "scores",
+     "weighted_score",
+     "pass_threshold",
+     "passed",
+     "reviewer_role",
+     "reviewer_id",
+     "skills_demonstrated",
+     "next_step"
+    ],
+    "title": "EvaluationResult"
    },
    "EventType": {
     "type": "string",
@@ -2804,6 +3097,64 @@
      "FIXED"
     ],
     "title": "Severity"
+   },
+   "SkillLift": {
+    "properties": {
+     "employee_key": {
+      "type": "string",
+      "title": "Employee Key"
+     },
+     "plan_id": {
+      "type": "string",
+      "title": "Plan Id"
+     },
+     "modules_total": {
+      "type": "integer",
+      "title": "Modules Total"
+     },
+     "modules_evaluated": {
+      "type": "integer",
+      "title": "Modules Evaluated"
+     },
+     "modules_passed": {
+      "type": "integer",
+      "title": "Modules Passed"
+     },
+     "lift_points": {
+      "type": "integer",
+      "title": "Lift Points"
+     },
+     "per_skill": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "type": "integer"
+       },
+       "type": "object"
+      },
+      "type": "object",
+      "title": "Per Skill"
+     },
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/EvaluationResult"
+      },
+      "type": "array",
+      "title": "Results"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "employee_key",
+     "plan_id",
+     "modules_total",
+     "modules_evaluated",
+     "modules_passed",
+     "lift_points",
+     "per_skill",
+     "results"
+    ],
+    "title": "SkillLift"
    },
    "StageResult": {
     "properties": {

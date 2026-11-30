@@ -58,6 +58,11 @@ def _schedule_events():
             for d in listener.drain_inbox()]
 
 
+def _evaluation_results():
+    from skillpath.pipeline.s8_evaluation_results.results import replay_samples
+    return replay_samples()
+
+
 STAGES: dict[str, Callable[[], object]] = {
     "ingestion": _ingestion,
     "quality_gates": _quality_gates,
@@ -66,6 +71,7 @@ STAGES: dict[str, Callable[[], object]] = {
     "plan_engine": _plan_engine,
     "fairness_audit": _fairness_audit,
     "schedule_events": _schedule_events,
+    "evaluation_results": _evaluation_results,
 }
 
 CORE = ["ingestion", "quality_gates", "storage", "feature_store", "plan_engine", "fairness_audit"]

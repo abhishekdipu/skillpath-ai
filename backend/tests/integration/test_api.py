@@ -130,3 +130,17 @@ def test_b3_employees_only_see_their_own_records(api):
     assert call(api, "/employees/E2002/plans", role="employee", user="E1001")[0] == 403
     code, diffs = call(api, "/diffs", role="employee", user="E1001")
     assert code == 200 and all(d["plan_id"].endswith(diffs[0]["plan_id"][-10:]) for d in diffs)
+
+
+def test_d4_evaluation_results_and_skill_lift(api):
+    scores = {"Functional correctness": 90, "Code / artefact quality": 80,
+              "Operational readiness (tests, logging, runbook)": 80, "Explains design choices": 70}
+    body = {"module_id": "M05", "scores": scores, "reviewer_id": "SME-DATA-03"}
+    assert call(api, "/employees/E1001/evaluations", "POST", body, role="ld_partner")[0] == 403        # no permission
+    assert call(api, "/employees/E1001/evaluations", "POST", body, role="poc_manager")[0] == 403       # not a reviewer of M05
+    assert call(api, "/employees/E1001/evaluations", "POST", {**body, "scores": {"x": 1}}, role="sme_assessor")[0] == 422
+    code, r = call(api, "/employees/E1001/evaluations", "POST", body, role="sme_assessor")
+    assert code == 200 and r["passed"] and r["weighted_score"] == 82.0 and r["skills_demonstrated"] == {"airflow": 2}
+    code, lift = call(api, "/employees/E1001/evaluations", role="reporting_manager")
+    assert code == 200 and lift["modules_passed"] >= 1 and lift["per_skill"]["airflow"]["after"] == 2
+    assert lift["lift_points"] >= 1

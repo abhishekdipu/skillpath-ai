@@ -56,7 +56,7 @@ The system must never:
 | Type | Metric | How it is measured |
 |---|---|---|
 | Business | Plan relevance | Share of modules traceable to a JD / unsaid gap. 100% by construction, since every item carries a `reason`. A reviewer rating is captured on approval |
-| Business | Skill lift after training | Post-evaluation rubric score − baseline level. Needs evaluation results ([TODO](../TODO.md) D4) |
+| Business | Skill lift after training | Σ (level demonstrated by passed module evaluations − baseline level), measured by stage 8 (`GET /api/employees/{id}/evaluations`) |
 | ML/AI | Rubric clarity | Every module has task + weighted criteria + pass threshold + named reviewer (test-enforced) |
 | ML/AI | Extraction quality | Precision of unsaid-requirement extraction on labelled synthetic notes |
 | NFR | Schedule-update latency | `latency_ms` per event (≈15 ms locally), stored in OLTP `events_processed` and OLAP `schedule_events` |

@@ -12,6 +12,15 @@ class RunRequest(BaseModel):
     with_events: bool = False  # replay the sample schedule-change events after the batch
 
 
+class EvaluationRequest(BaseModel):
+    """Rubric scores (0-100 per criterion) recorded by the caller's X-Role, which must be a designated reviewer."""
+    module_id: str
+    scores: dict[str, float]
+    reviewer_id: str
+    comment: str = ""
+    version: int | None = None
+
+
 class ApprovalRequest(BaseModel):
     """The deciding role is the caller's X-Role; it must be the plan's approval_required_from."""
     version: int

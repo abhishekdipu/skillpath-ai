@@ -4,7 +4,7 @@ import { useAsync } from "../lib/hooks";
 import { fmtDate } from "../lib/format";
 import { useMeta } from "../lib/meta";
 import { getSession } from "../lib/session";
-import type { Plan } from "../lib/types";
+import type { Plan, SkillLift } from "../lib/types";
 import { Badge, Card, PageHead, Stat, State } from "../components/ui";
 import { Gantt } from "../components/Gantt";
 import { SkillBars } from "../components/SkillBars";
@@ -40,11 +40,49 @@ function Approval({ plan, empId, onDone }: { plan: Plan; empId: string; onDone: 
   );
 }
 
+function RecordEvaluation({ plan, empId, onDone }: { plan: Plan; empId: string; onDone: () => void }) {
+  const [mid, setMid] = useState(plan.items[0]?.module_id ?? "");
+  const item = plan.items.find((i) => i.module_id === mid);
+  const [scores, setScores] = useState<Record<string, string>>({});
+  const [reviewer, setReviewer] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const { role } = getSession();
+  if (!item) return null;
+  const reviewers = item.evaluation.reviewers.filter((r) => r.mode !== "informed");
+  const allowed = reviewers.some((r) => r.role === role);
+  const submit = async () => {
+    setMsg(null);
+    try {
+      const r = await api.recordEvaluation(empId, { module_id: mid, version: plan.version, reviewer_id: reviewer || (reviewers.find((x) => x.role === role)?.id ?? role),
+        comment: "", scores: Object.fromEntries(item.evaluation.criteria.map((c) => [c.name, Number(scores[c.name] ?? 0)])) });
+      setMsg(`${r.passed ? "PASSED" : "NOT YET"} — weighted ${r.weighted_score} (pass ≥ ${r.pass_threshold}). ${r.next_step}`);
+      onDone();
+    } catch (e) { setMsg((e as Error).message); }
+  };
+  return (
+    <div>
+      <div className="form">
+        <label className="f">Module<select value={mid} onChange={(e) => { setMid(e.target.value); setScores({}); }}>
+          {plan.items.map((i) => <option key={i.module_id} value={i.module_id}>{i.module_id} {i.title}</option>)}</select></label>
+        {item.evaluation.criteria.map((c) => (
+          <label key={c.name} className="f">{c.name} ({Math.round(c.weight * 100)}%)
+            <input type="number" min={0} max={100} value={scores[c.name] ?? ""} onChange={(e) => setScores({ ...scores, [c.name]: e.target.value })} /></label>
+        ))}
+        <label className="f">Reviewer id<input value={reviewer} placeholder={reviewers.find((r) => r.role === role)?.id ?? ""} onChange={(e) => setReviewer(e.target.value)} /></label>
+        <button className="btn primary" disabled={!allowed} onClick={submit}>Record result</button>
+      </div>
+      {!allowed && <p className="small muted">🔒 {item.module_id} is assessed by {reviewers.map((r) => r.role.replace(/_/g, " ")).join(" + ")} — switch role to record a result.</p>}
+      {msg && <p className={msg.startsWith("PASSED") ? "small" : "err small"}>{msg}</p>}
+    </div>
+  );
+}
+
 export default function Plans() {
   const { id, emps, select } = useEmployee();
   const { skill } = useMeta();
   const plans = useAsync(() => (id ? api.plans(id) : Promise.resolve([])), [id]);
   const ins = useAsync(() => (id ? api.insights(id) : Promise.resolve(null)), [id]);
+  const evals = useAsync<SkillLift | null>(() => (id ? api.evaluations(id).catch(() => null) : Promise.resolve(null)), [id]);
   const [ver, setVer] = useState<number | null>(null);
   const [compare, setCompare] = useState(false);
   useEffect(() => { setVer(null); }, [id]);
@@ -108,7 +146,7 @@ export default function Plans() {
         </div>
         <Card title="Modules & evaluation criteria">
           <table>
-            <thead><tr><th>#</th><th>Module</th><th>Why</th><th>Dates</th><th>Evaluation</th><th>Pass ≥</th><th>Reviewers</th></tr></thead>
+            <thead><tr><th>#</th><th>Module</th><th>Why</th><th>Dates</th><th>Evaluation</th><th>Pass ≥</th><th>Reviewers</th><th>Result</th></tr></thead>
             <tbody>{plan.items.map((i) => (
               <tr key={i.module_id}>
                 <td>{i.seq}</td>
@@ -120,9 +158,20 @@ export default function Plans() {
                   <div className="muted">{i.evaluation.criteria.map((c) => `${c.name} ${Math.round(c.weight * 100)}%`).join(" · ")}</div></td>
                 <td><b>{i.evaluation.pass_threshold}</b></td>
                 <td className="small">{i.evaluation.reviewers.map((r, n) => <div key={n}>{r.role.replace(/_/g, " ")} <code>{r.id}</code>{r.mode && <span className="muted"> ({r.mode})</span>}</div>)}</td>
+                <td className="small">{(() => {
+                  const r = [...(evals.data?.results ?? [])].reverse().find((x) => x.module_id === i.module_id);
+                  return r ? <><Badge v={r.passed ? "PASS" : "WARN"}>{r.passed ? "passed" : "not yet"}</Badge><div className="muted">{r.weighted_score}</div></> : <span className="muted">–</span>;
+                })()}</td>
               </tr>
             ))}</tbody>
           </table>
+        </Card>
+        <Card title="Post-training evaluation" right={evals.data && <span className="small muted">
+            {evals.data.modules_evaluated}/{evals.data.modules_total} evaluated · {evals.data.modules_passed} passed · skill lift <b>+{evals.data.lift_points}</b></span>}>
+          <RecordEvaluation plan={plan} empId={id!} onDone={evals.reload} />
+          {evals.data && Object.keys(evals.data.per_skill).length > 0 && (
+            <div className="pill-list" style={{ marginTop: 10 }}>{Object.entries(evals.data.per_skill).map(([s, v]) =>
+              <Badge key={s} v="PASS">{skill(s)} {v.baseline} → {v.after}</Badge>)}</div>)}
         </Card>
         <div className="grid g2">
           <Card title="Human approval"><Approval plan={plan} empId={id!} onDone={plans.reload} /></Card>

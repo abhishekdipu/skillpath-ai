@@ -23,4 +23,7 @@ export type SearchHit = S["SearchHit"];
 export type ScheduleEvent = S["ScheduleEvent"];
 export type ApprovalRequest = S["ApprovalRequest"];
 export type ApprovalResult = S["ApprovalResult"];
+export type EvaluationResult = S["EvaluationResult"];
+export type EvaluationRequest = S["EvaluationRequest"];
+export type SkillLift = S["SkillLift"];
 export type Track = Plan["track"];

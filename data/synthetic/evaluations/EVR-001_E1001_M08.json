@@ -1,0 +1,14 @@
+{
+  "result_id": "EVR-001",
+  "employee_id": "E1001",
+  "module_id": "M08",
+  "reviewer_role": "sme_assessor",
+  "reviewer_id": "SME-FIN-IT-01",
+  "scores": {
+    "Functional correctness": 85,
+    "Code / artefact quality": 75,
+    "Operational readiness (tests, logging, runbook)": 80,
+    "Explains design choices": 70
+  },
+  "comment": "Traced and reran the Finance package end to end; runbook updated."
+}

@@ -1,0 +1,12 @@
+{
+  "result_id": "EVR-004",
+  "employee_id": "E3003",
+  "module_id": "M04",
+  "reviewer_role": "sme_assessor",
+  "reviewer_id": "SME-PY-01",
+  "scores": {
+    "Knowledge quiz": 80,
+    "Practical exercise": 85
+  },
+  "comment": "Clean, tested ingestion script."
+}

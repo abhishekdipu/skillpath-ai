@@ -251,6 +251,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/employees/{employee_id}/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Evaluations */
+        get: operations["evaluations_api_employees__employee_id__evaluations_get"];
+        put?: never;
+        /**
+         * Record Evaluation
+         * @description Post-training feedback: a designated reviewer records rubric scores for one module.
+         */
+        post: operations["record_evaluation_api_employees__employee_id__evaluations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -489,6 +510,65 @@ export interface components {
             on_fail: string;
             /** Status */
             status: string;
+        };
+        /**
+         * EvaluationRequest
+         * @description Rubric scores (0-100 per criterion) recorded by the caller's X-Role, which must be a designated reviewer.
+         */
+        EvaluationRequest: {
+            /** Module Id */
+            module_id: string;
+            /** Scores */
+            scores: {
+                [key: string]: number;
+            };
+            /** Reviewer Id */
+            reviewer_id: string;
+            /**
+             * Comment
+             * @default
+             */
+            comment: string;
+            /** Version */
+            version?: number | null;
+        };
+        /** EvaluationResult */
+        EvaluationResult: {
+            /** Plan Id */
+            plan_id: string;
+            /** Version */
+            version: number;
+            /** Module Id */
+            module_id: string;
+            /** Rubric Id */
+            rubric_id: string;
+            /** Rubric Version */
+            rubric_version: string;
+            /** Scores */
+            scores: {
+                [key: string]: number;
+            };
+            /** Weighted Score */
+            weighted_score: number;
+            /** Pass Threshold */
+            pass_threshold: number;
+            /** Passed */
+            passed: boolean;
+            /** Reviewer Role */
+            reviewer_role: string;
+            /** Reviewer Id */
+            reviewer_id: string;
+            /**
+             * Comment
+             * @default
+             */
+            comment: string;
+            /** Skills Demonstrated */
+            skills_demonstrated: {
+                [key: string]: number;
+            };
+            /** Next Step */
+            next_step: string;
         };
         /**
          * EventType
@@ -880,6 +960,29 @@ export interface components {
          * @enum {string}
          */
         Severity: "CRITICAL" | "WARN" | "FIXED";
+        /** SkillLift */
+        SkillLift: {
+            /** Employee Key */
+            employee_key: string;
+            /** Plan Id */
+            plan_id: string;
+            /** Modules Total */
+            modules_total: number;
+            /** Modules Evaluated */
+            modules_evaluated: number;
+            /** Modules Passed */
+            modules_passed: number;
+            /** Lift Points */
+            lift_points: number;
+            /** Per Skill */
+            per_skill: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Results */
+            results: components["schemas"]["EvaluationResult"][];
+        };
         /** StageResult */
         StageResult: {
             /** Stage */
@@ -1402,6 +1505,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApprovalResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluations_api_employees__employee_id__evaluations_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillLift"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_evaluation_api_employees__employee_id__evaluations_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationResult"];
                 };
             };
             /** @description Validation Error */

@@ -1,0 +1,14 @@
+{
+  "result_id": "EVR-002",
+  "employee_id": "E1001",
+  "module_id": "M09",
+  "reviewer_role": "sme_assessor",
+  "reviewer_id": "SME-SRE-01",
+  "scores": {
+    "Functional correctness": 60,
+    "Code / artefact quality": 65,
+    "Operational readiness (tests, logging, runbook)": 50,
+    "Explains design choices": 70
+  },
+  "comment": "Panel works; incident drill missed escalation step."
+}

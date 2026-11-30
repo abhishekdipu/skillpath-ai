@@ -4,12 +4,12 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from skillpath.domain.models import ApprovalResult, EmployeeSummary, Insights, Plan
+from skillpath.domain.models import ApprovalResult, EmployeeSummary, EvaluationResult, Insights, Plan, SkillLift
 from skillpath.governance import rbac
 from skillpath.governance.rbac import AccessDenied
 from skillpath.interfaces import services
 from skillpath.interfaces.api.deps import Principal, require, require_for_employee, write_lock
-from skillpath.interfaces.api.schemas import ApprovalRequest
+from skillpath.interfaces.api.schemas import ApprovalRequest, EvaluationRequest
 
 router = APIRouter(prefix="/api/employees", tags=["employees"])
 
@@ -55,3 +55,23 @@ def approve(employee_id: str, req: ApprovalRequest, p: Principal = Depends(requi
             return services.approve(employee_id, req.version, p.role, req.approver, req.decision, req.comment)
     except AccessDenied as exc:
         raise HTTPException(403, str(exc)) from exc
+
+
+@router.post("/{employee_id}/evaluations", response_model=EvaluationResult)
+def record_evaluation(employee_id: str, req: EvaluationRequest,
+                      p: Principal = Depends(require_for_employee("evaluations.submit"))):
+    """Post-training feedback: a designated reviewer records rubric scores for one module."""
+    from skillpath.pipeline.s8_evaluation_results.results import EvaluationError
+    try:
+        with write_lock:
+            return services.record_evaluation(employee_id, req.module_id, p.role, req.reviewer_id, req.scores,
+                                              req.comment, req.version)
+    except AccessDenied as exc:
+        raise HTTPException(403, str(exc)) from exc
+    except EvaluationError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/{employee_id}/evaluations", response_model=SkillLift)
+def evaluations(employee_id: str, _: Principal = Depends(require_for_employee("evaluations.read"))):
+    return services.evaluations(employee_id)
