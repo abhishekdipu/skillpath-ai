@@ -127,9 +127,11 @@ Each step should leave the tests green and be pushed on its own.
   - only the designated approver role can approve, enforced in services so the CLI follows it too;
   - the UI has a "Viewing as" switcher;
   - tests: `test_b3_…` and `test_authorize_policy_and_self_scope`.
-- [ ] **B4 (P2) Timestamps inside output files make DVC hashes change on every run.** `created_at`, `processed_at` and `computed_at` are the culprits.
+- [x] **B4 (P2) Timestamps inside output files make DVC hashes change on every run.** `created_at`, `processed_at` and `computed_at` are the culprits.
   Fix: move timestamps to the manifest or logs, or exclude them from hashed outputs.
-- [ ] **B5 (P2) `plan_engine` re-runs from `dvc repro` bump plan versions.** That's correct semantics, but `runtime/outputs/plans` then holds only the latest version. Document it, or export every version.
+  ✅ **Done:** timestamps and run ids were removed from the DVC-tracked files; they stay in OLTP, the manifest and the logs. Plan exports leave out `created_at` and `is_active`, and the vector index is saved with sorted keys. Two fresh runs are now byte-identical (`test_b4_…`; `dvc status` reports up to date after a rebuild).
+- [x] **B5 (P2) `plan_engine` re-runs from `dvc repro` bump plan versions.** That's correct semantics, but `runtime/outputs/plans` then holds only the latest version. Document it, or export every version.
+  ✅ **Done:** the planning stage re-exports every stored version from OLTP (`generator.export_all`), so `runtime/outputs/plans` always holds the full version history.
 - [ ] **B6 (P2) The fairness "group parity" is descriptive only.** Add a threshold (e.g. a ratio of mean modules per group outside 0.8–1.25 → WARN) so it shows up as a drift trigger.
 - [ ] **B7 (P2) Name masking covers only the data principal's own name.** Other people named in KT docs or meeting notes are not masked.
   Fix: mask names from a directory/vault list, or add NER (Presidio), and document the limitation.

@@ -165,5 +165,15 @@ def publish(plan: dict) -> None:
     plans.save(plan, plan_markdown(plan))
 
 
+def export_all() -> int:
+    """Re-export every stored plan version to runtime/outputs/plans (B5). DVC clears a stage's outputs before
+    re-running it; with idempotent generation an unchanged plan is not re-published, so the export must come
+    from the OLTP system of record."""
+    versions = plans.all_versions()
+    for p in versions:
+        plans.export(p, plan_markdown(p))
+    return len(versions)
+
+
 def run_batch() -> list[dict]:
     return [generate(key, trigger="batch") for key in lake.profile_keys()]

@@ -6,18 +6,12 @@ Pure builders (no I/O). The gate decides WHETHER a record is promoted; this modu
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 from skillpath.core import settings
 from skillpath.domain import catalogue
 from skillpath.domain.enums import Severity, Track
 from skillpath.governance.pii import DIRECT_IDENTIFIERS, mask_names, mask_obj, pseudonym
 from skillpath.pipeline.s2_quality_gates.checks import issue
 from skillpath.pipeline.s2_quality_gates.unstructured import merge, parse_text
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
 
 
 def _mask(obj, full_name: str | None):
@@ -69,7 +63,6 @@ def build_profile(rec: dict, jds: list[dict], flags: list[dict], lineage: dict) 
         "restricted": {"promotion_committee_notes": masked.get("promotion_committee_notes")},
         "historical_outcomes": masked.get("historical_outcomes", []),
         "quality_flags": flags,
-        "processed_at": _now(),
         "lineage": lineage,
     }
     return silver, vault
@@ -84,8 +77,7 @@ def build_quarantine_record(rec: dict, record_id: str, issues: list[dict], linea
     if hits:
         issues = issues + [issue("pii_free_text", Severity.FIXED, f"masked PII in {[h['path'] for h in hits]}")]
     return {"record_id": record_id, "lineage": lineage, "status": "QUARANTINED",
-            "routed_to": "ld_partner_review_queue", "issues": issues, "record_masked": masked,
-            "quarantined_at": _now()}
+            "routed_to": "ld_partner_review_queue", "issues": issues, "record_masked": masked}
 
 
 def build_adhoc_doc(meta: dict, body: str, employee_key: str | None, full_name: str | None, lineage: dict) -> dict:

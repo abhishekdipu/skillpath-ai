@@ -94,7 +94,6 @@ class SilverProfile(Contract):
     restricted: dict[str, Any]
     historical_outcomes: list[dict[str, Any]]
     quality_flags: list[Issue]
-    processed_at: datetime
     lineage: Lineage
     unstructured: Unstructured
 
@@ -315,7 +314,6 @@ class QuarantinedRecord(Contract):
     issues: list[Issue]
     record_masked: dict[str, Any]
     lineage: Lineage
-    quarantined_at: datetime
 
 
 class QualityReport(Contract):

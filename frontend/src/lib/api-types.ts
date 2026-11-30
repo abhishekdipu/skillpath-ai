@@ -801,11 +801,6 @@ export interface components {
                 [key: string]: unknown;
             };
             lineage: components["schemas"]["Lineage"];
-            /**
-             * Quarantined At
-             * Format: date-time
-             */
-            quarantined_at: string;
         };
         /** Reference */
         Reference: {

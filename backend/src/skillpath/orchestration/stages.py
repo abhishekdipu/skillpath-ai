@@ -31,8 +31,11 @@ def _feature_store():
 
 def _plan_engine():
     from skillpath.pipeline.s5_planning import generator
-    return [{"plan": p["plan_id"], "v": p["version"], "end": p["summary"]["final_checkpoint"],
-             "status": p["timeline_status"]["status"]} for p in generator.run_batch()]
+    out = [{"plan": p["plan_id"], "v": p["version"], "end": p["summary"]["final_checkpoint"],
+            "status": p["timeline_status"]["status"]} for p in generator.run_batch()]
+    generator.export_all()
+    return out
+
 
 def _fairness_audit():
     from skillpath.pipeline.s6_fairness_audit.audit import audit

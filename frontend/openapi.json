@@ -2571,11 +2571,6 @@
      },
      "lineage": {
       "$ref": "#/components/schemas/Lineage"
-     },
-     "quarantined_at": {
-      "type": "string",
-      "format": "date-time",
-      "title": "Quarantined At"
      }
     },
     "additionalProperties": false,
@@ -2586,8 +2581,7 @@
      "routed_to",
      "issues",
      "record_masked",
-     "lineage",
-     "quarantined_at"
+     "lineage"
     ],
     "title": "QuarantinedRecord"
    },

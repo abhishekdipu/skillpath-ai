@@ -10,7 +10,6 @@ from __future__ import annotations
 import os
 import random
 import time
-from datetime import datetime, timezone
 from functools import wraps
 from pathlib import Path
 
@@ -77,8 +76,6 @@ def _envelope(category: str, path: Path, raw: bytes, kind: str) -> dict:
         "category": category,
         "source_path": str(path.relative_to(settings.paths().root)),
         "source_sha256": sha256_bytes(raw),
-        "ingested_at": datetime.now(timezone.utc).isoformat(),
-        "run_id": log.run_id(),
         "payload": payload,
     }
 

@@ -57,7 +57,7 @@ class VectorStore:
 
     def save(self) -> None:
         settings.paths().stores.mkdir(parents=True, exist_ok=True)
-        settings.paths().vector.write_text(json.dumps({"docs": self.docs, "idf": self.idf, "vecs": self.vecs}))
+        settings.paths().vector.write_text(json.dumps({"docs": self.docs, "idf": self.idf, "vecs": self.vecs}, sort_keys=True))  # deterministic bytes (DVC)
 
     @classmethod
     def load(cls) -> "VectorStore":

@@ -14,12 +14,29 @@ from skillpath.core.io import read_json, write_json
 from skillpath.stores import olap, oltp
 
 
+# Version bookkeeping that varies run-to-run; kept in OLTP, left out of the (DVC-tracked) file exports so
+# identical inputs produce byte-identical outputs.
+VOLATILE = {"created_at", "is_active"}
+
+
 def save(plan: dict, markdown: str) -> None:
     oltp.save_plan(plan)
     olap.record_plan(plan)
+    export(plan, markdown)
+
+
+def export(plan: dict, markdown: str) -> None:
+    """Deterministic JSON + Markdown export of one plan version."""
     stem = f"{plan['employee_key']}_v{plan['version']}"
-    write_json(settings.paths().plans_out / f"{stem}.json", plan)
+    write_json(settings.paths().plans_out / f"{stem}.json", {k: v for k, v in plan.items() if k not in VOLATILE})
     (settings.paths().plans_out / f"{stem}.md").write_text(markdown, encoding="utf-8")
+
+
+def all_versions() -> list[dict]:
+    """Every stored plan version (all employees), from the OLTP system of record."""
+    with oltp.connect() as con:
+        rows = con.execute("SELECT plan_json FROM plans ORDER BY employee_key, version").fetchall()
+    return [json.loads(r["plan_json"]) for r in rows]
 
 
 def active(employee_key: str) -> dict | None:
