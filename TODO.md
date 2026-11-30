@@ -181,7 +181,8 @@ Each step should leave the tests green and be pushed on its own.
   ✅ **Done:** `team_slippage` (events per plan and average slip per reporting team) is in every drift snapshot; overloaded teams raise a `chronic_team_overload` trigger (thresholds in `rules.yaml`). Unit-tested.
 - [x] **D4 (P2)** Evaluation results capture: an SME records rubric scores, skill lift is computed, and the "skill lift after training" metric becomes real
   ✅ **Done:** stage `s8_evaluation_results`: a designated reviewer records rubric scores; the weighted score is compared with the threshold; a pass records the skills demonstrated, a fail produces a remediation proposal (never a verdict). Skill lift = demonstrated − baseline level. API `POST/GET /api/employees/{id}/evaluations` (`evaluations.submit` / `evaluations.read`); sample results are replayed with `--with-events`; a UI card shows results and lets you record one. Tests.
-- [ ] **D5 (P2)** CI: a GitHub Actions workflow running `pytest`, the UI type-check and build, and `dvc repro --dry`
+- [x] **D5 (P2)** CI: a GitHub Actions workflow running `pytest`, the UI type-check and build, and `dvc repro --dry`
+  ✅ **Done:** `.github/workflows/ci.yml` runs three jobs: backend (pytest + `dvc repro --dry`), frontend (`npm ci`, type-check, build), and contract (regenerated OpenAPI/TS types must match the committed ones).
 
 ---
 
