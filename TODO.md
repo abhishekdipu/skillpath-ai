@@ -4,7 +4,7 @@ The single list of open work. **[docs/](docs/README.md)** holds the design; this
 Tick items as they land (`- [x]`) and push.
 
 **Priority:** **P0** = needed for submission · **P1** = strengthens marks / quality · **P2** = nice to have
-**Snapshot (2026-12-01):** restructure (A) **done** · B1–B3 **fixed** · pipeline, UI, Prefect and DVC all work · 24 records (21 pass / 3 quarantined) · 70 tests passing
+**Snapshot (2026-12-01):** everything except your own actions is done (A, B1–B7, C2–C7, D1–D5) · 8-stage pipeline · 80 tests · CI on every push · report 29 pp. **Left for you:** record the video (C5), add `report/author.json`, make the repo private (C1), then `make report && make bundle`
 
 ---
 

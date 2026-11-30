@@ -1,21 +1,26 @@
 {
-  "run_id": "run-20261130T201433Z",
+  "run_id": "run-20261130T204004Z",
   "orchestrator": "python",
-  "started_at": "2026-11-30T20:14:33.768880+00:00",
-  "git_commit": "df8b0e4",
+  "started_at": "2026-11-30T20:40:04.209984+00:00",
+  "git_commit": "7e13ebe",
   "versions": {
-    "rules": "rules-1.0.0",
+    "rules": "rules-1.1.0",
     "features": "feat-1.0.0",
-    "rbac": "rbac-1.1.0"
+    "rbac": "rbac-1.2.0"
   },
   "inputs_sha256": {
-    "data/synthetic/adhoc/KT-0042_finance_ssis_handoff.md": "8551ecdcf853b727",
-    "data/synthetic/adhoc/MTG-0110_tl_readiness_sync.md": "73d1ec7d79b835b7",
+    "data/synthetic/adhoc/KT-0042_finance_ssis_handoff.md": "3c39ffc18b8ac076",
+    "data/synthetic/adhoc/MTG-0110_tl_readiness_sync.md": "ff5ba5d70b45cd0d",
     "data/synthetic/adhoc/POC-77_bedrock_guide.md": "d7831e1a7fa6ea16",
     "data/synthetic/catalogue/modules.json": "64d0b2b681f8df7a",
+    "data/synthetic/catalogue/people_directory.json": "1b468d32129dde6a",
     "data/synthetic/catalogue/rubrics.json": "1832ae340d40711f",
     "data/synthetic/catalogue/skills.json": "d9dc9dd05d8ce596",
     "data/synthetic/catalogue/sme_directory.json": "d29424a9074029fa",
+    "data/synthetic/evaluations/EVR-001_E1001_M08.json": "b8a11be4685c5de0",
+    "data/synthetic/evaluations/EVR-002_E1001_M09.json": "8fca294e7864c766",
+    "data/synthetic/evaluations/EVR-003_E2002_M09.json": "594e8065b3766fa9",
+    "data/synthetic/evaluations/EVR-004_E3003_M04.json": "708cdeb2ec0c1b54",
     "data/synthetic/events/EVT-001_release_crunch_E1001.json": "dcbdbfd213c0119d",
     "data/synthetic/events/EVT-002_client_travel_E2002.json": "cadcf7da6106241a",
     "data/synthetic/events/EVT-003_poc_deadline_shift_E3003.json": "733679968e9df832",
@@ -47,20 +52,20 @@
     "data/synthetic/schedules/capacity.json": "bc03a3d017a50881",
     "data/synthetic/schedules/capacity_generated.json": "42e2dcc839e4b71e",
     "config/feature_registry.yaml": "c38a4978dc72df3a",
-    "config/rbac.yaml": "f2e116255a1c9cd7",
-    "config/rules.yaml": "72b0a3aad53e0e17"
+    "config/rbac.yaml": "98265729c37c1d8c",
+    "config/rules.yaml": "08b72c1c07ecfb75"
   },
   "stages": [
     {
       "stage": "ingestion",
       "status": "SUCCESS",
-      "duration_ms": 26.1,
+      "duration_ms": 31.7,
       "result": {
-        "ingested": 34,
+        "ingested": 35,
         "failed": 0,
         "by_category": {
           "profiles": 24,
-          "catalogue": 4,
+          "catalogue": 5,
           "roles": 1,
           "schedules": 2,
           "adhoc": 3
@@ -70,7 +75,7 @@
     {
       "stage": "quality_gates",
       "status": "SUCCESS",
-      "duration_ms": 122.9,
+      "duration_ms": 125.6,
       "result": {
         "passed": [
           "REC-1001",
@@ -127,17 +132,18 @@
     {
       "stage": "storage",
       "status": "SUCCESS",
-      "duration_ms": 112.6,
+      "duration_ms": 98.0,
       "result": {
         "profiles": 21,
         "modules": 19,
-        "vector_docs": 30
+        "vector_docs": 30,
+        "vector_backend": "tfidf"
       }
     },
     {
       "stage": "feature_store",
       "status": "SUCCESS",
-      "duration_ms": 633.0,
+      "duration_ms": 619.7,
       "result": {
         "entities": 21,
         "skew_mismatches": {},
@@ -317,7 +323,7 @@
     {
       "stage": "plan_engine",
       "status": "SUCCESS",
-      "duration_ms": 356.8,
+      "duration_ms": 354.8,
       "result": [
         {
           "plan": "PLAN-EK-01fac7f3d4",
@@ -450,7 +456,7 @@
     {
       "stage": "fairness_audit",
       "status": "SUCCESS",
-      "duration_ms": 65.1,
+      "duration_ms": 77.2,
       "result": {
         "employees_checked": 21,
         "counterfactual_violations": [],
@@ -491,13 +497,14 @@
             }
           }
         },
+        "parity_alerts": [],
         "status": "PASS"
       }
     },
     {
       "stage": "schedule_events",
       "status": "SUCCESS",
-      "duration_ms": 83.4,
+      "duration_ms": 91.8,
       "result": [
         {
           "plan": "PLAN-EK-0a074dcc50",
@@ -524,6 +531,37 @@
           ]
         }
       ]
+    },
+    {
+      "stage": "evaluation_results",
+      "status": "SUCCESS",
+      "duration_ms": 9.1,
+      "result": [
+        {
+          "plan": "PLAN-EK-0a074dcc50",
+          "module": "M08",
+          "passed": true,
+          "score": 79.0
+        },
+        {
+          "plan": "PLAN-EK-0a074dcc50",
+          "module": "M09",
+          "passed": false,
+          "score": 61.0
+        },
+        {
+          "plan": "PLAN-EK-eab303c947",
+          "module": "M09",
+          "passed": true,
+          "score": 85.0
+        },
+        {
+          "plan": "PLAN-EK-f10e7f056f",
+          "module": "M04",
+          "passed": true,
+          "score": 83.5
+        }
+      ]
     }
   ],
   "status": "SUCCESS",
@@ -536,11 +574,92 @@
         "ROLE-SDE-II": "v3"
       },
       "mean_jd_match": 0.5522,
-      "unknown_term_ratio": 0.0,
+      "unknown_term_ratio": 0.083,
       "events_per_plan": 0.143,
-      "avg_plan_slip_days": 7.0
+      "avg_plan_slip_days": 7.0,
+      "team_slippage": {
+        "MGR-21": {
+          "plans": 5,
+          "events": 1,
+          "events_per_plan": 0.2,
+          "avg_slip_days": 8.0
+        },
+        "MGR-22": {
+          "plans": 1,
+          "events": 0,
+          "events_per_plan": 0.0,
+          "avg_slip_days": 0.0
+        },
+        "MGR-23": {
+          "plans": 1,
+          "events": 0,
+          "events_per_plan": 0.0,
+          "avg_slip_days": 0.0
+        },
+        "MGR-24": {
+          "plans": 1,
+          "events": 0,
+          "events_per_plan": 0.0,
+          "avg_slip_days": 0.0
+        },
+        "MGR-28": {
+          "plans": 1,
+          "events": 0,
+          "events_per_plan": 0.0,
+          "avg_slip_days": 0.0
+        },
+        "MGR-33": {
+          "plans": 2,
+          "events": 0,
+          "events_per_plan": 0.0,
+          "avg_slip_days": 0.0
+        },
+        "MGR-34": {
+          "plans": 2,
+          "events": 1,
+          "events_per_plan": 0.5,
+          "avg_slip_days": 13.0
+        },
+        "MGR-36": {
+          "plans": 1,
+          "events": 0,
+          "events_per_plan": 0.0,
+          "avg_slip_days": 0.0
+        },
+        "MGR-37": {
+          "plans": 2,
+          "events": 0,
+          "events_per_plan": 0.0,
+          "avg_slip_days": 0.0
+        },
+        "MGR-40": {
+          "plans": 1,
+          "events": 1,
+          "events_per_plan": 1.0,
+          "avg_slip_days": 0.0
+        },
+        "MGR-43": {
+          "plans": 1,
+          "events": 0,
+          "events_per_plan": 0.0,
+          "avg_slip_days": 0.0
+        },
+        "MGR-44": {
+          "plans": 1,
+          "events": 0,
+          "events_per_plan": 0.0,
+          "avg_slip_days": 0.0
+        },
+        "MGR-46": {
+          "plans": 2,
+          "events": 0,
+          "events_per_plan": 0.0,
+          "avg_slip_days": 0.0
+        }
+      },
+      "fairness_parity_alerts": []
     },
     "triggers": []
   },
-  "finished_at": "2026-11-30T20:14:35.237053+00:00"
+  "finished_at": "2026-11-30T20:40:05.715252+00:00"
 }

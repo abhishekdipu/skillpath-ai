@@ -38,5 +38,6 @@
       }
     }
   },
+  "parity_alerts": [],
   "status": "PASS"
 }

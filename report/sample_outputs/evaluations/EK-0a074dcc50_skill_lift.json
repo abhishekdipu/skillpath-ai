@@ -1,0 +1,60 @@
+{
+  "employee_key": "EK-0a074dcc50",
+  "plan_id": "PLAN-EK-0a074dcc50",
+  "modules_total": 7,
+  "modules_evaluated": 2,
+  "modules_passed": 1,
+  "lift_points": 3,
+  "per_skill": {
+    "ssis": {
+      "baseline": 0,
+      "after": 3
+    }
+  },
+  "results": [
+    {
+      "plan_id": "PLAN-EK-0a074dcc50",
+      "version": 2,
+      "module_id": "M08",
+      "rubric_id": "RB-HANDSON",
+      "rubric_version": "2.1",
+      "scores": {
+        "Functional correctness": 85.0,
+        "Code / artefact quality": 75.0,
+        "Operational readiness (tests, logging, runbook)": 80.0,
+        "Explains design choices": 70.0
+      },
+      "weighted_score": 79.0,
+      "pass_threshold": 70,
+      "passed": true,
+      "reviewer_role": "sme_assessor",
+      "reviewer_id": "SME-FIN-IT-01",
+      "comment": "Traced and reran the Finance package end to end; runbook updated.",
+      "skills_demonstrated": {
+        "ssis": 3
+      },
+      "next_step": "signed off"
+    },
+    {
+      "plan_id": "PLAN-EK-0a074dcc50",
+      "version": 2,
+      "module_id": "M09",
+      "rubric_id": "RB-HANDSON",
+      "rubric_version": "2.1",
+      "scores": {
+        "Functional correctness": 60.0,
+        "Code / artefact quality": 65.0,
+        "Operational readiness (tests, logging, runbook)": 50.0,
+        "Explains design choices": 70.0
+      },
+      "weighted_score": 61.0,
+      "pass_threshold": 70,
+      "passed": false,
+      "reviewer_role": "sme_assessor",
+      "reviewer_id": "SME-SRE-01",
+      "comment": "Panel works; incident drill missed escalation step.",
+      "skills_demonstrated": {},
+      "next_step": "remediation proposal: reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation"
+    }
+  ]
+}

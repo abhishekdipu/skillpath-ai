@@ -7,7 +7,6 @@
   "track": "onboarding",
   "track_label": "New-Hire Onboarding",
   "target": "ROLE-DE-II",
-  "created_at": "2026-11-30T20:14:34.757929Z",
   "trigger": "batch",
   "status": "PENDING_APPROVAL",
   "approval_required_from": "reporting_manager",
@@ -424,10 +423,10 @@
   "references": [
     {
       "doc_id": "DOC:KT-0042",
-      "score": 0.1494,
+      "score": 0.1331,
       "metadata": {
-        "kind": "kt_document",
-        "employee_key": "EK-0a074dcc50"
+        "employee_key": "EK-0a074dcc50",
+        "kind": "kt_document"
       }
     },
     {
@@ -440,7 +439,7 @@
     }
   ],
   "versions": {
-    "rules": "rules-1.0.0",
+    "rules": "rules-1.1.0",
     "features": "feat-1.0.0",
     "catalogue": "cat-2026.11",
     "rubrics": {
@@ -465,6 +464,5 @@
     "deadline": null,
     "options_for_human": null
   },
-  "approval": null,
-  "is_active": null
+  "approval": null
 }

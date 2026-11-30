@@ -5,44 +5,42 @@
     {
       "task": "ingestion",
       "state": "COMPLETED",
-      "run_time_s": 0.039,
-      "retries": 2
+      "run_time_s": 0.029
     },
     {
       "task": "quality_gates",
       "state": "COMPLETED",
-      "run_time_s": 0.075,
-      "retries": 0
+      "run_time_s": 0.08
     },
     {
       "task": "storage",
       "state": "COMPLETED",
-      "run_time_s": 0.146,
-      "retries": 0
+      "run_time_s": 0.167
     },
     {
       "task": "feature_store",
       "state": "COMPLETED",
-      "run_time_s": 0.775,
-      "retries": 0
+      "run_time_s": 0.634
     },
     {
       "task": "plan_engine",
       "state": "COMPLETED",
-      "run_time_s": 0.358,
-      "retries": 0
+      "run_time_s": 0.37
     },
     {
       "task": "fairness_audit",
       "state": "COMPLETED",
-      "run_time_s": 0.082,
-      "retries": 0
+      "run_time_s": 0.086
     },
     {
       "task": "schedule_events",
       "state": "COMPLETED",
-      "run_time_s": 0.1,
-      "retries": 0
+      "run_time_s": 0.093
+    },
+    {
+      "task": "evaluation_results",
+      "state": "COMPLETED",
+      "run_time_s": 0.013
     }
   ]
 }

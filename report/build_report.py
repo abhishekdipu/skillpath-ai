@@ -104,6 +104,8 @@ def load() -> dict:
     d["rbac"] = ry(ROOT / "config" / "rbac.yaml")
     d["dvc_lock"] = ry(ROOT / "dvc.lock")
     d["prefect"] = rj(REPORT / "prefect_run.json") if (REPORT / "prefect_run.json").exists() else None
+    d["lift"] = {x["employee_key"]: x for x in (rj(p) for p in sorted((SAMPLES / "evaluations").glob("*.json")))} \
+        if (SAMPLES / "evaluations").exists() else {}
     d["rubrics"] = {r["rubric_id"]: r for r in rj(ROOT / "data/synthetic/catalogue/rubrics.json")["rubrics"]}
     d["modules"] = rj(ROOT / "data/synthetic/catalogue/modules.json")
     d["skills"] = rj(ROOT / "data/synthetic/catalogue/skills.json")
@@ -178,7 +180,8 @@ def s1_summary(d: dict) -> str:
         ["Training plans generated (all three tracks)", f"<b>{len(stage(m, 'plan_engine')['result'])}</b>, each with per-module evaluation criteria"],
         ["Schedule-change events → plan versions", f"<b>{len(d['diffs'])}</b> events, mean recalculation latency <b>{mean(lat):.1f} ms</b>"],
         ["Offline / online feature skew", f"<b>{sum(len(v) for v in stage(m, 'feature_store')['result']['skew_mismatches'].values())}</b> mismatches"],
-        ["Fairness counterfactual invariance", f"pass rate <b>{d['fair']['counterfactual_pass_rate']}</b> over {d['fair']['employees_checked']} employees"],
+        ["Fairness counterfactual invariance", f"pass rate <b>{d['fair']['counterfactual_pass_rate']}</b> over {d['fair']['employees_checked']} employees · {len(d['fair'].get('parity_alerts', []))} parity alerts"],
+        ["Skill lift after training (sample evaluations)", f"<b>+{sum(x['lift_points'] for x in d['lift'].values())}</b> level points from {sum(x['modules_passed'] for x in d['lift'].values())} passed module evaluations"],
         ["Automated tests", f"<b>{t['unit'] + t['integration']}</b> ({t['unit']} unit, {t['integration']} integration incl. real API server)"],
     ])
     rubric = table(["Rubric component (weight)", "Where in this report", "Evidence in the repository"], [
@@ -197,7 +200,7 @@ work-stack/PoC shifts. When an employee's workload changes, the plan is <b>re-sc
 versioned timeline diff is recorded. The system <b>recommends and drafts; a named human approves</b>.</p>
 <p>The prototype runs end to end:</p>
 <ul>
-  <li>a seven-stage pipeline (ingestion → quality gates → storage → feature store → planning → fairness audit → schedule events);</li>
+  <li>an eight-stage pipeline (ingestion → quality gates → storage → feature store → planning → fairness audit → schedule events → post-training evaluation results);</li>
   <li>Bronze/Silver/Quarantine layers, plus OLAP, vector and OLTP stores;</li>
   <li>a FastAPI service exposing the batch, on-demand and event-driven run modes;</li>
   <li>a React UI for the demo;</li>
@@ -233,7 +236,7 @@ def s2_conops(d: dict) -> str:
     lat = [x["latency_ms"] for x in d["diffs"].values()]
     metrics = table(["Type", "Metric", "Definition", "Measured"], [
         ["Business", "Plan relevance", "Share of plan modules traceable to a JD / unsaid gap (every item carries a <code>reason</code>)", "100% by construction"],
-        ["Business", "Skill lift after training", "Post-evaluation rubric score − baseline level", "Needs evaluation results (future work)"],
+        ["Business", "Skill lift after training", "Σ (level demonstrated in a passed module evaluation − baseline level)", f"+{sum(x['lift_points'] for x in d['lift'].values())} level points over {len(d['lift'])} showcase employees (§7.4)"],
         ["ML/AI", "Rubric clarity", "Every module has task, weighted criteria, pass threshold and named reviewer", "100% (test-enforced)"],
         ["ML/AI", "Unsaid-requirement extraction", "Skills found in notes/docs that the JD misses, each with line-level provenance", "Case 1: 3 unsaid skills, all with provenance"],
         ["NFR", "Schedule-update latency", "Event received → new plan version + diff persisted", f"mean {mean(lat):.1f} ms, max {max(lat):.1f} ms"],
@@ -286,7 +289,7 @@ def s3_arch(d: dict) -> str:
         ["<code>domain</code>", "Vocabulary (enums), typed contracts (pydantic), raw-record schemas, catalogue logic (JD baseline, module selection, ordering), skill taxonomy"],
         ["<code>governance</code>", "PII masking &amp; pseudonymisation; RBAC (field visibility + API authorisation)"],
         ["<code>stores</code>", "Data-lake access, effective state (Silver + event log), OLTP, OLAP, vector store, plan repository"],
-        ["<code>pipeline</code>", "<code>s1_ingestion · s2_quality_gates · s3_storage · s4_feature_store · s5_planning · s6_fairness_audit · s7_schedule_events</code>"],
+        ["<code>pipeline</code>", "<code>s1_ingestion · s2_quality_gates · s3_storage · s4_feature_store · s5_planning · s6_fairness_audit · s7_schedule_events · s8_evaluation_results</code>"],
         ["<code>orchestration</code>", "Stage registry, plain runner, Prefect flow, run manifests, drift monitoring"],
         ["<code>interfaces</code>", "Services (single entry point), CLI, FastAPI app with routers"],
     ])
@@ -298,6 +301,7 @@ def s3_arch(d: dict) -> str:
         ["5", "Planning", "Features, Silver, vector store", "<code>Plan</code> versions → OLTP + OLAP + JSON/Markdown"],
         ["6", "Fairness audit", "Effective Silver, features, plans", "Fairness report + DVC metrics"],
         ["7", "Schedule events", "<code>ScheduleEvent</code>, active plan", "<code>Plan</code> v(N+1), <code>Diff</code>, durable event-log entry"],
+        ["8", "Evaluation results", "Rubric scores from a designated reviewer", "<code>EvaluationResult</code>; <code>SkillLift</code> metric"],
     ])
     return f"""
 <section id="s3"><h2>3. Architecture</h2>
@@ -345,7 +349,7 @@ def s4_ingest(d: dict) -> str:
         ["Silver", "JSON files (validated contracts)", "Masked, pseudonymised profiles, schedules, docs, reference data, feature snapshots", "Clean analytical input"],
         ["Quarantine", "JSON files", "Failed records (masked) + every issue + routing", "Human review queue"],
         ["OLAP warehouse", "DuckDB", "<code>dim_employee, fact_evidence, dim_module, dim_jd, feature_values_offline, quality_results, plan_history, schedule_events</code>", "History, analytics, offline features"],
-        ["Vector / document store", "TF-IDF index (Chroma-compatible interface)", "Current JDs, rubrics, module descriptions, masked KT/PoC docs", "Retrieve reference docs for plans"],
+        ["Vector / document store", "TF-IDF index (deterministic, DVC-tracked) + optional ChromaDB with all-MiniLM-L6-v2 embeddings", "Current JDs, rubrics, module descriptions, masked KT/PoC docs", "Retrieve reference docs for plans; semantic search"],
         ["OLTP operational store", "SQLite", "<code>plans, active_plan, timeline_items, approvals, online_features, events_processed, pii_vault</code>", "Low-latency active plans; durable event log; restricted vault"],
     ])
     s1 = d["silver1"]["unstructured"]
@@ -378,8 +382,12 @@ hash, so any downstream record can be traced back to the exact source bytes:</p>
   <li><b>Reconciliation:</b> each finding is checked against the formal JD, or the assignment's target stack.
   Skills already in the JD are <i>confirmed</i> (and may raise the level); skills absent from it are
   <i>unsaid</i> requirements added to the plan.</li>
-  <li><b>Provenance:</b> every finding keeps its source and line number.</li>
+  <li><b>Provenance:</b> every finding keeps its source, line number and extractor.</li>
 </ol>
+<p><b>Optional LLM extractor</b> (<code>SKILLPATH_EXTRACTOR=llm</code>). Claude also reads the <i>masked</i> text,
+returning structured JSON with the skill id constrained to the taxonomy. Its findings are additive to the rules,
+validated against the taxonomy and the source lines, and every requirement they support is flagged
+<code>needs_human_review</code>. It is off by default, and in evidence runs, to keep the runs reproducible.</p>
 <p>Real output for Case 1, merged from the Week-1 notes and the KT document:</p>
 {table(["Status", "Skill", "Level", "Evidence (masked)", "Provenance"], rows, "small")}
 </section>"""
@@ -443,6 +451,8 @@ Each quarantined record fails for a different reason. Case 4 was deliberately ma
 <ul>
   <li><code>employee_key = EK-</code> + sha256(salt : employee_id)[:10].</li>
   <li>Direct identifiers go <b>only</b> to the OLTP <code>pii_vault</code>.</li>
+  <li>Other people named in free text (colleagues, previous owners, stakeholders) are masked as
+  <code>[PERSON_MASKED]</code>, using the HR staff directory plus every employee in the batch.</li>
   <li>An integration test asserts that no name, email, phone number or employee id appears anywhere in Silver.</li>
   <li>Quarantine records are masked too, so raw PII is never stored outside the vault.</li>
 </ul>
@@ -501,6 +511,10 @@ adds a seven-week leave, and requires identical scores and selected modules.</p>
 Group parity is reported for review; differences come from different skill profiles, since the counterfactual
 proves invariance:</p>
 {table(["Dimension", "Group", "n", "Mean JD match", "Mean gap points", "Mean modules"], par, "small")}
+<p><b>Parity alerts:</b> a group with n ≥ {d['rules']['fairness']['min_group_size']} whose mean plan size falls outside
+{d['rules']['fairness']['parity_ratio_band'][0]}–{d['rules']['fairness']['parity_ratio_band'][1]}× the population
+mean raises a <code>fairness_parity</code> drift trigger for L&amp;D review. Alerts in the evidence run:
+<b>{len(fair.get('parity_alerts', []))}</b>.</p>
 {shot("08_feature_store_E2002", "Feature-store page for the promotion candidate: zero skew mismatches, leakage guard blocking future outcome labels, feature values next to the registry formulas.", crop=1250)}
 </section>"""
 
@@ -599,7 +613,34 @@ deadline, so the plan is <b>AT_RISK</b>. The options presented to the PoC manage
 </ul>
 <p>{e(opts.get('note', ''))}</p>
 {shot("05_schedule_change_poc_E3003", "Schedule-change page, Case 3: deadline pulled in, plan AT_RISK, deadline marker on the Gantt.", crop=1000)}
+{s7_eval(d)}
 </section>"""
+
+
+def s7_eval(d: dict) -> str:
+    rows, lift_rows = [], []
+    for rid in SHOWCASE:
+        lift = d["lift"].get(d["key"][rid])
+        if not lift:
+            continue
+        for r in lift["results"]:
+            rows.append([e(CASE_LABEL[rid].split(" · ")[0]), f"<b>{e(r['module_id'])}</b>", f"{e(r['reviewer_role'].replace('_', ' '))} <code>{e(r['reviewer_id'])}</code>",
+                         r["weighted_score"], r["pass_threshold"], badge("passed" if r["passed"] else "not yet", "ok" if r["passed"] else "warn"),
+                         e(r["next_step"])])
+        lift_rows.append([e(CASE_LABEL[rid]), f"{lift['modules_evaluated']}/{lift['modules_total']}", lift["modules_passed"],
+                          e(", ".join(f"{s} {v['baseline']}→{v['after']}" for s, v in lift["per_skill"].items()) or "–"),
+                          f"<b>+{lift['lift_points']}</b>"])
+    return f"""<h3>7.4 Post-training evaluation results and skill lift</h3>
+<p>Stage 8 closes the loop. A <b>designated reviewer</b> of the module records a 0–100 score per rubric criterion;
+any other role gets 403. The weighted score is compared with the rubric's pass threshold:</p>
+<ul>
+  <li><b>pass:</b> the module's skill levels are recorded as demonstrated, and the module is signed off;</li>
+  <li><b>fail:</b> the result is a remediation proposal, never a verdict on the person.</li>
+</ul>
+<p><b>Skill lift</b> = Σ (demonstrated level − baseline level), where the baseline is the point-in-time feature
+snapshot. Sample results recorded in the evidence run:</p>
+{table(["Case", "Module", "Reviewer", "Score", "Pass ≥", "Outcome", "Next step"], rows, "small")}
+{table(["Case", "Evaluated", "Passed", "Skills demonstrated", "Skill lift"], lift_rows, "small")}"""
 
 
 def s8_ops(d: dict) -> str:
@@ -623,6 +664,9 @@ def s8_ops(d: dict) -> str:
         ["JD evolution", e(json.dumps(snap.get("current_jd_versions"))), "any version change vs previous run", "Re-run gap features for the role; L&amp;D reviews affected plans"],
         ["Feature distribution shift", f"mean JD match {snap.get('mean_jd_match')}", f"|Δ| &gt; {th['mean_jd_match_shift']}", "Inspect upstream data; recalibrate scoring rules"],
         ["New tech stacks / PoCs", f"unknown-term ratio {snap.get('unknown_term_ratio')}", f"&gt; {th['unknown_term_ratio']}", "Extend the skill taxonomy and catalogue"],
+        ["Chronic team overload (per reporting manager)", f"{sum(1 for t in (snap.get('team_slippage') or {}).values() if t['events'])} teams with events; max {max([t['events_per_plan'] or 0 for t in (snap.get('team_slippage') or {}).values()] or [0])} events/plan",
+         f"&gt; {th['team_events_per_plan']} events/plan or &gt; {th['team_avg_slip_days']} d avg slip", "Flag to L&amp;D: re-baseline team capacity, review delivery load"],
+        ["Fairness parity", f"{len(snap.get('fairness_parity_alerts') or [])} alerts", f"group / population outside {d['rules']['fairness']['parity_ratio_band']}", "L&amp;D partner reviews group differences"],
         ["Recurring schedule slippage", f"{snap.get('avg_plan_slip_days')} slip days avg · {snap.get('events_per_plan')} events/plan",
          f"&gt; {th['avg_plan_slip_days']} d or &gt; {th['events_per_plan']}/plan", "Lower default capacity; flag overloaded teams to L&amp;D"],
     ])
@@ -651,7 +695,7 @@ downstream of it, and the manifest records which stage failed and why.</p>
 {table(["Stage", "Status", "Duration"], st, "small")}
 <p>Structured stage-level log of the same run (excerpt from <code>pipeline.jsonl</code>):</p>{code(chr(10).join(keep))}
 <h3>8.3 Prefect flow run</h3>{pref}
-{fig("img/10_prefect.jpg", "Prefect UI: the skillpath-pipeline flow run completed with 7 task runs; task-level logs (cropped around Prefect's sign-up pop-up).")}
+{fig("img/10_prefect.jpg", "Prefect UI: the skillpath-pipeline flow run completed, one task run per stage; task-level logs (cropped around Prefect's sign-up pop-up).")}
 <h3>8.4 DVC pipeline</h3>
 <p><code>dvc.yaml</code> declares each stage's dependencies (data, code, config) and outputs, and <code>dvc.lock</code>
 pins their hashes. Editing <code>config/rules.yaml</code>, for example, marks exactly the quality-gate and planning
@@ -674,13 +718,14 @@ def s9_tools() -> str:
     ["Bronze / Silver", "JSON per record behind a lake-access module", "Inspectable in the demo; layout changes in one place", "Parquet + Delta/Iceberg"],
     ["OLAP", "DuckDB", "Embedded columnar SQL, zero ops", "Snowflake / BigQuery"],
     ["OLTP", "SQLite", "Transactional, zero ops, fast point lookups", "Postgres"],
-    ["Vector store", "TF-IDF + cosine (Chroma-compatible interface)", "No model download, deterministic", "ChromaDB + sentence-transformers"],
-    ["PII", "Regex (email, phone, Aadhaar, PAN) + own-name masking", "Deterministic, explainable, unit-tested", "Presidio (NER)"],
+    ["Vector store", "TF-IDF (deterministic, DVC) + optional ChromaDB with all-MiniLM-L6-v2 embeddings", "Reproducible by default; dense retrieval finds paraphrases with no keyword overlap", "Managed vector DB (pgvector)"],
+    ["PII", "Regex (email, phone, Aadhaar, PAN) + own-name + directory-based person masking", "Deterministic, explainable, unit-tested", "Presidio (NER)"],
     ["Feature store", "Registry YAML + one shared compute function; offline DuckDB / online SQLite", "Skew-free pattern without Feast infrastructure", "Feast"],
     ["Orchestration", "Plain runner + Prefect + DVC over one stage registry", "Zero-dependency default; retries/UI; incremental, hash-pinned re-runs", "Prefect deployments / Airflow"],
     ["Events", "Webhook + file-drop listener, idempotent by event id; durable OLTP event log", "Easy to demo live; replay-safe", "Kafka / EventBridge"],
     ["API &amp; UI", "FastAPI (typed, routers) + React/Vite/TS", "Exposes all three run modes; clear live demo", "SSO/OIDC authentication"],
-    ["Unstructured parsing", "Taxonomy extractor with line-level provenance", "Deterministic and testable", "LLM extractor with the same contract + human review flag"],
+    ["Unstructured parsing", "Taxonomy extractor (always) + optional Claude extractor (structured output, additive, needs_human_review)", "Deterministic core; LLM catches paraphrased needs behind a review flag", "Evaluate LLM extraction precision on real labelled notes"],
+    ["CI", "GitHub Actions: tests + DVC dry-run, UI type-check/build, API-contract drift check", "Every push proves the pipeline, UI and contract still agree", "—"],
 ])}
 </section>"""
 
@@ -691,10 +736,11 @@ def s10_tests(d: dict) -> str:
 <section id="s10"><h2>10. Testing &amp; verification</h2>
 {table(["Suite", "Tests", "Covers"], [
     ["Unit", t["unit"], "PII masking order, pseudonym salting, catalogue selection/ordering/cycles, scheduler capacity and checkpoints, quality checks, leakage guards, contract validation, text extraction + provenance, diffs, RBAC, architecture rule"],
-    ["Integration", t["integration"], "Full pipeline on an isolated copy of the data: quarantine, no PII in Silver, re-pin/fallback, skew, leakage, fairness at population scale, prerequisite order, evaluation completeness, reschedules, AT_RISK, idempotency, B1/B2 regressions; real uvicorn API server: meta, typed plans, 401/403/404/409/422, self-scope, approvals"],
+    ["Integration", t["integration"], "Full pipeline on an isolated copy of the data: quarantine, no PII in Silver (incl. other people named), re-pin/fallback, skew, leakage, fairness at population scale, prerequisite order, evaluation completeness, reschedules, AT_RISK, idempotency, byte-identical re-runs, B1/B2 regressions; real uvicorn API server: meta, typed plans, 401/403/404/409/422, self-scope, approvals, evaluation results + skill lift"],
 ])}
 <p><b>Fresh-clone check:</b> on a clean clone from GitHub, <code>make setup → make run → make test → make build-ui →
-make dvc → make flow</code> all succeed.</p>
+make dvc → make flow</code> all succeed. <b>CI</b> (GitHub Actions) repeats the tests, the DVC dry-run, the UI build and
+an API-contract drift check on every push. Two fresh runs produce byte-identical DVC outputs (test-enforced).</p>
 </section>"""
 
 
@@ -703,12 +749,11 @@ def s11_limits() -> str:
 <section id="s11"><h2>11. Limitations &amp; future work</h2>
 <ul>
 <li><b>Authentication.</b> The API's role header demonstrates the access policy, but it is not authentication. Production would take the role from an SSO/OIDC token.</li>
-<li><b>Name masking</b> covers the data principal's own name, but not other people named in notes. Next step: NER-based masking (Presidio).</li>
-<li><b>Vector store</b> is TF-IDF behind a Chroma-compatible interface. Next step: dense embeddings (ChromaDB + a sentence-transformer).</li>
-<li><b>Text extraction</b> is rule-based. An optional LLM extractor would keep the same output contract and always set a human-review flag.</li>
-<li><b>Skill-lift metric</b> needs recorded evaluation outcomes (SME rubric scores). The evaluation records are already designed for it.</li>
-<li><b>DVC hashes</b> change on every run because some outputs embed timestamps. Next step: move timestamps into the manifest only.</li>
-<li><b>Fairness parity</b> is descriptive. Next step: thresholded group-parity alerts as drift triggers, on a larger, real population.</li>
+<li><b>Synthetic data.</b> All results come from 24 synthetic records. The fairness and drift thresholds are illustrative and should be recalibrated on a real population.</li>
+<li><b>Person masking is directory-based.</b> Anyone missing from the HR directory or the batch is not caught. Next step: NER (Presidio) as a second layer.</li>
+<li><b>LLM extraction</b> is optional and was verified with a fake client. Its precision on real notes still has to be measured, and it needs a DPDP review before masked notes go to an external processor. Runs with it enabled are not byte-reproducible.</li>
+<li><b>Skill lift</b> counts demonstrated module levels. Longer-term on-the-job outcomes (performance, time to productivity) would need follow-up data.</li>
+<li><b>Single-node stores</b> (SQLite, DuckDB, local files) suit the prototype. The upgrade paths are listed in §9.</li>
 </ul>
 </section>"""
 

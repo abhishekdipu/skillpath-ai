@@ -7,7 +7,6 @@
   "track": "poc_shift",
   "track_label": "Work-Stack / PoC Shift",
   "target": "POC-77",
-  "created_at": "2026-11-30T20:14:35.182937Z",
   "trigger": "EVT-003",
   "status": "PENDING_APPROVAL",
   "approval_required_from": "poc_manager",
@@ -357,15 +356,15 @@
   "references": [
     {
       "doc_id": "DOC:POC-77-GUIDE",
-      "score": 0.2606,
+      "score": 0.2612,
       "metadata": {
-        "kind": "poc_guide",
-        "employee_key": "EK-f10e7f056f"
+        "employee_key": "EK-f10e7f056f",
+        "kind": "poc_guide"
       }
     }
   ],
   "versions": {
-    "rules": "rules-1.0.0",
+    "rules": "rules-1.1.0",
     "features": "feat-1.0.0",
     "catalogue": "cat-2026.11",
     "rubrics": {
@@ -396,6 +395,5 @@
       "note": "System does not drop modules or change allocations automatically; PoC manager decides."
     }
   },
-  "approval": null,
-  "is_active": null
+  "approval": null
 }

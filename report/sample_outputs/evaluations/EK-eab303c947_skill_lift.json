@@ -1,0 +1,44 @@
+{
+  "employee_key": "EK-eab303c947",
+  "plan_id": "PLAN-EK-eab303c947",
+  "modules_total": 4,
+  "modules_evaluated": 1,
+  "modules_passed": 1,
+  "lift_points": 6,
+  "per_skill": {
+    "incident_mgmt": {
+      "baseline": 0,
+      "after": 3
+    },
+    "observability": {
+      "baseline": 0,
+      "after": 3
+    }
+  },
+  "results": [
+    {
+      "plan_id": "PLAN-EK-eab303c947",
+      "version": 2,
+      "module_id": "M09",
+      "rubric_id": "RB-HANDSON",
+      "rubric_version": "2.1",
+      "scores": {
+        "Functional correctness": 90.0,
+        "Code / artefact quality": 80.0,
+        "Operational readiness (tests, logging, runbook)": 85.0,
+        "Explains design choices": 80.0
+      },
+      "weighted_score": 85.0,
+      "pass_threshold": 70,
+      "passed": true,
+      "reviewer_role": "sme_assessor",
+      "reviewer_id": "SME-SRE-01",
+      "comment": "Strong incident handling.",
+      "skills_demonstrated": {
+        "observability": 3,
+        "incident_mgmt": 3
+      },
+      "next_step": "signed off"
+    }
+  ]
+}

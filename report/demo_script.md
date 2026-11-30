@@ -26,7 +26,7 @@ make build-ui && make api # UI + API on http://localhost:8000
 
 ## 0:20 – 0:50 · Batch run
 **Action:** click **Run pipeline**.
-> "One click runs all seven stages: ingestion, quality gates, storage, the feature store, planning, a fairness
+> "One click runs the stages: ingestion, quality gates, storage, the feature store, planning, a fairness
 > audit and schedule events. Each stage is timed and logged. The manifest pins the git commit, the versions of
 > the rules, features and access policy, and a hash of every input file. That's the reproducibility record. Drift
 > monitoring compares each run with the last one."

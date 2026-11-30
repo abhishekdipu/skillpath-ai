@@ -1,0 +1,37 @@
+{
+  "employee_key": "EK-f10e7f056f",
+  "plan_id": "PLAN-EK-f10e7f056f",
+  "modules_total": 6,
+  "modules_evaluated": 1,
+  "modules_passed": 1,
+  "lift_points": 2,
+  "per_skill": {
+    "python": {
+      "baseline": 1,
+      "after": 3
+    }
+  },
+  "results": [
+    {
+      "plan_id": "PLAN-EK-f10e7f056f",
+      "version": 2,
+      "module_id": "M04",
+      "rubric_id": "RB-QUIZTASK",
+      "rubric_version": "1.4",
+      "scores": {
+        "Knowledge quiz": 80.0,
+        "Practical exercise": 85.0
+      },
+      "weighted_score": 83.5,
+      "pass_threshold": 75,
+      "passed": true,
+      "reviewer_role": "sme_assessor",
+      "reviewer_id": "SME-PY-01",
+      "comment": "Clean, tested ingestion script.",
+      "skills_demonstrated": {
+        "python": 3
+      },
+      "next_step": "signed off"
+    }
+  ]
+}
