@@ -1,5 +1,7 @@
 # SkillPath AI
 
+[![CI](https://github.com/abhishekdipu/skillpath-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/abhishekdipu/skillpath-ai/actions/workflows/ci.yml)
+
 End-to-end data & feature pipeline for an AI-enabled **L&D Competency, Onboarding & Career Progression System**
 (Architecting AI Systems — Assignment 1).
 

@@ -5,9 +5,9 @@ stages:
     deps:
     - path: backend/src/skillpath/pipeline/s1_ingestion
       hash: md5
-      md5: 9b715b352feb4a172932783a214a6fa7.dir
-      size: 11008
-      nfiles: 4
+      md5: 4b9ad9c47395d841713ae6d817160b17.dir
+      size: 3893
+      nfiles: 2
     - path: backend/src/skillpath/stores/lake.py
       hash: md5
       md5: cfe41c88d45fd89a5c1b146c76580168
@@ -28,18 +28,18 @@ stages:
     deps:
     - path: backend/src/skillpath/domain
       hash: md5
-      md5: 7b8256d6e34e4f6dc6a6e077a0344d4f.dir
-      size: 70944
-      nfiles: 12
+      md5: c60139b2e7dcded9f578b1e6e0f5b1cb.dir
+      size: 22452
+      nfiles: 6
     - path: backend/src/skillpath/governance/pii.py
       hash: md5
       md5: b59ea5386a39952eefc2433018157a42
       size: 4141
     - path: backend/src/skillpath/pipeline/s2_quality_gates
       hash: md5
-      md5: 53a4fe9e40b024eded6a8b6b266fe26f.dir
-      size: 77878
-      nfiles: 12
+      md5: b977ce00bc1a7e1e9133f265231d6b19.dir
+      size: 28138
+      nfiles: 6
     - path: config/rules.yaml
       hash: md5
       md5: 640a8960f6aba5754e5297128605894f
@@ -84,14 +84,14 @@ stages:
     deps:
     - path: backend/src/skillpath/pipeline/s3_storage
       hash: md5
-      md5: 2369334767e4bb5f5cf650c24c5b33ec.dir
-      size: 6877
-      nfiles: 4
+      md5: 6321138f5dac761ed81f25fdb0a49266.dir
+      size: 2215
+      nfiles: 2
     - path: backend/src/skillpath/stores
       hash: md5
-      md5: 56d93522fc8d85f01dafbbe6a52218f0.dir
-      size: 93261
-      nfiles: 14
+      md5: 88e662df72f75a12f060c8f0ef9b6f07.dir
+      size: 29090
+      nfiles: 7
     - path: runtime/lake/silver/adhoc
       hash: md5
       md5: c6fe237c375bbd98622b583ff44daab1.dir
@@ -121,9 +121,9 @@ stages:
       size: 4646
     - path: backend/src/skillpath/pipeline/s4_feature_store
       hash: md5
-      md5: 8495ed83607c14252c8467046f665646.dir
-      size: 31199
-      nfiles: 8
+      md5: c1329502f46049f26a67d14ec880faa0.dir
+      size: 9918
+      nfiles: 4
     - path: config/feature_registry.yaml
       hash: md5
       md5: e3e0c27b9752bdfcd0b5bc8b28fbe43a
@@ -154,9 +154,9 @@ stages:
     deps:
     - path: backend/src/skillpath/pipeline/s5_planning
       hash: md5
-      md5: faf9709a454334802505ae7397ee1043.dir
-      size: 48714
-      nfiles: 10
+      md5: 60c7a3aa36d4fb7f3105b56332ec2267.dir
+      size: 17074
+      nfiles: 5
     - path: config/rules.yaml
       hash: md5
       md5: 640a8960f6aba5754e5297128605894f
@@ -186,9 +186,9 @@ stages:
     deps:
     - path: backend/src/skillpath/pipeline/s6_fairness_audit
       hash: md5
-      md5: 18c154e908a123cff70f3c8fc000d696.dir
-      size: 13830
-      nfiles: 4
+      md5: e5ef04976a4a1cd516b11709bdd0e8f5.dir
+      size: 4566
+      nfiles: 2
     - path: runtime/lake/silver/features
       hash: md5
       md5: 667ac3a2f4ae153f4878b76d96705d37.dir
