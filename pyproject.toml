@@ -19,6 +19,11 @@ dev = ["pytest>=8.0"]
 skillpath = "skillpath.cli:main"
 skillpath-api = "skillpath.api.app:main"
 
+[project.optional-dependencies]
+orchestration = [
+    "prefect>=3.1",
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
