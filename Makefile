@@ -6,7 +6,7 @@
 #   make demo      guided 5-minute walkthrough
 BACKEND := uv run --project backend
 
-.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test typecheck demo data samples clean
+.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test test-unit typecheck demo data samples clean
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-11s\033[0m %s\n",$$1,$$2}'
@@ -42,8 +42,11 @@ dev: ## API + UI dev server together (Ctrl-C stops both)
 build-ui: ## production build of the UI into frontend/dist
 	cd frontend && npm run build
 
-test: ## backend test suite
+test: ## backend test suite (unit + integration)
 	cd backend && uv run pytest -q
+
+test-unit: ## fast unit tests only
+	cd backend && uv run pytest -q tests/unit
 
 types: ## regenerate frontend TS types from the backend OpenAPI schema (run after changing domain/models.py)
 	$(BACKEND) python -c "import json; from skillpath.interfaces.api.app import app; print(json.dumps(app.openapi(), indent=1))" > frontend/openapi.json

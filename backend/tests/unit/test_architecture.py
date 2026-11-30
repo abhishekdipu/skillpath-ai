@@ -9,7 +9,7 @@ only stages s1..sN. Lazy (function-level) imports count too.
 import ast
 from pathlib import Path
 
-PKG = Path(__file__).resolve().parents[1] / "src" / "skillpath"
+PKG = Path(__file__).resolve().parents[2] / "src" / "skillpath"
 LAYERS = ["core", "domain", "governance", "stores", "pipeline", "orchestration", "interfaces"]
 
 
