@@ -13,19 +13,15 @@ import time
 from copy import deepcopy
 from datetime import date, datetime, timezone
 
-from skillpath.core import settings
-from skillpath.core import log
-from skillpath.core.io import read_json, write_json
-from skillpath.pipeline.s5_planning.generator import finalise
+from skillpath.core import log, settings
+from skillpath.core.io import read_json
+from skillpath.domain.enums import CAPACITY_EVENTS, DEADLINE_EVENTS, PlanStatus
+from skillpath.pipeline.s5_planning.generator import finalise, publish
 from skillpath.pipeline.s5_planning.scheduler import schedule, validate_prerequisites
 from skillpath.pipeline.s7_schedule_events.diff import render_md, timeline_diff
-from skillpath.stores import oltp
-from skillpath.stores import olap
-from skillpath.pipeline.s3_storage.loader import reference
+from skillpath.stores import lake, olap, oltp, plans
 
 STAGE = "schedule_events"
-CAPACITY_TYPES = {"release_crunch", "approved_leave", "client_travel", "shift_duty", "quarter_end_close", "audit"}
-DEADLINE_TYPES = {"poc_deadline_shift"}
 
 
 class EventError(ValueError):
@@ -36,9 +32,9 @@ def validate_event(ev: dict) -> None:
     for f in ("event_id", "employee_id", "type"):
         if not ev.get(f):
             raise EventError(f"event missing '{f}'")
-    if ev["type"] not in CAPACITY_TYPES | DEADLINE_TYPES:
+    if ev["type"] not in CAPACITY_EVENTS | DEADLINE_EVENTS:
         raise EventError(f"unsupported event type {ev['type']}")
-    if ev["type"] in CAPACITY_TYPES:
+    if ev["type"] in CAPACITY_EVENTS:
         s, e = date.fromisoformat(ev["start"]), date.fromisoformat(ev["end"])
         if e < s:
             raise EventError("event end before start")
@@ -57,23 +53,22 @@ def process_event(ev: dict) -> dict | None:
     key = oltp.key_for_employee(ev["employee_id"])
     if not key:
         raise EventError(f"no pseudonymised employee for {ev['employee_id']} (quarantined or unknown)")
-    old = oltp.active_plan(key)
+    old = plans.active(key)
     if not old:
         raise EventError(f"no active plan for {key}")
 
-    sched_path = settings.paths().silver / "schedules" / f"{key}.json"
-    sched = read_json(sched_path)
+    sched = lake.schedule(key)
     new = deepcopy(old)
-    if ev["type"] in CAPACITY_TYPES:
+    if ev["type"] in CAPACITY_EVENTS:
         sched["calendar"].append({"type": ev["type"], "start": ev["start"], "end": ev["end"],
                                   "hours_per_week": ev["hours_per_week"], "source": ev.get("source", "event"),
                                   "event_id": ev["event_id"]})
         sched["schedule_version"] = sched.get("schedule_version", 1) + 1
-        write_json(sched_path, sched)
+        lake.write_schedule(sched)
     else:
         new["deadline"] = ev["new_deadline"]
 
-    modules = reference("modules")
+    modules = lake.reference("modules")
     by_id = {m["module_id"]: m for m in modules}
     ordered = [dict(by_id[i["module_id"]]) for i in old["items"]]
     rescheduled = schedule(ordered, date.fromisoformat(old["plan_start"]),
@@ -86,17 +81,16 @@ def process_event(ev: dict) -> dict | None:
         raise EventError(f"reschedule would break prerequisites: {errors}")
 
     new.update({"version": old["version"] + 1, "parent_version": old["version"], "trigger": ev["event_id"],
-                "created_at": datetime.now(timezone.utc).isoformat(), "status": "PENDING_APPROVAL",
+                "created_at": datetime.now(timezone.utc).isoformat(), "status": PlanStatus.PENDING_APPROVAL,
                 "capacity": {**old["capacity"], "calendar": sched["calendar"]}})
     new.pop("approval", None)
     finalise(new, modules)
+    publish(new)
 
     d = timeline_diff(old, new)
     latency = round((time.perf_counter() - t0) * 1000, 2)
     d["latency_ms"] = latency
-    stem = f"{key}_v{old['version']}_to_v{new['version']}"
-    write_json(settings.paths().diffs_out / f"{stem}.json", {"event": ev, **d})
-    (settings.paths().diffs_out / f"{stem}.md").write_text(render_md(d, ev), encoding="utf-8")
+    plans.save_diff(d, ev, render_md(d, ev))
     oltp.record_event(ev["event_id"], key, ev["type"], latency, old["version"], new["version"])
     olap.record_event(ev, key, d["plan_slip_days"], latency)
     log.audit("reschedule", actor="schedule_listener", subject=new["plan_id"], event_id=ev["event_id"],

@@ -16,7 +16,8 @@ from pathlib import Path
 
 from skillpath.core import settings
 from skillpath.core import log
-from skillpath.core.io import parse_front_matter, read_json, sha256_bytes, write_json
+from skillpath.core.io import parse_front_matter, read_json, sha256_bytes
+from skillpath.stores import lake
 
 STAGE = "ingestion"
 
@@ -92,7 +93,7 @@ def run(source_root: Path | None = None) -> dict:
             try:
                 raw = _read_source(path)
                 env = _envelope(category, path, raw, kind)
-                write_json(settings.paths().bronze / category / f"{path.stem}.json", env)
+                lake.write_bronze(category, path.stem, env)
                 log.audit("ingest", actor="pipeline", subject=env["ingest_id"], sha256=env["source_sha256"])
                 ok += 1
             except Exception as exc:  # permanent failure: record and continue

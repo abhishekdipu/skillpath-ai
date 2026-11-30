@@ -57,6 +57,20 @@ def key_for_employee(employee_id: str) -> str | None:
         return row["employee_key"] if row else None
 
 
+def vault_index() -> list[tuple[str, str]]:
+    """(employee_id, employee_key) pairs - the only join between real ids and pseudonyms."""
+    with connect() as con:
+        return [(r["employee_id"], r["employee_key"])
+                for r in con.execute("SELECT employee_id, employee_key FROM pii_vault ORDER BY employee_id")]
+
+
+def pii_row(employee_key: str) -> dict:
+    """Direct identifiers for one data principal (callers must apply RBAC before showing them)."""
+    with connect() as con:
+        row = con.execute("SELECT full_name, email, phone FROM pii_vault WHERE employee_key=?", (employee_key,)).fetchone()
+        return dict(row) if row else {}
+
+
 def save_plan(plan: dict, activate: bool = True) -> None:
     with connect() as con:
         con.execute("INSERT OR REPLACE INTO plans VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (

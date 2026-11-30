@@ -1,13 +1,16 @@
-# DVC pipeline: every stage is the same function the orchestrators run (`skillpath stage <name>`).
-# `uv run dvc repro` re-runs only stages whose inputs (data, code, config) changed; dvc.lock records the
-# exact hashes of every dependency and output -> reproducible lineage.  Operational stores (SQLite OLTP,
-# DuckDB OLAP) are side-effect stores rebuilt by the stages and are not DVC outputs.
+# DVC pipeline. Every stage runs the same function the orchestrators run (`skillpath stage <name>`).
+# `make dvc` (= dvc repro) re-runs only stages whose inputs (data, code, config) changed; dvc.lock pins the
+# hash of every dependency and output.  Operational stores (runtime/stores/*.sqlite|*.duckdb) are side-effect
+# stores rebuilt by the stages and are deliberately not DVC outputs.
+vars:
+  - S: backend/src/skillpath
 stages:
   ingestion:
     cmd: uv run --project backend skillpath stage ingestion
     deps:
       - data/synthetic
-      - backend/src/skillpath/pipeline/s1_ingestion
+      - ${S}/pipeline/s1_ingestion
+      - ${S}/stores/lake.py
     outs:
       - runtime/lake/bronze:
           cache: false
@@ -15,9 +18,9 @@ stages:
     cmd: uv run --project backend skillpath stage quality_gates
     deps:
       - runtime/lake/bronze
-      - backend/src/skillpath/pipeline/s2_quality_gates
-      - backend/src/skillpath/governance
-      - backend/src/skillpath/domain
+      - ${S}/pipeline/s2_quality_gates
+      - ${S}/governance/pii.py
+      - ${S}/domain
       - config/rules.yaml
     outs:
       - runtime/lake/silver/profiles:
@@ -38,8 +41,8 @@ stages:
       - runtime/lake/silver/profiles
       - runtime/lake/silver/reference
       - runtime/lake/silver/adhoc
-      - backend/src/skillpath/pipeline/s3_storage
-      - backend/src/skillpath/stores
+      - ${S}/pipeline/s3_storage
+      - ${S}/stores
     outs:
       - runtime/stores/vector.json:
           cache: false
@@ -49,10 +52,8 @@ stages:
       - runtime/lake/silver/profiles
       - runtime/lake/silver/schedules
       - runtime/lake/silver/reference
-      - backend/src/skillpath/pipeline/s4_feature_store
-      - backend/src/skillpath/domain/catalogue.py
-      - backend/src/skillpath/core/settings.py
-      - backend/src/skillpath/domain/taxonomy.py
+      - ${S}/pipeline/s4_feature_store
+      - ${S}/domain/catalogue.py
       - config/feature_registry.yaml
     outs:
       - runtime/lake/silver/features:
@@ -63,7 +64,7 @@ stages:
       - runtime/lake/silver/features
       - runtime/lake/silver/reference
       - runtime/stores/vector.json
-      - backend/src/skillpath/pipeline/s5_planning
+      - ${S}/pipeline/s5_planning
       - config/rules.yaml
     outs:
       - runtime/outputs/plans:
@@ -73,7 +74,7 @@ stages:
     deps:
       - runtime/outputs/plans
       - runtime/lake/silver/features
-      - backend/src/skillpath/pipeline/s6_fairness_audit
+      - ${S}/pipeline/s6_fairness_audit
     outs:
       - runtime/outputs/governance/fairness_report.json:
           cache: false

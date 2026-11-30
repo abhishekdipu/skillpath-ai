@@ -32,3 +32,6 @@ drift:
   unknown_term_ratio: 0.30
   avg_plan_slip_days: 14
   events_per_plan: 1.5
+
+demo:
+  showcase_employee_ids: [E1001, E2002, E3003]   # hand-written cases: highlighted in the UI, exported as samples

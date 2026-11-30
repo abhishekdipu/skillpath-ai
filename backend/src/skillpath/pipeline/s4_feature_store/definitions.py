@@ -10,8 +10,9 @@ from __future__ import annotations
 from datetime import date, timedelta
 from statistics import mean
 
-from skillpath.pipeline.s4_feature_store.guards import assert_no_forbidden, point_in_time
+from skillpath.domain import catalogue
 from skillpath.domain.catalogue import prerequisite_depth, select_modules
+from skillpath.pipeline.s4_feature_store.guards import assert_no_forbidden, point_in_time
 
 
 def current_levels(p: dict) -> dict[str, int]:
@@ -26,10 +27,8 @@ def current_levels(p: dict) -> dict[str, int]:
 
 
 def formal_baseline(p: dict, jds: list[dict]) -> dict[str, int]:
-    if p["track"] == "poc_shift":
-        return dict(p["assignment"]["target_stack"])
-    jd = next(j for j in jds if j["role_id"] == p["target_role_id"] and j["version"] == p["target_jd_version"])
-    return dict(jd["required_skills"])
+    return catalogue.formal_baseline(p["track"], jds, p.get("target_role_id"), p.get("target_jd_version"),
+                                     p.get("assignment"))
 
 
 def requirements(p: dict, jds: list[dict]) -> tuple[dict[str, int], dict[str, str]]:

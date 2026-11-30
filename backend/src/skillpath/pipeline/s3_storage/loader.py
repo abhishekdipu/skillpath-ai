@@ -2,33 +2,20 @@
 
 from __future__ import annotations
 
-from skillpath.core import settings
 from skillpath.core import log
-from skillpath.core.io import read_json
-from skillpath.stores import olap
+from skillpath.stores import lake, olap
 from skillpath.stores.vector import VectorStore
 
 STAGE = "storage"
 
 
-def silver_profiles() -> list[dict]:
-    return [read_json(p) for p in sorted((settings.paths().silver / "profiles").glob("*.json"))]
-
-
-def reference(name: str):
-    return read_json(settings.paths().silver / "reference" / f"{name}.json")
-
-
 def run() -> dict:
     run_id = log.run_id()
-    gate_report = read_json(settings.paths().silver / "_gate_report.json")
-
-    modules, jds, rubrics = reference("modules"), reference("jds"), reference("rubrics")
-    cat_ver = reference("catalogue_version")["version"]
-    profiles = silver_profiles()
-    olap.load_reference(modules, jds, cat_ver)
+    modules, jds, rubrics = lake.reference("modules"), lake.reference("jds"), lake.reference("rubrics")
+    profiles = lake.profiles()
+    olap.load_reference(modules, jds, lake.reference("catalogue_version")["version"])
     olap.load_profiles(profiles, run_id)
-    olap.load_quality(gate_report, run_id)
+    olap.load_quality(lake.gate_report(), run_id)
 
     vs = VectorStore()
     for j in jds:
@@ -39,8 +26,7 @@ def run() -> dict:
                " ".join(c["name"] for c in r["criteria"]), {"kind": "rubric"})
     for m in modules:
         vs.add(f"MODULE:{m['module_id']}", f"{m['title']}. {m['eval_task']} " + " ".join(m["skills"]), {"kind": "module"})
-    for p in sorted((settings.paths().silver / "adhoc").glob("*.json")):
-        d = read_json(p)
+    for d in lake.adhoc_docs():
         vs.add(f"DOC:{d['doc_id']}", d["text"], {"kind": d["doc_type"], "employee_key": d["employee_key"]})
     vs.build()
     vs.save()

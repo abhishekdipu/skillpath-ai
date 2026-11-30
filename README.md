@@ -48,18 +48,33 @@ make help       # every target
 | `make samples` | Copy curated evidence into `report/sample_outputs/` |
 | `make clean` | Delete `runtime/` |
 
-## Pipeline stages → code
-| # | Stage | Package (`backend/src/skillpath/…`) |
-|---|-------|---------|
-| 1 | Ingestion (Bronze, retries, audit log) | `ingestion` |
-| 2 | Quality gates, PII masking, pseudonymisation (Silver / Quarantine) | `quality_gates` |
-| 3 | Storage layers (OLAP · Vector · OLTP) | `storage` |
-| 4 | Feature store + registry | `features` |
-| 5 | Plan & evaluation generation | `plan_engine` |
-| 6 | Fairness audit | `features/fairness.py` |
-| 7 | Event-driven schedule recalculation | `schedule_events` |
-| – | Orchestration, versioning, drift | `orchestration` |
-| – | HTTP API | `api` |
+## Backend architecture
+Layers depend only on the layers to their left. `tests/test_architecture.py` enforces this.
+
+```
+core → domain → governance → stores → pipeline → orchestration → interfaces
+```
+
+| Layer (`backend/src/skillpath/…`) | Contents |
+|---|---|
+| `core/` | `settings.py` (all paths from one root), `log.py` (structured + audit log), `io.py` |
+| `domain/` | `enums.py` (tracks, event types, statuses), `catalogue.py` (JD baseline, module selection, ordering), `taxonomy.py`, `models.py` |
+| `governance/` | `pii.py` (masking, pseudonymisation), `rbac.py` (role-based visibility) |
+| `stores/` | `lake.py` (Bronze/Silver/Quarantine), `oltp.py` (SQLite), `olap.py` (DuckDB), `vector.py`, `plans.py` (plan repository) |
+| `pipeline/` | one package per stage, numbered in run order (see below) |
+| `orchestration/` | `stages.py` (registry), `runner.py`, `manifest.py`, `prefect_flow.py`, `drift.py` |
+| `interfaces/` | `cli.py`, `services.py`, `api/` (FastAPI app + routers) |
+
+### Pipeline stages
+| # | Stage | Package (`pipeline/…`) |
+|---|---|---|
+| 1 | Ingestion: Bronze envelopes, retries, audit log | `s1_ingestion` |
+| 2 | Quality gates: validate, route to Silver/Quarantine, mask, pseudonymise, reconcile notes | `s2_quality_gates` |
+| 3 | Storage: OLAP, Vector and OLTP serving layers | `s3_storage` |
+| 4 | Feature store: shared offline/online features, leakage and skew guards | `s4_feature_store` |
+| 5 | Planning: modules, schedule, evaluation rubrics | `s5_planning` |
+| 6 | Fairness audit: counterfactual invariance, group parity | `s6_fairness_audit` |
+| 7 | Schedule events: event-driven reschedule, versioned diffs | `s7_schedule_events` |
 
 ## Web UI pages
 | Page | Shows |

@@ -1,12 +1,32 @@
-"""Gap -> module selection with prerequisite closure and topological ordering.
+"""Catalogue & role logic (pure, no I/O): JD lookup, formal skill baselines, gap -> module selection with
+prerequisite closure, topological ordering.
 
-Selection depends ONLY on skill requirements and current levels - never on schedule,
-shift pattern or leave (fairness: capacity changes dates, not content).
+Selection depends ONLY on skill requirements and current levels - never on schedule, shift pattern or
+leave (fairness: capacity changes dates, not content).
 """
 
 from __future__ import annotations
 
 import heapq
+
+from skillpath.domain.enums import Track
+
+
+def current_jd(jds: list[dict], role_id: str) -> dict:
+    return next(j for j in jds if j["role_id"] == role_id and j["status"] == "current")
+
+
+def jd_version(jds: list[dict], role_id: str, version: str) -> dict:
+    return next(j for j in jds if j["role_id"] == role_id and j["version"] == version)
+
+
+def formal_baseline(track: str, jds: list[dict], target_role_id: str | None = None,
+                    jd_ver: str | None = None, assignment: dict | None = None) -> dict[str, int]:
+    """The formal requirement set: the assignment's target stack (PoC) or the pinned JD version (else current)."""
+    if track == Track.POC_SHIFT:
+        return dict(assignment["target_stack"])
+    jd = jd_version(jds, target_role_id, jd_ver) if jd_ver else current_jd(jds, target_role_id)
+    return dict(jd["required_skills"])
 
 
 def _satisfied(module: dict, levels: dict[str, int]) -> bool:

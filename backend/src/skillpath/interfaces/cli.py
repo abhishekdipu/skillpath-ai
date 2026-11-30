@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 from pathlib import Path
 
 from skillpath.core import settings
@@ -63,7 +62,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "stage":
         from skillpath.core import log
-        from skillpath.orchestration.runner import STAGES, run_stage
+        from skillpath.orchestration.runner import run_stage
+        from skillpath.orchestration.stages import STAGES
         if args.name not in STAGES:
             raise SystemExit(f"unknown stage {args.name}; choose from {list(STAGES)}")
         log.set_run_id(f"stage-{args.name}")
@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({k: v for k, v in entry.items() if k != "result"}, default=str))
         return 0 if entry["status"] == "SUCCESS" else 1
     if args.cmd == "export-samples":
-        from skillpath.orchestration.runner import export_samples
+        from skillpath.orchestration.manifest import export_samples
         files = export_samples()
         print(f"exported {len(files)} files to report/sample_outputs/")
         return 0
@@ -81,39 +81,28 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"run_id": m["run_id"], "status": m["status"]}, indent=2))
         return 0 if m["status"] == "SUCCESS" else 1
 
-    from skillpath.stores import oltp
+    from skillpath.interfaces import services
 
-    def key(emp: str) -> str:
-        k = oltp.key_for_employee(emp)
-        if not k:
-            raise SystemExit(f"{emp}: not found (quarantined or pipeline not run)")
-        return k
-
-    if args.cmd == "plan":
-        from skillpath.pipeline.s4_feature_store.store import materialize
-        from skillpath.pipeline.s5_planning.generator import generate
-        materialize()
-        plan = generate(key(args.employee_id), trigger="on_demand")
-        print((settings.paths().plans_out / f"{plan['employee_key']}_v{plan['version']}.md").read_text())
-    elif args.cmd == "event":
-        from skillpath.pipeline.s7_schedule_events.listener import drain_inbox
-        shutil.copy(args.file, settings.paths().event_inbox / args.file.name)
-        for d in drain_inbox():
-            stem = f"{d['plan_id'].removeprefix('PLAN-')}_v{d['from_version']}_to_v{d['to_version']}"
-            print((settings.paths().diffs_out / f"{stem}.md").read_text())
-    elif args.cmd == "listen":
-        from skillpath.pipeline.s7_schedule_events.listener import drain_inbox, listen
-        drain_inbox() if args.once else listen()
-    elif args.cmd == "approve":
-        k = key(args.employee_id)
-        oltp.record_approval(f"PLAN-{k}", args.version, args.as_role, args.approver,
-                             "reject" if args.reject else "approve", args.comment)
-        print(f"PLAN-{k} v{args.version}: {'REJECTED' if args.reject else 'APPROVED'} by {args.as_role}:{args.approver}")
-    elif args.cmd == "view":
-        from skillpath.interfaces.services import role_view
-        print(json.dumps(role_view(args.employee_id, args.as_role), indent=2))
-    elif args.cmd == "search":
-        from skillpath.stores.vector import VectorStore
-        for h in VectorStore.load().search(args.query, k=5):
-            print(f"{h['score']:.3f}  {h['doc_id']}  {h['metadata']}")
+    try:
+        if args.cmd == "plan":
+            plan = services.on_demand_plan(args.employee_id)
+            print(services.plan_markdown(args.employee_id, plan["version"]))
+        elif args.cmd == "event":
+            from skillpath.core.io import read_json
+            diff = services.submit_event(read_json(args.file))
+            print(services.diff_markdown(diff) if diff else "event already processed (idempotent)")
+        elif args.cmd == "listen":
+            from skillpath.pipeline.s7_schedule_events.listener import drain_inbox, listen
+            drain_inbox() if args.once else listen()
+        elif args.cmd == "approve":
+            decision = "reject" if args.reject else "approve"
+            r = services.approve(args.employee_id, args.version, args.as_role, args.approver, decision, args.comment)
+            print(f"{r['plan_id']} v{r['version']}: {'REJECTED' if args.reject else 'APPROVED'} by {args.as_role}:{args.approver}")
+        elif args.cmd == "view":
+            print(json.dumps(services.role_view(args.employee_id, args.as_role), indent=2))
+        elif args.cmd == "search":
+            for h in services.search(args.query):
+                print(f"{h['score']:.3f}  {h['doc_id']}  {h['metadata']}")
+    except services.NotFound as exc:
+        raise SystemExit(str(exc)) from exc
     return 0

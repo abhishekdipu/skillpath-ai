@@ -5,17 +5,14 @@ from __future__ import annotations
 from statistics import mean
 
 from skillpath.core import settings
-from skillpath.core.io import read_json
 from skillpath.domain.taxonomy import unknown_term_ratio
-from skillpath.stores import olap
+from skillpath.stores import lake, olap
 
 
 def snapshot() -> dict:
-    feats = [read_json(p) for p in sorted((settings.paths().silver / "features").glob("*.json"))]
-    profiles = [read_json(p) for p in sorted((settings.paths().silver / "profiles").glob("*.json"))]
-    docs = [read_json(p) for p in sorted((settings.paths().silver / "adhoc").glob("*.json"))]
+    feats, profiles, docs = lake.all_features(), lake.profiles(), lake.adhoc_docs()
     texts = [d["text"] for d in docs] + [p["week1_notes"]["text"] for p in profiles if p.get("week1_notes")]
-    jds = read_json(settings.paths().silver / "reference" / "jds.json")
+    jds = lake.reference("jds")
     ev = olap.query("SELECT count(*), coalesce(avg(slip_days), 0) FROM schedule_events")[0]
     n_plans = olap.query("SELECT count(DISTINCT plan_id) FROM plan_history")[0][0] or 1
     return {

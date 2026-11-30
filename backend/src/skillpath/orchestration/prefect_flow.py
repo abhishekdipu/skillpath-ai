@@ -12,7 +12,9 @@ from __future__ import annotations
 
 from prefect import flow, get_run_logger, task
 
-from skillpath.orchestration.runner import CORE, STAGES, finish_manifest, new_manifest
+from skillpath.orchestration.manifest import finish_manifest, new_manifest
+from skillpath.orchestration.runner import reset_derived
+from skillpath.orchestration.stages import CORE, STAGES
 
 # Ingestion reads external sources -> retry; downstream stages are deterministic -> no retry.
 RETRIES = {"ingestion": 2}
@@ -35,6 +37,8 @@ TASKS = {name: _make_task(name) for name in STAGES}
 @flow(name="skillpath-pipeline", log_prints=True)
 def skillpath_flow(with_events: bool = False, fresh: bool = True) -> dict:
     logger = get_run_logger()
+    if fresh:
+        reset_derived()
     manifest = new_manifest("prefect", fresh)
     for name in CORE + (["schedule_events"] if with_events else []):
         try:

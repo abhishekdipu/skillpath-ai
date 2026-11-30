@@ -12,12 +12,9 @@ from __future__ import annotations
 import copy
 from statistics import mean
 
-from skillpath.core import settings
-from skillpath.core.io import read_json
-from skillpath.pipeline.s4_feature_store.definitions import compute_features
 from skillpath.domain.catalogue import select_modules
-from skillpath.stores import oltp
-from skillpath.pipeline.s3_storage.loader import reference, silver_profiles
+from skillpath.pipeline.s4_feature_store.definitions import compute_features
+from skillpath.stores import lake, plans
 
 SCORE_KEYS = ("jd_match_score", "skill_gaps", "improvement_severity", "feedback_strength", "requirements")
 
@@ -31,11 +28,12 @@ def _counterfactual(sched: dict) -> dict:
 
 
 def audit() -> dict:
-    jds, modules = reference("jds"), reference("modules")
+    jds, modules = lake.reference("jds"), lake.reference("modules")
     violations, groups = [], {}
-    for p in silver_profiles():
+    profiles = lake.profiles()
+    for p in profiles:
         key = p["employee_key"]
-        sched = read_json(settings.paths().silver / "schedules" / f"{key}.json")
+        sched = lake.schedule(key)
         a, _ = compute_features(p, sched, jds, modules, p["as_of_date"])
         b, _ = compute_features(p, _counterfactual(sched), jds, modules, p["as_of_date"])
         diff = [k for k in SCORE_KEYS if a.get(k) != b.get(k)]
@@ -44,7 +42,7 @@ def audit() -> dict:
             diff.append("selected_modules")
         if diff:
             violations.append({"employee_key": key, "changed": diff})
-        plan = oltp.active_plan(key)
+        plan = plans.active(key)
         has_leave = any(c["type"] == "approved_leave" for c in sched["calendar"])
         row = {"jd_match": a["jd_match_score"], "gap_points": a["total_gap_points"],
                "modules": len(plan["items"]) if plan else None}
@@ -59,7 +57,7 @@ def audit() -> dict:
                            "mean_modules": round(mean(r["modules"] for r in rows if r["modules"] is not None), 2)
                            if any(r["modules"] is not None for r in rows) else None}
                        for v, rows in sorted(by_val.items())}
-    n = len(silver_profiles())
+    n = len(profiles)
     return {"employees_checked": n, "counterfactual_violations": violations,
             "counterfactual_pass_rate": round((n - len(violations)) / n, 3) if n else None,
             "group_parity": parity, "status": "PASS" if not violations else "FAIL"}
