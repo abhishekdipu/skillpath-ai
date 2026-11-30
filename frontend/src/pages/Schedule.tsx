@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
-import { fmtDate, useAsync } from "../hooks";
-import type { Diff, Plan } from "../types";
+import { api } from "../lib/api";
+import { useAsync } from "../lib/hooks";
+import { fmtDate } from "../lib/format";
+import { useMeta } from "../lib/meta";
+import type { Diff, Plan, ScheduleEvent } from "../lib/types";
 import { Badge, Card, PageHead, Stat, State } from "../components/ui";
 import { Gantt } from "../components/Gantt";
 import { EmployeeCards, useEmployee } from "../components/EmployeePicker";
 
-const TYPES = ["release_crunch", "approved_leave", "client_travel", "shift_duty", "quarter_end_close", "poc_deadline_shift"];
-const PRESETS: Record<string, Record<string, unknown>> = {
+// Demo convenience only: pre-fill the form for the three showcase employees with their sample events.
+type EventForm = { type?: string; start?: string; end?: string; hours_per_week?: number | string; new_deadline?: string; note?: string };
+const PRESETS: Record<string, EventForm> = {
   E1001: { type: "release_crunch", start: "2026-12-14", end: "2026-12-27", hours_per_week: 1.5, note: "Two-week release crunch: 6 → 1.5 h/week" },
   E2002: { type: "client_travel", start: "2026-12-21", end: "2027-01-03", hours_per_week: 1, note: "Client on-site visit" },
   E3003: { type: "poc_deadline_shift", new_deadline: "2027-01-08", note: "Client pulled the demo forward to 8 Jan" },
@@ -15,30 +18,32 @@ const PRESETS: Record<string, Record<string, unknown>> = {
 
 export default function Schedule() {
   const { id, emps, select } = useEmployee();
-  const [form, setForm] = useState<Record<string, any>>({});
+  const { meta, eventKind } = useMeta();
+  const [form, setForm] = useState<EventForm>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [result, setResult] = useState<Diff | null>(null);
   const plans = useAsync(() => (id ? api.plans(id) : Promise.resolve([] as Plan[])), [id, result]);
   const history = useAsync(() => (id ? api.diffs(id) : Promise.resolve([] as Diff[])), [id, result]);
 
-  useEffect(() => { setResult(null); setErr(null); setForm({ ...(id ? PRESETS[id] : {}) }); }, [id]);
+  useEffect(() => { setResult(null); setErr(null); setForm({ type: meta.event_types[0]?.value, ...(id ? PRESETS[id] : {}) }); }, [id, meta]);
 
   const all = plans.data ?? [];
   const shown = result ? all.find((p) => p.version === result.to_version) : all.find((p) => p.is_active);
   const prev = shown && all.find((p) => p.version === shown.parent_version);
   const diff = result ?? history.data?.find((d) => d.to_version === shown?.version);
-  const isDeadline = form.type === "poc_deadline_shift";
+  const isDeadline = !!form.type && eventKind(form.type) === "deadline";
 
   const submit = async () => {
     if (!id) return;
     setBusy(true); setErr(null);
-    const body: Record<string, unknown> = { event_id: `UI-${Date.now()}`, employee_id: id, type: form.type, source: "ui", note: form.note ?? "" };
-    if (isDeadline) Object.assign(body, { new_deadline: form.new_deadline, start: form.start, end: form.end });
-    else Object.assign(body, { start: form.start, end: form.end, hours_per_week: Number(form.hours_per_week) });
+    const base = { event_id: `UI-${Date.now()}`, employee_id: id, type: form.type as ScheduleEvent["type"], source: "ui", note: form.note ?? "" };
+    const body: ScheduleEvent = isDeadline
+      ? { ...base, new_deadline: form.new_deadline }
+      : { ...base, start: form.start, end: form.end, hours_per_week: Number(form.hours_per_week) };
     try { setResult(await api.event(body)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: keyof EventForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
 
   return (
     <>
@@ -46,7 +51,7 @@ export default function Schedule() {
       <EmployeeCards emps={emps} id={id} select={select} />
       <Card title="New schedule-change event" right={<span className="small muted">POST /api/events</span>}>
         <div className="form">
-          <label className="f">Event type<select value={form.type ?? ""} onChange={set("type")}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
+          <label className="f">Event type<select value={form.type ?? ""} onChange={set("type")}>{meta.event_types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></label>
           {isDeadline
             ? <label className="f">New deadline<input type="date" value={form.new_deadline ?? ""} onChange={set("new_deadline")} /></label>
             : <>

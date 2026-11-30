@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { api } from "../api";
-import { useAsync } from "../hooks";
+import { api } from "../lib/api";
+import { useAsync } from "../lib/hooks";
 import { Card, PageHead, State } from "../components/ui";
 import { EmployeeCards, useEmployee } from "../components/EmployeePicker";
 

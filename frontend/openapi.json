@@ -1,0 +1,2606 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "SkillPath AI API",
+  "description": "Governed L&D plan pipeline: quality gates, feature store, plan engine, schedule events.",
+  "version": "0.2.0"
+ },
+ "paths": {
+  "/api/health": {
+   "get": {
+    "tags": [
+     "system"
+    ],
+    "summary": "Health",
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/meta": {
+   "get": {
+    "tags": [
+     "system"
+    ],
+    "summary": "Meta",
+    "operationId": "meta_api_meta_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Meta"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/registry": {
+   "get": {
+    "tags": [
+     "system"
+    ],
+    "summary": "Registry",
+    "operationId": "registry_api_registry_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Registry Api Registry Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/search": {
+   "get": {
+    "tags": [
+     "system"
+    ],
+    "summary": "Search",
+    "operationId": "search_api_search_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "k",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 5,
+       "title": "K"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SearchHit"
+         },
+         "title": "Response Search Api Search Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/roles": {
+   "get": {
+    "tags": [
+     "system"
+    ],
+    "summary": "Roles",
+    "operationId": "roles_api_roles_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array",
+         "title": "Response Roles Api Roles Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs": {
+   "post": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Run Pipeline",
+    "operationId": "run_pipeline_api_runs_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Manifest"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/latest": {
+   "get": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Latest Run",
+    "operationId": "latest_run_api_runs_latest_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Manifest"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Latest Run Api Runs Latest Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/quality": {
+   "get": {
+    "tags": [
+     "quality"
+    ],
+    "summary": "Quality",
+    "operationId": "quality_api_quality_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QualityReport"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees": {
+   "get": {
+    "tags": [
+     "employees"
+    ],
+    "summary": "Employees",
+    "operationId": "employees_api_employees_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/EmployeeSummary"
+         },
+         "type": "array",
+         "title": "Response Employees Api Employees Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employee_id}/plans": {
+   "get": {
+    "tags": [
+     "employees"
+    ],
+    "summary": "Plans",
+    "operationId": "plans_api_employees__employee_id__plans_get",
+    "parameters": [
+     {
+      "name": "employee_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Plan"
+         },
+         "title": "Response Plans Api Employees  Employee Id  Plans Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employee_id}/plan": {
+   "post": {
+    "tags": [
+     "employees"
+    ],
+    "summary": "On Demand Plan",
+    "description": "On-demand mode: regenerate the plan for one employee now.",
+    "operationId": "on_demand_plan_api_employees__employee_id__plan_post",
+    "parameters": [
+     {
+      "name": "employee_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Plan"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employee_id}/insights": {
+   "get": {
+    "tags": [
+     "employees"
+    ],
+    "summary": "Insights",
+    "operationId": "insights_api_employees__employee_id__insights_get",
+    "parameters": [
+     {
+      "name": "employee_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Insights"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employee_id}/view": {
+   "get": {
+    "tags": [
+     "employees"
+    ],
+    "summary": "Role View",
+    "operationId": "role_view_api_employees__employee_id__view_get",
+    "parameters": [
+     {
+      "name": "employee_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee Id"
+      }
+     },
+     {
+      "name": "role",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Role View Api Employees  Employee Id  View Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employee_id}/approvals": {
+   "post": {
+    "tags": [
+     "employees"
+    ],
+    "summary": "Approve",
+    "operationId": "approve_api_employees__employee_id__approvals_post",
+    "parameters": [
+     {
+      "name": "employee_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApprovalRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApprovalResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/events": {
+   "post": {
+    "tags": [
+     "events"
+    ],
+    "summary": "Submit Event",
+    "operationId": "submit_event_api_events_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScheduleEvent"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Diff"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/diffs": {
+   "get": {
+    "tags": [
+     "events"
+    ],
+    "summary": "Diffs",
+    "operationId": "diffs_api_diffs_get",
+    "parameters": [
+     {
+      "name": "employee_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Employee Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Diff"
+         },
+         "title": "Response Diffs Api Diffs Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Approval": {
+    "properties": {
+     "by_role": {
+      "type": "string",
+      "title": "By Role"
+     },
+     "by": {
+      "type": "string",
+      "title": "By"
+     },
+     "decision": {
+      "type": "string",
+      "enum": [
+       "approve",
+       "reject"
+      ],
+      "title": "Decision"
+     },
+     "comment": {
+      "type": "string",
+      "title": "Comment"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "by_role",
+     "by",
+     "decision",
+     "comment"
+    ],
+    "title": "Approval"
+   },
+   "ApprovalRequest": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "decision": {
+      "type": "string",
+      "enum": [
+       "approve",
+       "reject"
+      ],
+      "title": "Decision"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role",
+      "default": "reporting_manager"
+     },
+     "approver": {
+      "type": "string",
+      "title": "Approver"
+     },
+     "comment": {
+      "type": "string",
+      "title": "Comment",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "decision",
+     "approver"
+    ],
+    "title": "ApprovalRequest"
+   },
+   "ApprovalResult": {
+    "properties": {
+     "plan_id": {
+      "type": "string",
+      "title": "Plan Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "decision": {
+      "type": "string",
+      "enum": [
+       "approve",
+       "reject"
+      ],
+      "title": "Decision"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "plan_id",
+     "version",
+     "decision"
+    ],
+    "title": "ApprovalResult"
+   },
+   "CalendarWindow": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "start": {
+      "type": "string",
+      "format": "date",
+      "title": "Start"
+     },
+     "end": {
+      "type": "string",
+      "format": "date",
+      "title": "End"
+     },
+     "hours_per_week": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hours Per Week"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "event_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Event Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type",
+     "start",
+     "end",
+     "hours_per_week"
+    ],
+    "title": "CalendarWindow"
+   },
+   "Capacity": {
+    "properties": {
+     "baseline_hours_per_week": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Baseline Hours Per Week"
+     },
+     "calendar": {
+      "items": {
+       "$ref": "#/components/schemas/CalendarWindow"
+      },
+      "type": "array",
+      "title": "Calendar"
+     },
+     "fallback_used": {
+      "type": "boolean",
+      "title": "Fallback Used"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "baseline_hours_per_week",
+     "calendar",
+     "fallback_used"
+    ],
+    "title": "Capacity"
+   },
+   "Criterion": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "weight"
+    ],
+    "title": "Criterion"
+   },
+   "Diff": {
+    "properties": {
+     "plan_id": {
+      "type": "string",
+      "title": "Plan Id"
+     },
+     "from_version": {
+      "type": "integer",
+      "title": "From Version"
+     },
+     "to_version": {
+      "type": "integer",
+      "title": "To Version"
+     },
+     "trigger": {
+      "type": "string",
+      "title": "Trigger"
+     },
+     "module_order_unchanged": {
+      "type": "boolean",
+      "title": "Module Order Unchanged"
+     },
+     "final_checkpoint": {
+      "prefixItems": [
+       {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Final Checkpoint"
+     },
+     "plan_slip_days": {
+      "type": "integer",
+      "title": "Plan Slip Days"
+     },
+     "timeline_status": {
+      "prefixItems": [
+       {
+        "$ref": "#/components/schemas/TimelineStatus"
+       },
+       {
+        "$ref": "#/components/schemas/TimelineStatus"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Timeline Status"
+     },
+     "modules": {
+      "items": {
+       "$ref": "#/components/schemas/DiffRow"
+      },
+      "type": "array",
+      "title": "Modules"
+     },
+     "latency_ms": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latency Ms"
+     },
+     "event": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ScheduleEvent"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "plan_id",
+     "from_version",
+     "to_version",
+     "trigger",
+     "module_order_unchanged",
+     "final_checkpoint",
+     "plan_slip_days",
+     "timeline_status",
+     "modules"
+    ],
+    "title": "Diff"
+   },
+   "DiffRow": {
+    "properties": {
+     "module_id": {
+      "type": "string",
+      "title": "Module Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "start": {
+      "prefixItems": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "string",
+        "format": "date"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Start"
+     },
+     "end": {
+      "prefixItems": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "string",
+        "format": "date"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "End"
+     },
+     "checkpoint": {
+      "prefixItems": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "string",
+        "format": "date"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Checkpoint"
+     },
+     "shift_days": {
+      "type": "integer",
+      "title": "Shift Days"
+     },
+     "changed": {
+      "type": "boolean",
+      "title": "Changed"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "module_id",
+     "title",
+     "start",
+     "end",
+     "checkpoint",
+     "shift_days",
+     "changed"
+    ],
+    "title": "DiffRow"
+   },
+   "Drift": {
+    "properties": {
+     "snapshot": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Snapshot"
+     },
+     "triggers": {
+      "items": {
+       "$ref": "#/components/schemas/DriftTrigger"
+      },
+      "type": "array",
+      "title": "Triggers"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "snapshot",
+     "triggers"
+    ],
+    "title": "Drift"
+   },
+   "DriftTrigger": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "detail": {
+      "title": "Detail"
+     },
+     "action": {
+      "type": "string",
+      "title": "Action"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type",
+     "detail",
+     "action"
+    ],
+    "title": "DriftTrigger"
+   },
+   "EmployeeSummary": {
+    "properties": {
+     "employee_id": {
+      "type": "string",
+      "title": "Employee Id"
+     },
+     "employee_key": {
+      "type": "string",
+      "title": "Employee Key"
+     },
+     "track": {
+      "$ref": "#/components/schemas/Track"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target"
+     },
+     "active_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active Version"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlanStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "timeline_status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TimelineStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "final_checkpoint": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final Checkpoint"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "employee_id",
+     "employee_key",
+     "track",
+     "target",
+     "active_version",
+     "status",
+     "timeline_status",
+     "final_checkpoint"
+    ],
+    "title": "EmployeeSummary"
+   },
+   "Evaluation": {
+    "properties": {
+     "evaluation_type": {
+      "type": "string",
+      "title": "Evaluation Type"
+     },
+     "task": {
+      "type": "string",
+      "title": "Task"
+     },
+     "rubric_id": {
+      "type": "string",
+      "title": "Rubric Id"
+     },
+     "rubric_version": {
+      "type": "string",
+      "title": "Rubric Version"
+     },
+     "criteria": {
+      "items": {
+       "$ref": "#/components/schemas/Criterion"
+      },
+      "type": "array",
+      "title": "Criteria"
+     },
+     "pass_threshold": {
+      "type": "integer",
+      "title": "Pass Threshold"
+     },
+     "reviewers": {
+      "items": {
+       "$ref": "#/components/schemas/Reviewer"
+      },
+      "type": "array",
+      "title": "Reviewers"
+     },
+     "sign_off_required": {
+      "type": "boolean",
+      "title": "Sign Off Required"
+     },
+     "checkpoint_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Checkpoint Date"
+     },
+     "on_fail": {
+      "type": "string",
+      "title": "On Fail"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "evaluation_type",
+     "task",
+     "rubric_id",
+     "rubric_version",
+     "criteria",
+     "pass_threshold",
+     "reviewers",
+     "sign_off_required",
+     "checkpoint_date",
+     "on_fail",
+     "status"
+    ],
+    "title": "Evaluation"
+   },
+   "EventType": {
+    "type": "string",
+    "enum": [
+     "release_crunch",
+     "approved_leave",
+     "client_travel",
+     "shift_duty",
+     "quarter_end_close",
+     "audit",
+     "poc_deadline_shift"
+    ],
+    "title": "EventType"
+   },
+   "EventTypeOption": {
+    "properties": {
+     "value": {
+      "type": "string",
+      "title": "Value"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "capacity",
+       "deadline"
+      ],
+      "title": "Kind"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "value",
+     "label",
+     "kind"
+    ],
+    "title": "EventTypeOption"
+   },
+   "Extraction": {
+    "properties": {
+     "skill": {
+      "type": "string",
+      "title": "Skill"
+     },
+     "level": {
+      "type": "integer",
+      "title": "Level"
+     },
+     "provenance": {
+      "items": {
+       "$ref": "#/components/schemas/Provenance"
+      },
+      "type": "array",
+      "title": "Provenance"
+     },
+     "evidence": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "formal_level": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Formal Level"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "skill",
+     "level",
+     "provenance",
+     "evidence"
+    ],
+    "title": "Extraction"
+   },
+   "GapSummary": {
+    "properties": {
+     "jd_match_score": {
+      "type": "number",
+      "title": "Jd Match Score"
+     },
+     "skill_gaps": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Skill Gaps"
+     },
+     "unsaid_skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Unsaid Skills"
+     },
+     "requirement_source": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Requirement Source"
+     },
+     "uncovered_skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Uncovered Skills"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "jd_match_score",
+     "skill_gaps",
+     "unsaid_skills",
+     "requirement_source",
+     "uncovered_skills"
+    ],
+    "title": "GapSummary"
+   },
+   "GuardReport": {
+    "properties": {
+     "as_of": {
+      "type": "string",
+      "format": "date",
+      "title": "As Of"
+     },
+     "dropped_future_evidence": {
+      "type": "integer",
+      "title": "Dropped Future Evidence"
+     },
+     "dropped_future_appraisals": {
+      "type": "integer",
+      "title": "Dropped Future Appraisals"
+     },
+     "blocked_fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Blocked Fields"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "as_of",
+     "dropped_future_evidence",
+     "dropped_future_appraisals",
+     "blocked_fields"
+    ],
+    "title": "GuardReport"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HumanOptions": {
+    "properties": {
+     "weekly_hours_needed_to_meet_deadline": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weekly Hours Needed To Meet Deadline"
+     },
+     "deferrable_supplementary_modules": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Deferrable Supplementary Modules"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "weekly_hours_needed_to_meet_deadline",
+     "deferrable_supplementary_modules",
+     "note"
+    ],
+    "title": "HumanOptions"
+   },
+   "Insights": {
+    "properties": {
+     "employee_key": {
+      "type": "string",
+      "title": "Employee Key"
+     },
+     "track": {
+      "$ref": "#/components/schemas/Track"
+     },
+     "feature_version": {
+      "type": "string",
+      "title": "Feature Version"
+     },
+     "skew_mismatches": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skew Mismatches"
+     },
+     "unstructured": {
+      "$ref": "#/components/schemas/Unstructured"
+     },
+     "quality_flags": {
+      "items": {
+       "$ref": "#/components/schemas/Issue"
+      },
+      "type": "array",
+      "title": "Quality Flags"
+     },
+     "features": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Features"
+     },
+     "guard_report": {
+      "$ref": "#/components/schemas/GuardReport"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "employee_key",
+     "track",
+     "feature_version",
+     "skew_mismatches",
+     "unstructured",
+     "quality_flags",
+     "features",
+     "guard_report"
+    ],
+    "title": "Insights"
+   },
+   "Issue": {
+    "properties": {
+     "check": {
+      "type": "string",
+      "title": "Check"
+     },
+     "severity": {
+      "$ref": "#/components/schemas/Severity"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     },
+     "fallback": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fallback"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "check",
+     "severity",
+     "detail"
+    ],
+    "title": "Issue"
+   },
+   "Lineage": {
+    "properties": {
+     "ingest_id": {
+      "type": "string",
+      "title": "Ingest Id"
+     },
+     "source_sha256": {
+      "type": "string",
+      "title": "Source Sha256"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "ingest_id",
+     "source_sha256"
+    ],
+    "title": "Lineage"
+   },
+   "Manifest": {
+    "properties": {
+     "run_id": {
+      "type": "string",
+      "title": "Run Id"
+     },
+     "orchestrator": {
+      "type": "string",
+      "title": "Orchestrator"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "RUNNING",
+       "SUCCESS",
+       "FAILED"
+      ],
+      "title": "Status"
+     },
+     "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Started At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "git_commit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Git Commit"
+     },
+     "versions": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Versions"
+     },
+     "inputs_sha256": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Inputs Sha256"
+     },
+     "stages": {
+      "items": {
+       "$ref": "#/components/schemas/StageResult"
+      },
+      "type": "array",
+      "title": "Stages"
+     },
+     "drift": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Drift"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "run_id",
+     "orchestrator",
+     "status",
+     "started_at",
+     "git_commit",
+     "versions",
+     "inputs_sha256",
+     "stages"
+    ],
+    "title": "Manifest"
+   },
+   "Meta": {
+    "properties": {
+     "tracks": {
+      "items": {
+       "$ref": "#/components/schemas/Option"
+      },
+      "type": "array",
+      "title": "Tracks"
+     },
+     "event_types": {
+      "items": {
+       "$ref": "#/components/schemas/EventTypeOption"
+      },
+      "type": "array",
+      "title": "Event Types"
+     },
+     "skills": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Skills"
+     },
+     "severities": {
+      "items": {
+       "$ref": "#/components/schemas/Severity"
+      },
+      "type": "array",
+      "title": "Severities"
+     },
+     "roles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Roles"
+     },
+     "showcase_employee_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Showcase Employee Ids"
+     },
+     "versions": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Versions"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "tracks",
+     "event_types",
+     "skills",
+     "severities",
+     "roles",
+     "showcase_employee_ids",
+     "versions"
+    ],
+    "title": "Meta"
+   },
+   "Option": {
+    "properties": {
+     "value": {
+      "type": "string",
+      "title": "Value"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "value",
+     "label"
+    ],
+    "title": "Option"
+   },
+   "PassedRecord": {
+    "properties": {
+     "record_id": {
+      "type": "string",
+      "title": "Record Id"
+     },
+     "employee_key": {
+      "type": "string",
+      "title": "Employee Key"
+     },
+     "track": {
+      "$ref": "#/components/schemas/Track"
+     },
+     "status": {
+      "type": "string",
+      "const": "PASS",
+      "title": "Status"
+     },
+     "issues": {
+      "items": {
+       "$ref": "#/components/schemas/Issue"
+      },
+      "type": "array",
+      "title": "Issues"
+     },
+     "lineage": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Lineage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "record_id",
+     "employee_key",
+     "track",
+     "status",
+     "issues",
+     "lineage"
+    ],
+    "title": "PassedRecord"
+   },
+   "Plan": {
+    "properties": {
+     "plan_id": {
+      "type": "string",
+      "title": "Plan Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "parent_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Version"
+     },
+     "employee_key": {
+      "type": "string",
+      "title": "Employee Key"
+     },
+     "record_id": {
+      "type": "string",
+      "title": "Record Id"
+     },
+     "track": {
+      "$ref": "#/components/schemas/Track"
+     },
+     "track_label": {
+      "type": "string",
+      "title": "Track Label"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "trigger": {
+      "type": "string",
+      "title": "Trigger"
+     },
+     "status": {
+      "$ref": "#/components/schemas/PlanStatus"
+     },
+     "approval_required_from": {
+      "type": "string",
+      "title": "Approval Required From"
+     },
+     "plan_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Plan Start"
+     },
+     "deadline": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deadline"
+     },
+     "capacity": {
+      "$ref": "#/components/schemas/Capacity"
+     },
+     "gap_summary": {
+      "$ref": "#/components/schemas/GapSummary"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PlanItem"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "references": {
+      "items": {
+       "$ref": "#/components/schemas/Reference"
+      },
+      "type": "array",
+      "title": "References"
+     },
+     "versions": {
+      "$ref": "#/components/schemas/Versions"
+     },
+     "lineage": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Lineage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "summary": {
+      "$ref": "#/components/schemas/Summary"
+     },
+     "timeline_status": {
+      "$ref": "#/components/schemas/TimelineState"
+     },
+     "approval": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Approval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "plan_id",
+     "version",
+     "parent_version",
+     "employee_key",
+     "record_id",
+     "track",
+     "track_label",
+     "target",
+     "created_at",
+     "trigger",
+     "status",
+     "approval_required_from",
+     "plan_start",
+     "capacity",
+     "gap_summary",
+     "items",
+     "references",
+     "versions",
+     "lineage",
+     "summary",
+     "timeline_status"
+    ],
+    "title": "Plan"
+   },
+   "PlanItem": {
+    "properties": {
+     "seq": {
+      "type": "integer",
+      "title": "Seq"
+     },
+     "module_id": {
+      "type": "string",
+      "title": "Module Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "hours": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Hours"
+     },
+     "skills": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Skills"
+     },
+     "prerequisites": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Prerequisites"
+     },
+     "priority": {
+      "$ref": "#/components/schemas/Priority"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Start Date"
+     },
+     "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "End Date"
+     },
+     "evaluation": {
+      "$ref": "#/components/schemas/Evaluation"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "seq",
+     "module_id",
+     "title",
+     "hours",
+     "skills",
+     "prerequisites",
+     "priority",
+     "reason",
+     "start_date",
+     "end_date",
+     "evaluation"
+    ],
+    "title": "PlanItem"
+   },
+   "PlanStatus": {
+    "type": "string",
+    "enum": [
+     "PENDING_APPROVAL",
+     "APPROVED",
+     "REJECTED"
+    ],
+    "title": "PlanStatus"
+   },
+   "Priority": {
+    "type": "string",
+    "enum": [
+     "core",
+     "supplementary"
+    ],
+    "title": "Priority"
+   },
+   "Provenance": {
+    "properties": {
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "record_id": {
+      "type": "string",
+      "title": "Record Id"
+     },
+     "line": {
+      "type": "integer",
+      "title": "Line"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "source",
+     "record_id",
+     "line"
+    ],
+    "title": "Provenance"
+   },
+   "QualityReport": {
+    "properties": {
+     "passed": {
+      "items": {
+       "$ref": "#/components/schemas/PassedRecord"
+      },
+      "type": "array",
+      "title": "Passed"
+     },
+     "quarantined": {
+      "items": {
+       "$ref": "#/components/schemas/QuarantinedRecord"
+      },
+      "type": "array",
+      "title": "Quarantined"
+     },
+     "catalogue_issues": {
+      "items": {
+       "$ref": "#/components/schemas/Issue"
+      },
+      "type": "array",
+      "title": "Catalogue Issues"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "passed",
+     "quarantined",
+     "catalogue_issues"
+    ],
+    "title": "QualityReport"
+   },
+   "QuarantinedRecord": {
+    "properties": {
+     "record_id": {
+      "type": "string",
+      "title": "Record Id"
+     },
+     "status": {
+      "type": "string",
+      "const": "QUARANTINED",
+      "title": "Status"
+     },
+     "routed_to": {
+      "type": "string",
+      "title": "Routed To"
+     },
+     "issues": {
+      "items": {
+       "$ref": "#/components/schemas/Issue"
+      },
+      "type": "array",
+      "title": "Issues"
+     },
+     "record_masked": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Record Masked"
+     },
+     "lineage": {
+      "$ref": "#/components/schemas/Lineage"
+     },
+     "quarantined_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Quarantined At"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "record_id",
+     "status",
+     "routed_to",
+     "issues",
+     "record_masked",
+     "lineage",
+     "quarantined_at"
+    ],
+    "title": "QuarantinedRecord"
+   },
+   "Reference": {
+    "properties": {
+     "doc_id": {
+      "type": "string",
+      "title": "Doc Id"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "metadata": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Metadata"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "doc_id",
+     "score",
+     "metadata"
+    ],
+    "title": "Reference"
+   },
+   "Reviewer": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mode"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "role",
+     "id"
+    ],
+    "title": "Reviewer"
+   },
+   "RunRequest": {
+    "properties": {
+     "with_events": {
+      "type": "boolean",
+      "title": "With Events",
+      "default": false
+     },
+     "fresh": {
+      "type": "boolean",
+      "title": "Fresh",
+      "default": true
+     }
+    },
+    "type": "object",
+    "title": "RunRequest"
+   },
+   "ScheduleEvent": {
+    "properties": {
+     "event_id": {
+      "type": "string",
+      "title": "Event Id"
+     },
+     "employee_id": {
+      "type": "string",
+      "title": "Employee Id"
+     },
+     "type": {
+      "$ref": "#/components/schemas/EventType"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start"
+     },
+     "end": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End"
+     },
+     "hours_per_week": {
+      "anyOf": [
+       {
+        "anyOf": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "ge": 0,
+        "le": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hours Per Week"
+     },
+     "new_deadline": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "New Deadline"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source",
+      "default": "event"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "event_id",
+     "employee_id",
+     "type"
+    ],
+    "title": "ScheduleEvent",
+    "description": "A work-schedule change. Capacity events need a window + hours; deadline events need a new deadline."
+   },
+   "SearchHit": {
+    "properties": {
+     "doc_id": {
+      "type": "string",
+      "title": "Doc Id"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "metadata": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Metadata"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "doc_id",
+     "score",
+     "metadata"
+    ],
+    "title": "SearchHit"
+   },
+   "Severity": {
+    "type": "string",
+    "enum": [
+     "CRITICAL",
+     "WARN",
+     "FIXED"
+    ],
+    "title": "Severity"
+   },
+   "StageResult": {
+    "properties": {
+     "stage": {
+      "type": "string",
+      "title": "Stage"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "SUCCESS",
+       "FAILED"
+      ],
+      "title": "Status"
+     },
+     "duration_ms": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Ms"
+     },
+     "result": {
+      "title": "Result"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "traceback": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Traceback"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "stage",
+     "status"
+    ],
+    "title": "StageResult"
+   },
+   "Summary": {
+    "properties": {
+     "modules": {
+      "type": "integer",
+      "title": "Modules"
+     },
+     "total_hours": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Total Hours"
+     },
+     "first_start": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Start"
+     },
+     "final_checkpoint": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final Checkpoint"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "modules",
+     "total_hours",
+     "first_start",
+     "final_checkpoint"
+    ],
+    "title": "Summary"
+   },
+   "TimelineState": {
+    "properties": {
+     "status": {
+      "$ref": "#/components/schemas/TimelineStatus"
+     },
+     "deadline": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deadline"
+     },
+     "options_for_human": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HumanOptions"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "TimelineState"
+   },
+   "TimelineStatus": {
+    "type": "string",
+    "enum": [
+     "ON_TRACK",
+     "AT_RISK"
+    ],
+    "title": "TimelineStatus"
+   },
+   "Track": {
+    "type": "string",
+    "enum": [
+     "onboarding",
+     "promotion",
+     "poc_shift"
+    ],
+    "title": "Track"
+   },
+   "Unstructured": {
+    "properties": {
+     "confirmed": {
+      "items": {
+       "$ref": "#/components/schemas/Extraction"
+      },
+      "type": "array",
+      "title": "Confirmed"
+     },
+     "unsaid": {
+      "items": {
+       "$ref": "#/components/schemas/Extraction"
+      },
+      "type": "array",
+      "title": "Unsaid"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "confirmed",
+     "unsaid"
+    ],
+    "title": "Unstructured"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "Versions": {
+    "properties": {
+     "rules": {
+      "type": "string",
+      "title": "Rules"
+     },
+     "features": {
+      "type": "string",
+      "title": "Features"
+     },
+     "catalogue": {
+      "type": "string",
+      "title": "Catalogue"
+     },
+     "rubrics": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Rubrics"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "rules",
+     "features",
+     "catalogue",
+     "rubrics"
+    ],
+    "title": "Versions"
+   }
+  }
+ }
+}

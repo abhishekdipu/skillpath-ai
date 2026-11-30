@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
-import { fmtDate, skill, useAsync } from "../hooks";
-import type { Plan } from "../types";
+import { api } from "../lib/api";
+import { useAsync } from "../lib/hooks";
+import { fmtDate } from "../lib/format";
+import { useMeta } from "../lib/meta";
+import type { Plan } from "../lib/types";
 import { Badge, Card, PageHead, Stat, State } from "../components/ui";
 import { Gantt } from "../components/Gantt";
 import { SkillBars } from "../components/SkillBars";
@@ -34,6 +36,7 @@ function Approval({ plan, empId, onDone }: { plan: Plan; empId: string; onDone: 
 
 export default function Plans() {
   const { id, emps, select } = useEmployee();
+  const { skill } = useMeta();
   const plans = useAsync(() => (id ? api.plans(id) : Promise.resolve([])), [id]);
   const ins = useAsync(() => (id ? api.insights(id) : Promise.resolve(null)), [id]);
   const [ver, setVer] = useState<number | null>(null);

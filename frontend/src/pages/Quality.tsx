@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { api } from "../api";
-import { TRACK_LABEL, useAsync } from "../hooks";
+import { api } from "../lib/api";
+import { useAsync } from "../lib/hooks";
+import { useMeta } from "../lib/meta";
 import { Badge, Card, Json, PageHead, Stat, State } from "../components/ui";
-import type { Issue } from "../types";
+import type { Issue } from "../lib/types";
 
 function Issues({ issues }: { issues: Issue[] }) {
   if (!issues.length) return <p className="muted">No issues - clean record.</p>;
@@ -18,6 +19,7 @@ function Issues({ issues }: { issues: Issue[] }) {
 
 export default function Quality() {
   const q = useAsync(api.quality);
+  const { trackLabel } = useMeta();
   const [sel, setSel] = useState<string | null>(null);
   if (!q.data) return <><PageHead title="Quality gates" sub="" /><State loading={q.loading} error={q.error} /></>;
   const rows = [
@@ -41,7 +43,7 @@ export default function Quality() {
             <thead><tr><th>Record</th><th>Track</th><th>Status</th><th>Issues</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} className={`click ${current?.id === r.id ? "sel" : ""}`} onClick={() => setSel(r.id)}>
-                <td><b>{r.id}</b></td><td>{TRACK_LABEL[r.track] ?? r.track}</td><td><Badge v={r.status} /></td>
+                <td><b>{r.id}</b></td><td>{trackLabel(r.track)}</td><td><Badge v={r.status} /></td>
                 <td className="small">{r.issues.length ? r.issues.map((i) => i.severity[0]).join(" ") : "–"}</td>
               </tr>
             ))}</tbody>

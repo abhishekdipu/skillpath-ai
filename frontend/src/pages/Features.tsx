@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { api } from "../api";
-import { useAsync } from "../hooks";
+import { api } from "../lib/api";
+import { useAsync } from "../lib/hooks";
+import type { SearchHit } from "../lib/types";
 import { Badge, Card, PageHead, Stat, State } from "../components/ui";
 import { EmployeeCards, useEmployee } from "../components/EmployeePicker";
 
 export default function Features() {
   const { id, emps, select } = useEmployee();
   const ins = useAsync(() => (id ? api.insights(id) : Promise.resolve(null)), [id]);
-  const reg = useAsync(() => fetch("/api/registry").then((r) => r.json()));
+  const reg = useAsync(api.registry);
   const [q, setQ] = useState("airflow production runbook");
-  const [hits, setHits] = useState<{ doc_id: string; score: number; metadata: Record<string, string> }[]>([]);
+  const [hits, setHits] = useState<SearchHit[]>([]);
   const d = ins.data;
   const meta: Record<string, any> = Object.fromEntries((reg.data?.features ?? []).map((f: any) => [f.name, f]));
 

@@ -1,5 +1,5 @@
-import type { CalendarWindow, PlanItem } from "../types";
-import { fmtDate } from "../hooks";
+import type { CalendarWindow, PlanItem } from "../lib/types";
+import { fmtDate } from "../lib/format";
 
 const DAY = 86_400_000;
 const t = (d: string) => new Date(d + "T00:00:00").getTime();
@@ -8,7 +8,7 @@ interface Props {
   items: PlanItem[];
   ghost?: PlanItem[];               // previous version, drawn dashed underneath
   windows?: CalendarWindow[];       // reduced-capacity windows (leave, crunch, travel)
-  deadline?: string;
+  deadline?: string | null;
 }
 
 export function Gantt({ items, ghost, windows = [], deadline }: Props) {

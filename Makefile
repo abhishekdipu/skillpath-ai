@@ -6,7 +6,7 @@
 #   make demo      guided 5-minute walkthrough
 BACKEND := uv run --project backend
 
-.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui test typecheck demo data samples clean
+.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test typecheck demo data samples clean
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-11s\033[0m %s\n",$$1,$$2}'
@@ -44,6 +44,10 @@ build-ui: ## production build of the UI into frontend/dist
 
 test: ## backend test suite
 	cd backend && uv run pytest -q
+
+types: ## regenerate frontend TS types from the backend OpenAPI schema (run after changing domain/models.py)
+	$(BACKEND) python -c "import json; from skillpath.interfaces.api.app import app; print(json.dumps(app.openapi(), indent=1))" > frontend/openapi.json
+	cd frontend && npx openapi-typescript openapi.json -o src/lib/api-types.ts
 
 typecheck: ## frontend type-check
 	cd frontend && npx tsc -b

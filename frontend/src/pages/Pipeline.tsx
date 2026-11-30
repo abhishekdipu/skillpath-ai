@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { api } from "../api";
-import { useAsync } from "../hooks";
-import type { Manifest } from "../types";
+import { api } from "../lib/api";
+import { useAsync } from "../lib/hooks";
+import type { Manifest } from "../lib/types";
 import { Badge, Card, Json, PageHead, Stat, State } from "../components/ui";
 
 const LABEL: Record<string, string> = {
@@ -13,7 +13,7 @@ export default function Pipeline() {
   const latest = useAsync(api.latestRun);
   const [running, setRunning] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const m = (latest.data && "run_id" in latest.data ? latest.data : null) as Manifest | null;
+  const m: Manifest | null = latest.data;
 
   const run = async (withEvents: boolean) => {
     setRunning(withEvents ? "events" : "batch"); setErr(null);

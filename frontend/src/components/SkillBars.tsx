@@ -1,7 +1,8 @@
-import { skill } from "../hooks";
+import { useMeta } from "../lib/meta";
 import { Badge } from "./ui";
 
 export function SkillBars({ levels, req, source }: { levels: Record<string, number>; req: Record<string, number>; source: Record<string, string> }) {
+  const { skill } = useMeta();
   const skills = Object.keys(req).sort((a, b) => (req[b] - (levels[b] ?? 0)) - (req[a] - (levels[a] ?? 0)));
   return (
     <div>
