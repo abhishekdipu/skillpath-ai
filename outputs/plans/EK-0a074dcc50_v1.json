@@ -7,7 +7,7 @@
   "track": "onboarding",
   "track_label": "New-Hire Onboarding",
   "target": "ROLE-DE-II",
-  "created_at": "2026-11-30T18:54:30.422655+00:00",
+  "created_at": "2026-11-30T18:55:14.669305+00:00",
   "trigger": "batch",
   "status": "PENDING_APPROVAL",
   "approval_required_from": "reporting_manager",
@@ -53,24 +53,22 @@
       "ssis": "unsaid",
       "stakeholder_mgmt": "unsaid"
     },
-    "uncovered_skills": [
-      "ssis"
-    ]
+    "uncovered_skills": []
   },
   "items": [
     {
       "seq": 1,
       "module_id": "M08",
       "title": "Legacy SSIS Survival Guide",
-      "hours": 4,
+      "hours": 5,
       "skills": {
-        "ssis": 2
+        "ssis": 3
       },
       "prerequisites": [],
       "priority": "core",
       "reason": "gap:ssis (0->3)",
       "start_date": "2026-12-07",
-      "end_date": "2026-12-10",
+      "end_date": "2026-12-11",
       "evaluation": {
         "evaluation_type": "hands_on_task",
         "task": "Trace, rerun and document the nightly Finance SSIS package end to end (KT walkthrough with the previous owner).",
@@ -102,7 +100,7 @@
           }
         ],
         "sign_off_required": true,
-        "checkpoint_date": "2026-12-14",
+        "checkpoint_date": "2026-12-15",
         "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
         "status": "SCHEDULED"
       }
@@ -119,8 +117,8 @@
       "prerequisites": [],
       "priority": "core",
       "reason": "gap:incident_mgmt (0->3)",
-      "start_date": "2026-12-11",
-      "end_date": "2026-12-17",
+      "start_date": "2026-12-14",
+      "end_date": "2026-12-18",
       "evaluation": {
         "evaluation_type": "hands_on_task",
         "task": "Build a Grafana panel for pipeline freshness and handle a simulated P2 incident using the runbook.",
@@ -152,7 +150,7 @@
           }
         ],
         "sign_off_required": true,
-        "checkpoint_date": "2026-12-21",
+        "checkpoint_date": "2026-12-22",
         "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
         "status": "SCHEDULED"
       }
@@ -170,8 +168,8 @@
       ],
       "priority": "core",
       "reason": "gap:airflow (1->3)",
-      "start_date": "2026-12-18",
-      "end_date": "2027-01-01",
+      "start_date": "2026-12-21",
+      "end_date": "2027-01-04",
       "evaluation": {
         "evaluation_type": "hands_on_task",
         "task": "Author a DAG with three dependent tasks, retries and an SLA alert.",
@@ -203,7 +201,7 @@
           }
         ],
         "sign_off_required": true,
-        "checkpoint_date": "2027-01-05",
+        "checkpoint_date": "2027-01-06",
         "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
         "status": "SCHEDULED"
       }
@@ -221,8 +219,8 @@
       ],
       "priority": "core",
       "reason": "gap:airflow (1->3)",
-      "start_date": "2027-01-04",
-      "end_date": "2027-01-12",
+      "start_date": "2027-01-05",
+      "end_date": "2027-01-13",
       "evaluation": {
         "evaluation_type": "hands_on_task",
         "task": "Productionise the team's nightly DAG: backfills, sensors, idempotent tasks and a failure runbook.",
@@ -254,7 +252,7 @@
           }
         ],
         "sign_off_required": true,
-        "checkpoint_date": "2027-01-14",
+        "checkpoint_date": "2027-01-15",
         "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
         "status": "SCHEDULED"
       }
@@ -270,8 +268,8 @@
       "prerequisites": [],
       "priority": "core",
       "reason": "gap:stakeholder_mgmt (0->2)",
-      "start_date": "2027-01-13",
-      "end_date": "2027-01-19",
+      "start_date": "2027-01-14",
+      "end_date": "2027-01-20",
       "evaluation": {
         "evaluation_type": "scenario_roleplay",
         "task": "Run a mock status review with a 'difficult' stakeholder and send a written status update.",
@@ -303,7 +301,7 @@
           }
         ],
         "sign_off_required": true,
-        "checkpoint_date": "2027-01-21",
+        "checkpoint_date": "2027-01-22",
         "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
         "status": "SCHEDULED"
       }
@@ -322,8 +320,8 @@
       ],
       "priority": "core",
       "reason": "gap:data_modeling (2->3); prerequisite of core M07",
-      "start_date": "2027-01-20",
-      "end_date": "2027-01-28",
+      "start_date": "2027-01-21",
+      "end_date": "2027-01-29",
       "evaluation": {
         "evaluation_type": "hands_on_task",
         "task": "Design a star schema for the HR-learning mart and tune two slow queries with explain plans.",
@@ -355,7 +353,7 @@
           }
         ],
         "sign_off_required": true,
-        "checkpoint_date": "2027-02-01",
+        "checkpoint_date": "2027-02-02",
         "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
         "status": "SCHEDULED"
       }
@@ -374,8 +372,8 @@
       ],
       "priority": "core",
       "reason": "gap:spark (1->3)",
-      "start_date": "2027-01-29",
-      "end_date": "2027-02-10",
+      "start_date": "2027-02-01",
+      "end_date": "2027-02-11",
       "evaluation": {
         "evaluation_type": "hands_on_task",
         "task": "Rewrite a pandas job in PySpark, partition the output and explain the physical plan.",
@@ -407,7 +405,7 @@
           }
         ],
         "sign_off_required": true,
-        "checkpoint_date": "2027-02-12",
+        "checkpoint_date": "2027-02-15",
         "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
         "status": "SCHEDULED"
       }
@@ -448,9 +446,9 @@
   },
   "summary": {
     "modules": 7,
-    "total_hours": 47,
+    "total_hours": 48,
     "first_start": "2026-12-07",
-    "final_checkpoint": "2027-02-12"
+    "final_checkpoint": "2027-02-15"
   },
   "timeline_status": {
     "status": "ON_TRACK"

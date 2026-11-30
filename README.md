@@ -22,6 +22,8 @@ and re-schedules plans automatically when an employee's workload changes. **AI r
 | 5 | Plan & evaluation generation | `src/skillpath/plan_engine` |
 | 6 | Event-driven schedule recalculation | `src/skillpath/schedule_events` |
 | 7 | Orchestration, versioning, drift monitoring | `src/skillpath/orchestration` |
+| – | HTTP API (FastAPI) | `src/skillpath/api` |
+| – | Web UI (React + Vite + TS) | `ui/` |
 
 ## Layout
 ```
@@ -44,6 +46,23 @@ bash scripts/demo.sh                      # guided demo walkthrough
 
 Outputs: plans in `outputs/plans/` (JSON + Markdown), timeline diffs in `outputs/diffs/`,
 quarantined records in `data/quarantine/`, run manifests in `outputs/runs/`, logs in `logs/`.
+
+## Web UI (React + FastAPI)
+```bash
+uv run skillpath run --with-events        # make sure data exists
+uv run skillpath-api                      # API on http://localhost:8000  (OpenAPI docs: /docs)
+cd ui && npm install && npm run dev       # UI on http://localhost:5173 (proxies /api to :8000)
+```
+Single-process demo: `cd ui && npm run build`, then `uv run skillpath-api` serves the UI at http://localhost:8000.
+
+| Page | Shows |
+|------|-------|
+| Pipeline run | Run batch / batch + events, stage status & timings, versions, drift triggers, manifest |
+| Quality gates | Pass vs quarantine, every issue with severity + fallback, lineage, masked stored record |
+| Plans & evaluation | Gantt timeline, skill-gap bars, unsaid requirements with provenance, module + rubric table, approve/reject |
+| Schedule change | Submit an event live → before/after Gantt, diff table, AT_RISK options, event history |
+| Role-based view | Same record as two roles see it (RBAC / DPDP) |
+| Feature store | Feature values + registry metadata, skew & leakage guard results, vector search |
 
 See **[PLAN.md](PLAN.md)** for the full design, rubric mapping and remaining work.
 

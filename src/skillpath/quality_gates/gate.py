@@ -56,7 +56,8 @@ def _to_silver(rec: dict, ref: dict, flags: list[dict]) -> tuple[dict, dict]:
     vault = {"employee_key": key, "employee_id": rec["employee_id"],
              **{f: rec.get(f) for f in DIRECT_IDENTIFIERS}}
     body = {k: v for k, v in rec.items() if k not in DIRECT_IDENTIFIERS and k != "employee_id"}
-    masked, hits = mask_obj(mask_names(body, rec.get("full_name")))
+    masked, hits = mask_obj(body)
+    masked = mask_names(masked, rec.get("full_name"))  # regex PII first, then own-name tokens
     if hits:
         flags.append(checks.issue("pii_free_text", "FIXED", f"masked PII in {[h['path'] for h in hits]}"))
 
@@ -121,7 +122,8 @@ def run() -> dict:
         critical = [i for i in issues if i["severity"] == "CRITICAL"]
 
         if critical:
-            masked, hits = mask_obj(mask_names(rec, rec.get("full_name")))  # never store raw PII, even in quarantine
+            masked, hits = mask_obj(rec)  # never store raw PII, even in quarantine
+            masked = mask_names(masked, rec.get("full_name"))
             for f in DIRECT_IDENTIFIERS:
                 if f in masked:
                     masked[f] = f"[{f.upper()}_REDACTED]"
@@ -151,7 +153,8 @@ def run() -> dict:
     adhoc_by_key: dict[str, list[dict]] = {}
     for env in _bronze("adhoc"):
         meta, body = env["payload"]["meta"], env["payload"]["body"]
-        masked_body, hits = mask_obj(mask_names(body, name_by_emp.get(meta.get("employee_id"))))
+        masked_body, hits = mask_obj(body)
+        masked_body = mask_names(masked_body, name_by_emp.get(meta.get("employee_id")))
         key = key_by_emp.get(meta.get("employee_id"))
         doc = {"doc_id": meta["doc_id"], "doc_type": meta["doc_type"], "date": str(meta.get("date")),
                "employee_key": key, "author_role": meta.get("author_role"), "text": masked_body,

@@ -15,7 +15,7 @@ def test_malformed_record_is_quarantined(pipeline_root):
 def test_quarantine_never_stores_raw_pii(pipeline_root):
     root, _ = pipeline_root
     text = (root / "data/quarantine/REC-4004.json").read_text()
-    for raw in ("98765 43210", "2345 6789 0123", "ABCDE1234F", "test.candidate@example.com", "Test Candidate"):
+    for raw in ("98765 43210", "2345 6789 0123", "ABCDE1234F", "example.com", "Test Candidate"):
         assert raw not in text
 
 

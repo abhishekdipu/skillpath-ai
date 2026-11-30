@@ -127,7 +127,9 @@ Build a governed pipeline that takes employee, role, learning-catalogue and sche
 | Feature store | Registry YAML + one shared compute function, offline (DuckDB) / online (SQLite) | Shows the *pattern* (skew-free by construction) without Feast's infra | Feast |
 | Orchestration | Own orchestrator with stage logs + manifest | Zero dependencies, transparent for grading | ⬜ Prefect flow wrapper (UI for demo) |
 | Versioning | Git + config versions + input/content hashes in manifests | Every run is reproducible from (git sha, input hashes) | ⬜ DVC for `data/synthetic` |
-| Events | File-drop inbox + polling listener, idempotent by `event_id` | Easy to demo live | Kafka / EventBridge / webhook |
+| Events | File-drop inbox + polling listener + `POST /api/events` webhook, idempotent by `event_id` | Easy to demo live | Kafka / EventBridge |
+| API | FastAPI (OpenAPI docs at `/docs`) | Exposes batch / on-demand / event-driven modes over HTTP; typed request validation | — |
+| UI | React 18 + Vite + TypeScript, no UI framework, hand-rolled Gantt | Clear demo of gates, plans and live rescheduling; small bundle (~65 kB gz) | — |
 | Unstructured parsing | Rule-based taxonomy extractor with line-level provenance | Deterministic & testable | ⬜ optional LLM extractor with the same output contract |
 
 ---
@@ -255,7 +257,7 @@ Safeguards:
 | 2 | DVC init + track `data/synthetic`; `dvc.yaml` stages | me | High |
 | 3 | Swap TF-IDF for ChromaDB + `all-MiniLM-L6-v2`, keeping the TF-IDF fallback | me | Medium |
 | 4 | Optional LLM extractor for Week-1 notes with the same output contract and a human review flag | me | Medium |
-| 5 | Streamlit demo UI (quality-gate board, plan timeline, "inject event" button, diff view) | me | Medium |
+| 5 | ✅ Web UI: FastAPI (`src/skillpath/api`) + React/Vite/TS (`ui/`) with 6 pages (pipeline, quality gates, plans + Gantt + approvals, live schedule change + diff, RBAC view, feature store) | done | — |
 | 6 | More synthetic people (≈20) so fairness parity and drift stats are meaningful | me | Medium |
 | 7 | Architecture diagram (draw.io / Mermaid) → `report/diagrams/` | me | High |
 | 8 | Report PDF (outline below) | me | High |
