@@ -46,6 +46,7 @@ Quarantine files are masked as well, so **raw PII is never stored outside the va
 | hiring_manager | – | ✓ | – | – | busy/free |
 | ld_partner | – | – | – | – | busy/free |
 | sme_assessor | – | – | – | – | – |
+| poc_manager | – | – | – | – | busy/free |
 | promotion_committee | – | – | ✓ | ✓ | – |
 | dpo | ✓ | – | – | – | – |
 
@@ -62,5 +63,24 @@ Quarantine files are masked as well, so **raw PII is never stored outside the va
 | Data-principal rights | The DPO role can access, correct or erase vault rows; erasure cascades through `employee_key` |
 | Breach readiness | Audit log (`runtime/logs/audit.jsonl`) and run manifests identify affected records |
 
-Known limitation ([TODO](../TODO.md) B3, B7): the demo API has no authentication. Name masking covers the data
-principal's own name, but not other people named in notes.
+## API access control (`config/rbac.yaml` → `api_access`)
+Every non-public endpoint requires a permission:
+- the caller's role arrives in the `X-Role` header, plus `X-User` for self-scoped roles;
+- an unknown or missing role gets **401**, and a role without the permission gets **403**;
+- the UI has a **"Viewing as"** switcher in the sidebar.
+
+| Permission | Roles |
+|---|---|
+| `pipeline.run` | ld_partner |
+| `quality.read` (quarantine queue, run manifest) | ld_partner, dpo |
+| `plans.read`, `employees.list` | all operational roles; **employee: own records only** |
+| `insights.read` (features, extracted evidence) | ld_partner, reporting_manager, hiring_manager, promotion_committee |
+| `events.submit` | ld_partner, reporting_manager, poc_manager |
+| `approvals.submit` | reporting_manager, poc_manager, and **only the plan's `approval_required_from` role** (also enforced in the service layer, so the CLI follows the same rule) |
+| `rbac.view_as` (governance demo) | ld_partner, dpo |
+
+Public endpoints: `/api/health`, `/api/meta`, `/api/registry`, `/api/roles`.
+
+**Limitations:**
+- The role header is **demo-grade, not authentication**. Production would take the role from an SSO/OIDC token.
+- Name masking covers the data principal's own name, but not other people named in notes ([TODO](../TODO.md) B7).

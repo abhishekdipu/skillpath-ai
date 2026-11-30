@@ -30,7 +30,9 @@ export function PageHead({ title, sub, right }: { title: string; sub: string; ri
 
 export function State({ loading, error, empty }: { loading?: boolean; error?: string | null; empty?: string }) {
   if (loading) return <p className="muted">Loading…</p>;
-  if (error) return <div className="banner bad"><span className="err">Error:</span> {error}. Is the API running (<code>uv run skillpath-api</code>) and has the pipeline been run?</div>;
+  if (error?.startsWith("Access denied"))
+    return <div className="banner info">🔒 <b>{error}</b>. Switch the <i>Viewing as</i> role in the sidebar to see this page.</div>;
+  if (error) return <div className="banner bad"><span className="err">Error:</span> {error}. Is the API running (<code>make api</code>) and has the pipeline been run?</div>;
   if (empty) return <p className="muted">{empty}</p>;
   return null;
 }

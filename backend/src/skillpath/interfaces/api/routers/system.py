@@ -2,11 +2,12 @@
 
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from skillpath.core import settings
 from skillpath.domain.models import Meta, SearchHit
 from skillpath.interfaces import services
+from skillpath.interfaces.api.deps import Principal, require
 
 router = APIRouter(prefix="/api", tags=["system"])
 
@@ -27,7 +28,7 @@ def registry():
 
 
 @router.get("/search", response_model=list[SearchHit])
-def search(q: str, k: int = 5):
+def search(q: str, k: int = 5, _: Principal = Depends(require("search.read"))):
     return services.search(q, k)
 
 

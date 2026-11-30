@@ -4,7 +4,7 @@ The single list of open work. **[docs/](docs/README.md)** holds the design; this
 Tick items as they land (`- [x]`) and push.
 
 **Priority:** **P0** = needed for submission · **P1** = strengthens marks / quality · **P2** = nice to have
-**Snapshot (2026-12-01):** restructure (A) **done** · pipeline, UI, Prefect and DVC all work · 24 records (21 pass / 3 quarantined) · 64 tests passing (39 unit + 25 integration)
+**Snapshot (2026-12-01):** restructure (A) **done** · B1–B3 **fixed** · pipeline, UI, Prefect and DVC all work · 24 records (21 pass / 3 quarantined) · 70 tests passing
 
 ---
 
@@ -119,8 +119,14 @@ Each step should leave the tests green and be pushed on its own.
 - [x] **B2 (P1) "Run batch" in the UI wipes everything.** It sends `fresh=true`, so approvals, plan history and event history are lost.
   Fix: default the UI to a non-destructive run, put "Reset & rebuild" behind a confirm dialog, and check that `--keep` re-runs don't create duplicate plan versions.
   ✅ **Done:** the API defaults to `fresh=false`; the UI has "Run pipeline" plus a confirm-guarded "Reset & rebuild". Plan generation is idempotent (an unchanged content fingerprint means no new version). Regression test: `test_b2_…`.
-- [ ] **B3 (P1) The API has no access control.** RBAC is applied only on `/view`. `/plans`, `/insights` and `/quality` return everything.
+- [x] **B3 (P1) The API has no access control.** RBAC is applied only on `/view`. `/plans`, `/insights` and `/quality` return everything.
   Fix: add an `X-Role` header (demo-grade) and apply `rbac.view` / filters on every read endpoint. Document that this is not real authentication.
+  ✅ **Done:**
+  - permission per endpoint (`api_access` in `config/rbac.yaml`); 401 for a missing or unknown role, 403 for a denied one;
+  - employees are self-scoped via `X-User`;
+  - only the designated approver role can approve, enforced in services so the CLI follows it too;
+  - the UI has a "Viewing as" switcher;
+  - tests: `test_b3_…` and `test_authorize_policy_and_self_scope`.
 - [ ] **B4 (P2) Timestamps inside output files make DVC hashes change on every run.** `created_at`, `processed_at` and `computed_at` are the culprits.
   Fix: move timestamps to the manifest or logs, or exclude them from hashed outputs.
 - [ ] **B5 (P2) `plan_engine` re-runs from `dvc repro` bump plan versions.** That's correct semantics, but `runtime/outputs/plans` then holds only the latest version. Document it, or export every version.
@@ -178,4 +184,4 @@ Each step should leave the tests green and be pushed on its own.
 
 ## Suggested order
 
-~~A (R1→R12)~~ ✅ → **B1–B3** → **C7** → **C2** → **C3 + C4** → **C5** → **C6** → **C1**, with D1 if time allows.
+~~A (R1→R12)~~ ✅ → ~~B1–B3~~ ✅ → **C7** → **C2** → **C3 + C4** → **C5** → **C6** → **C1**, with D1 if time allows.

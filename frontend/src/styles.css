@@ -117,3 +117,5 @@ label.f { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font
 .stage.SUCCESS { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); } .stage.FAILED { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 .stage .d { display: block; font-weight: 500; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+.role-picker { margin: 18px 6px 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); display: grid; gap: 8px; }
+.role-picker select, .role-picker input { width: 100%; }

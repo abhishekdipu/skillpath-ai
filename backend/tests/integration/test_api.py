@@ -43,10 +43,14 @@ def api(pipeline_root):
     proc.wait(timeout=5)
 
 
-def call(base, path, method="GET", body=None):
+def call(base, path, method="GET", body=None, role="ld_partner", user=None):
+    headers = {"content-type": "application/json"}
+    if role:
+        headers["X-Role"] = role
+    if user:
+        headers["X-User"] = user
     req = urllib.request.Request(f"{base}{path}", method=method,
-                                 data=None if body is None else json.dumps(body).encode(),
-                                 headers={"content-type": "application/json"})
+                                 data=None if body is None else json.dumps(body).encode(), headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status, json.loads(r.read() or "null")
@@ -79,7 +83,7 @@ def test_quarantined_employee_is_404(api):
     assert call(api, "/employees/E4004/plans")[0] == 404
 
 
-def test_rbac_view_redacts_and_rejects_unknown_role(api):
+def test_rbac_view_as_redacts_and_rejects_unknown_role(api):
     code, v = call(api, "/employees/E2002/view?role=reporting_manager")
     assert code == 200 and v["promotion_committee_notes"].startswith("<redacted")
     assert call(api, "/employees/E2002/view?role=hacker")[0] == 400
@@ -96,7 +100,33 @@ def test_event_webhook_reschedules_rejects_bad_input_and_is_idempotent(api):
 
 
 def test_approval_flow(api):
-    code, r = call(api, "/employees/E1001/approvals", "POST", {"version": 2, "decision": "approve", "approver": "MGR-21"})
+    body = {"version": 2, "decision": "approve", "approver": "MGR-21"}
+    assert call(api, "/employees/E1001/approvals", "POST", body, role="poc_manager")[0] == 403   # not the designated approver
+    assert call(api, "/employees/E1001/approvals", "POST", body, role="ld_partner")[0] == 403    # may not approve at all
+    code, r = call(api, "/employees/E1001/approvals", "POST", body, role="reporting_manager")
     assert code == 200 and r["decision"] == "approve"
     _, plans = call(api, "/employees/E1001/plans")
     assert next(p for p in plans if p["version"] == 2)["status"] == "APPROVED"
+
+
+def test_b3_requests_without_a_role_are_rejected_but_meta_is_public(api):
+    assert call(api, "/quality", role=None)[0] == 401
+    assert call(api, "/quality", role="intruder")[0] == 401
+    assert call(api, "/meta", role=None)[0] == 200
+
+
+def test_b3_permissions_per_role(api):
+    assert call(api, "/quality", role="sme_assessor")[0] == 403          # no quality-queue access
+    assert call(api, "/quality", role="dpo")[0] == 200
+    assert call(api, "/employees/E2002/insights", role="sme_assessor")[0] == 403
+    assert call(api, "/employees/E2002/view?role=dpo", role="reporting_manager")[0] == 403   # view-as is governance-only
+    assert call(api, "/runs", "POST", {"with_events": False}, role="employee", user="E1001")[0] == 403
+
+
+def test_b3_employees_only_see_their_own_records(api):
+    code, rows = call(api, "/employees", role="employee", user="E1001")
+    assert code == 200 and [r["employee_id"] for r in rows] == ["E1001"]
+    assert call(api, "/employees/E1001/plans", role="employee", user="E1001")[0] == 200
+    assert call(api, "/employees/E2002/plans", role="employee", user="E1001")[0] == 403
+    code, diffs = call(api, "/diffs", role="employee", user="E1001")
+    assert code == 200 and all(d["plan_id"].endswith(diffs[0]["plan_id"][-10:]) for d in diffs)

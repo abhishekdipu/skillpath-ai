@@ -3,6 +3,7 @@ import { api } from "../lib/api";
 import { useAsync } from "../lib/hooks";
 import { fmtDate } from "../lib/format";
 import { useMeta } from "../lib/meta";
+import { getSession } from "../lib/session";
 import type { Plan } from "../lib/types";
 import { Badge, Card, PageHead, Stat, State } from "../components/ui";
 import { Gantt } from "../components/Gantt";
@@ -13,10 +14,11 @@ function Approval({ plan, empId, onDone }: { plan: Plan; empId: string; onDone: 
   const [approver, setApprover] = useState("");
   const [comment, setComment] = useState("");
   const [err, setErr] = useState<string | null>(null);
-  const role = plan.approval_required_from;
+  const required = plan.approval_required_from;
+  const { role } = getSession();
   const act = async (decision: "approve" | "reject") => {
     setErr(null);
-    try { await api.approve(empId, { version: plan.version, decision, role, approver: approver || role.toUpperCase(), comment }); onDone(); }
+    try { await api.approve(empId, { version: plan.version, decision, approver: approver || required.toUpperCase(), comment }); onDone(); }
     catch (e) { setErr((e as Error).message); }
   };
   if (plan.approval) {
@@ -24,9 +26,13 @@ function Approval({ plan, empId, onDone }: { plan: Plan; empId: string; onDone: 
       <b>{plan.status}</b> by {plan.approval.by_role} <code>{plan.approval.by}</code>{plan.approval.comment && <> — “{plan.approval.comment}”</>}
     </div>;
   }
+  if (role !== required) {
+    return <div className="banner info small">🔒 Only the <b>{required.replace(/_/g, " ")}</b> may approve or reject this version.
+      You are viewing as <b>{role.replace(/_/g, " ")}</b>; switch role in the sidebar to decide.</div>;
+  }
   return (
     <div className="form">
-      <label className="f">Approver ({role})<input value={approver} placeholder="e.g. MGR-21" onChange={(e) => setApprover(e.target.value)} /></label>
+      <label className="f">Approver id ({required.replace(/_/g, " ")})<input value={approver} placeholder="e.g. MGR-21" onChange={(e) => setApprover(e.target.value)} /></label>
       <label className="f" style={{ gridColumn: "span 2" }}>Comment<input value={comment} onChange={(e) => setComment(e.target.value)} /></label>
       <div className="row"><button className="btn ok" onClick={() => act("approve")}>Approve</button><button className="btn danger" onClick={() => act("reject")}>Reject</button></div>
       {err && <p className="err">{err}</p>}

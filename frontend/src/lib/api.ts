@@ -1,12 +1,16 @@
 import type { ApprovalRequest, ApprovalResult, Diff, Employee, Insights, Manifest, Meta, Plan, Quality,
   ScheduleEvent, SearchHit } from "./types";
+import { getSession } from "./session";
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, { headers: { "content-type": "application/json" }, ...init });
+  const { role, user } = getSession();
+  const res = await fetch(`/api${path}`, {
+    headers: { "content-type": "application/json", "X-Role": role, "X-User": user }, ...init });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     const detail = Array.isArray(body.detail) ? body.detail.map((d: { msg: string }) => d.msg).join("; ") : body.detail;
-    throw new Error(detail ? String(detail) : `${res.status} ${res.statusText}`);
+    const msg = detail ? String(detail) : `${res.status} ${res.statusText}`;
+    throw new Error(res.status === 401 || res.status === 403 ? `Access denied: ${msg}` : msg);
   }
   return res.json() as Promise<T>;
 }

@@ -1,5 +1,8 @@
 """HTTP API for SkillPath AI.  Run:  make api   (http://localhost:8000, OpenAPI docs at /docs)
 
+Access control is DEMO-GRADE: the caller's role comes from the X-Role header (X-User for self-scoped roles)
+and is checked against config/rbac.yaml -> api_access. Public: /api/health, /api/meta, /api/registry, /api/roles.
+
 Exposes the three run modes over HTTP:
   batch        POST /api/runs
   on-demand    POST /api/employees/{id}/plan
@@ -29,9 +32,9 @@ def create_app() -> FastAPI:
     async def not_found(_: Request, exc: NotFound):
         return JSONResponse(status_code=404, content={"detail": str(exc)})
 
-    @app.exception_handler(PermissionError)
+    @app.exception_handler(PermissionError)  # rbac.AccessDenied / UnknownRole raised below the routers
     async def forbidden(_: Request, exc: PermissionError):
-        return JSONResponse(status_code=400, content={"detail": str(exc)})
+        return JSONResponse(status_code=403, content={"detail": str(exc)})
 
     # Serve the built React app (frontend/dist) from the same process for the demo.
     dist = settings.paths().frontend_dist

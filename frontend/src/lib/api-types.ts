@@ -185,7 +185,7 @@ export interface paths {
         put?: never;
         /**
          * On Demand Plan
-         * @description On-demand mode: regenerate the plan for one employee now.
+         * @description On-demand mode: regenerate the plan for one employee now (idempotent if nothing changed).
          */
         post: operations["on_demand_plan_api_employees__employee_id__plan_post"];
         delete?: never;
@@ -218,7 +218,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Role View */
+        /**
+         * Role View
+         * @description Governance demo: show the record as `role` would see it.
+         */
         get: operations["role_view_api_employees__employee_id__view_get"];
         put?: never;
         post?: never;
@@ -237,7 +240,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Approve */
+        /**
+         * Approve
+         * @description Human-in-the-loop decision by the caller's role (must be the plan's designated approver).
+         */
         post: operations["approve_api_employees__employee_id__approvals_post"];
         delete?: never;
         options?: never;
@@ -297,7 +303,10 @@ export interface components {
             /** Comment */
             comment: string;
         };
-        /** ApprovalRequest */
+        /**
+         * ApprovalRequest
+         * @description The deciding role is the caller's X-Role; it must be the plan's approval_required_from.
+         */
         ApprovalRequest: {
             /** Version */
             version: number;
@@ -306,11 +315,6 @@ export interface components {
              * @enum {string}
              */
             decision: "approve" | "reject";
-            /**
-             * Role
-             * @default reporting_manager
-             */
-            role: string;
             /** Approver */
             approver: string;
             /**
@@ -1037,7 +1041,12 @@ export interface operations {
                 q: string;
                 k?: number;
             };
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1086,7 +1095,12 @@ export interface operations {
     run_pipeline_api_runs_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1119,7 +1133,12 @@ export interface operations {
     latest_run_api_runs_latest_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1134,12 +1153,26 @@ export interface operations {
                     "application/json": components["schemas"]["Manifest"] | null;
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     quality_api_quality_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1154,12 +1187,26 @@ export interface operations {
                     "application/json": components["schemas"]["QualityReport"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     employees_api_employees_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1174,12 +1221,26 @@ export interface operations {
                     "application/json": components["schemas"]["EmployeeSummary"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     plans_api_employees__employee_id__plans_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path: {
                 employee_id: string;
             };
@@ -1210,7 +1271,12 @@ export interface operations {
     on_demand_plan_api_employees__employee_id__plan_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path: {
                 employee_id: string;
             };
@@ -1241,7 +1307,12 @@ export interface operations {
     insights_api_employees__employee_id__insights_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path: {
                 employee_id: string;
             };
@@ -1274,7 +1345,12 @@ export interface operations {
             query: {
                 role: string;
             };
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path: {
                 employee_id: string;
             };
@@ -1307,7 +1383,12 @@ export interface operations {
     approve_api_employees__employee_id__approvals_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path: {
                 employee_id: string;
             };
@@ -1342,7 +1423,12 @@ export interface operations {
     submit_event_api_events_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1377,7 +1463,12 @@ export interface operations {
             query?: {
                 employee_id?: string | null;
             };
-            header?: never;
+            header?: {
+                /** @description Caller role (demo-grade, not authentication) */
+                "x-role"?: string | null;
+                /** @description Caller employee id, for self-scoped roles */
+                "x-user"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };

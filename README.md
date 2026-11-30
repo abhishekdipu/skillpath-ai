@@ -84,6 +84,8 @@ core → domain → governance → stores → pipeline → orchestration → int
 | Plans & evaluation | Gantt timeline, skill-gap bars, unsaid requirements with provenance, module + rubric table, approve/reject |
 | Schedule change | Submit an event live → before/after Gantt, diff table, AT_RISK options, event history |
 | Role-based view | Same record as two roles see it (RBAC / DPDP) |
+
+The sidebar **"Viewing as"** switcher sets the caller role. Every page and action is authorised per role; see [docs/data-governance.md](docs/data-governance.md#api-access-control-configrbacyaml--api_access).
 | Feature store | Feature values + registry metadata, skew & leakage guard results, vector search |
 
 Design docs: **[docs/](docs/README.md)** (CONOPS, architecture, governance, feature store, planning, data, decisions). Open work: **[TODO.md](TODO.md)**.

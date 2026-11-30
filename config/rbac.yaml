@@ -1,5 +1,5 @@
 # Role-based visibility (DPDP: purpose limitation & data minimisation)
-rbac_version: "rbac-1.0.0"
+rbac_version: "rbac-1.1.0"
 data_classes:
   identity_pii: [full_name, email, phone]
   interview_notes: [interview_feedback]
@@ -11,7 +11,25 @@ roles:
   employee:          {can_view: [learning_plan], calendar: own_only}
   reporting_manager: {can_view: [learning_plan, appraisal_notes], calendar: busy_free_only}
   hiring_manager:    {can_view: [learning_plan, interview_notes], calendar: busy_free_only}
+  poc_manager:       {can_view: [learning_plan], calendar: busy_free_only}
   ld_partner:        {can_view: [learning_plan], calendar: busy_free_only}
   sme_assessor:      {can_view: [learning_plan], calendar: none}
   promotion_committee: {can_view: [learning_plan, appraisal_notes, committee_inputs], calendar: none}
   dpo:               {can_view: [identity_pii], calendar: none}
+
+# HTTP API authorisation - DEMO-GRADE: the caller's role comes from the X-Role header (and X-User for
+# self-scoped roles). This shows the policy model; it is NOT authentication. Production would derive the
+# role from an SSO/OIDC token.
+api_access:
+  pipeline.run:      [ld_partner]
+  quality.read:      [ld_partner, dpo]
+  employees.list:    [ld_partner, reporting_manager, hiring_manager, poc_manager, promotion_committee, sme_assessor, employee]
+  plans.read:        [ld_partner, reporting_manager, hiring_manager, poc_manager, promotion_committee, sme_assessor, employee]
+  plans.regenerate:  [ld_partner, reporting_manager, poc_manager]
+  insights.read:     [ld_partner, reporting_manager, hiring_manager, promotion_committee]
+  events.submit:     [ld_partner, reporting_manager, poc_manager]
+  diffs.read:        [ld_partner, reporting_manager, hiring_manager, poc_manager, promotion_committee, employee]
+  approvals.submit:  [reporting_manager, poc_manager]     # and only the plan's approval_required_from role
+  rbac.view_as:      [ld_partner, dpo]
+  search.read:       [ld_partner, reporting_manager, hiring_manager, poc_manager, sme_assessor]
+self_scoped_roles: [employee]                              # may only access their own employee_id (X-User)

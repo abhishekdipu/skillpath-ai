@@ -13,8 +13,8 @@ class RunRequest(BaseModel):
 
 
 class ApprovalRequest(BaseModel):
+    """The deciding role is the caller's X-Role; it must be the plan's approval_required_from."""
     version: int
     decision: Literal["approve", "reject"]
-    role: str = "reporting_manager"
     approver: str
     comment: str = ""

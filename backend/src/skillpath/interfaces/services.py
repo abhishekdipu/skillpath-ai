@@ -10,7 +10,7 @@ from skillpath.core import settings
 from skillpath.core.io import read_json
 from skillpath.domain.enums import CAPACITY_EVENTS, EVENT_LABELS, TRACK_LABELS, Severity
 from skillpath.domain.taxonomy import taxonomy
-from skillpath.governance.rbac import view
+from skillpath.governance.rbac import AccessDenied, view
 from skillpath.stores import effective, lake, oltp, plans
 
 
@@ -96,7 +96,13 @@ def on_demand_plan(employee_id: str) -> dict:
 
 
 def approve(employee_id: str, version: int, role: str, approver: str, decision: str, comment: str = "") -> dict:
+    """Human-in-the-loop decision. Only the plan's designated approver role may approve or reject it."""
     key = key_for(employee_id)
+    plan = next((p for p in plans.versions(key) if p["version"] == version), None)
+    if plan is None:
+        raise NotFound(f"PLAN-{key} has no version {version}")
+    if role != plan["approval_required_from"]:
+        raise AccessDenied(f"PLAN-{key} v{version} must be decided by {plan['approval_required_from']}, not {role}")
     oltp.record_approval(f"PLAN-{key}", version, role, approver, decision, comment)
     return {"plan_id": f"PLAN-{key}", "version": version, "decision": decision}
 
@@ -154,3 +160,7 @@ def role_view(employee_id: str, role: str) -> dict:
 
 def roles() -> list[str]:
     return list(settings.rbac_policy()["roles"])
+
+
+def self_scoped_roles() -> list[str]:
+    return settings.rbac_policy().get("self_scoped_roles", [])
