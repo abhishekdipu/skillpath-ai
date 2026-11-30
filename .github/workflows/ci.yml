@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend tests + DVC pipeline check
+    name: Backend tests + DVC reproducibility
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +24,10 @@ jobs:
       - name: Unit + integration tests (incl. real API server, determinism, architecture rule)
         working-directory: backend
         run: uv run pytest -q
-      - name: DVC pipeline definition is valid
-        run: uv run --project backend dvc repro --dry
+      - name: DVC pipeline reproduces from a clean checkout
+        run: uv run --project backend dvc repro
+      - name: Outputs are byte-identical to the committed dvc.lock (reproducibility, B4)
+        run: git diff --exit-code -- dvc.lock
 
   frontend:
     name: Frontend type-check + build

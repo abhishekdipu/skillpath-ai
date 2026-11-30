@@ -22,6 +22,11 @@ import os
 from skillpath.core import log
 from skillpath.domain.taxonomy import taxonomy
 
+try:                                   # optional dependency: `uv sync --extra llm`
+    import anthropic
+except ImportError:                    # the pipeline (and CI) must work without it
+    anthropic = None
+
 STAGE = "llm_extractor"
 MODEL = os.environ.get("SKILLPATH_LLM_MODEL", "claude-opus-5-5")
 
@@ -67,18 +72,19 @@ def _prompt(text: str) -> str:
 
 
 def _client():
-    import anthropic
-    return anthropic.Anthropic()
+    """Anthropic client from the environment's credentials, or None when the optional SDK is not installed."""
+    return anthropic.Anthropic() if anthropic is not None else None
 
 
 def extract(text: str, source: str, record_id: str, client=None) -> list[dict]:
     """LLM findings in the rule extractor's shape; [] on any failure (the caller keeps the rule-based result)."""
-    import anthropic
-
+    client = client or _client()
+    if client is None:
+        log.event(STAGE, "anthropic SDK not installed (uv sync --extra llm) - rule-based extraction only", level="WARN")
+        return []
     lines = text.splitlines()
     skill_ids = sorted(taxonomy()["skills"])
     try:
-        client = client or _client()
         response = client.beta.messages.create(
             model=MODEL,
             max_tokens=16000,
@@ -89,14 +95,15 @@ def extract(text: str, source: str, record_id: str, client=None) -> list[dict]:
             system=SYSTEM,
             messages=[{"role": "user", "content": _prompt(text)}],
         )
-    except anthropic.RateLimitError as exc:
-        log.event(STAGE, "rate limited - using rule-based extraction only", level="WARN", error=str(exc))
-        return []
-    except anthropic.APIStatusError as exc:
-        log.event(STAGE, "API error - using rule-based extraction only", level="WARN", status=exc.status_code)
-        return []
-    except anthropic.APIConnectionError as exc:
-        log.event(STAGE, "API unreachable - using rule-based extraction only", level="WARN", error=str(exc))
+    except Exception as exc:
+        if anthropic is None or not isinstance(exc, anthropic.APIError):
+            raise                                           # programming errors are not swallowed
+        if isinstance(exc, anthropic.RateLimitError):       # most specific first
+            log.event(STAGE, "rate limited - using rule-based extraction only", level="WARN", error=str(exc))
+        elif isinstance(exc, anthropic.APIStatusError):
+            log.event(STAGE, "API error - using rule-based extraction only", level="WARN", status=exc.status_code)
+        else:                                               # APIConnectionError / timeouts
+            log.event(STAGE, "API unreachable - using rule-based extraction only", level="WARN", error=str(exc))
         return []
 
     if response.stop_reason == "refusal":
