@@ -1,0 +1,96 @@
+{
+  "record_id": "REC-4004",
+  "lineage": {
+    "ingest_id": "profiles:case4_malformed",
+    "source_sha256": "d91f9ee6cc62e3b94c430c45460974af565ae556e315c9ef2a78f521874e7151"
+  },
+  "status": "QUARANTINED",
+  "routed_to": "ld_partner_review_queue",
+  "issues": [
+    {
+      "check": "schema",
+      "severity": "CRITICAL",
+      "detail": "resume.years_experience: Input should be greater than or equal to 0"
+    },
+    {
+      "check": "schema",
+      "severity": "CRITICAL",
+      "detail": "resume.skills.sql=7 outside 0..5"
+    },
+    {
+      "check": "mandatory_fields",
+      "severity": "CRITICAL",
+      "detail": "missing mandatory field 'target_jd_version'"
+    },
+    {
+      "check": "feedback_conflict",
+      "severity": "CRITICAL",
+      "detail": "ratings for 'sql' conflict sharply: [5, 1]",
+      "fallback": "routed to L&D partner for reviewer calibration"
+    },
+    {
+      "check": "temporal",
+      "severity": "CRITICAL",
+      "detail": "join_date 2026-12-15 is after as_of_date 2026-11-30"
+    },
+    {
+      "check": "temporal",
+      "severity": "CRITICAL",
+      "detail": "week1_notes dated 2026-11-20 before join_date 2026-12-15"
+    },
+    {
+      "check": "schedule_feed",
+      "severity": "WARN",
+      "detail": "no HRMS capacity feed for employee",
+      "fallback": "conservative default of 2 h/week; manager asked to confirm"
+    },
+    {
+      "check": "pii_free_text",
+      "severity": "FIXED",
+      "detail": "masked PII in ['email', 'resume.summary']"
+    }
+  ],
+  "record_masked": {
+    "record_id": "REC-4004",
+    "employee_id": "E4004",
+    "track": "onboarding",
+    "full_name": "[FULL_NAME_REDACTED]",
+    "email": "[EMAIL_REDACTED]",
+    "as_of_date": "2026-11-30",
+    "join_date": "2026-12-15",
+    "target_role_id": "ROLE-DE-II",
+    "manager_id": "MGR-21",
+    "resume": {
+      "years_experience": -2,
+      "summary": "Call me on [PHONE_MASKED] or mail [EMAIL_MASKED]. Aadhaar [AADHAAR_MASKED], PAN [PAN_MASKED].",
+      "skills": {
+        "python": 3,
+        "sql": 7
+      }
+    },
+    "interview_feedback": [
+      {
+        "reviewer_id": "INT-04",
+        "date": "2026-10-25",
+        "skill": "sql",
+        "rating": 5,
+        "type": "positive",
+        "comment": "Excellent SQL."
+      },
+      {
+        "reviewer_id": "INT-05",
+        "date": "2026-10-25",
+        "skill": "sql",
+        "rating": 1,
+        "type": "improvement",
+        "comment": "Could not write a basic join."
+      }
+    ],
+    "week1_notes": {
+      "author_role": "reporting_manager",
+      "date": "2026-11-20",
+      "text": "Week-1 check-in written before the joining date (contradictory)."
+    }
+  },
+  "quarantined_at": "2026-11-30T19:03:48.444703+00:00"
+}

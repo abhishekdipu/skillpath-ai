@@ -1,0 +1,81 @@
+# DVC pipeline: every stage is the same function the orchestrators run (`skillpath stage <name>`).
+# `uv run dvc repro` re-runs only stages whose inputs (data, code, config) changed; dvc.lock records the
+# exact hashes of every dependency and output -> reproducible lineage.  Operational stores (SQLite OLTP,
+# DuckDB OLAP) are side-effect stores rebuilt by the stages and are not DVC outputs.
+stages:
+  ingestion:
+    cmd: uv run skillpath stage ingestion
+    deps:
+      - data/synthetic
+      - src/skillpath/ingestion/ingest.py
+    outs:
+      - data/bronze:
+          cache: false
+  quality_gates:
+    cmd: uv run skillpath stage quality_gates
+    deps:
+      - data/bronze
+      - src/skillpath/quality_gates
+      - src/skillpath/ingestion/unstructured.py
+      - src/skillpath/common/taxonomy.py
+      - config/rules.yaml
+    outs:
+      - data/silver/profiles:
+          cache: false
+      - data/silver/reference:
+          cache: false
+      - data/silver/adhoc:
+          cache: false
+      - data/silver/schedules:
+          cache: false
+      - data/silver/_gate_report.json:
+          cache: false
+      - data/quarantine:
+          cache: false
+  storage:
+    cmd: uv run skillpath stage storage
+    deps:
+      - data/silver/profiles
+      - data/silver/reference
+      - data/silver/adhoc
+      - src/skillpath/storage
+    outs:
+      - data/vector/index.json:
+          cache: false
+  feature_store:
+    cmd: uv run skillpath stage feature_store
+    deps:
+      - data/silver/profiles
+      - data/silver/schedules
+      - data/silver/reference
+      - src/skillpath/features/definitions.py
+      - src/skillpath/features/guards.py
+      - src/skillpath/features/store.py
+      - src/skillpath/plan_engine/selector.py
+      - config/feature_registry.yaml
+    outs:
+      - data/silver/features:
+          cache: false
+  plan_engine:
+    cmd: uv run skillpath stage plan_engine
+    deps:
+      - data/silver/features
+      - data/silver/reference
+      - data/vector/index.json
+      - src/skillpath/plan_engine
+      - config/rules.yaml
+    outs:
+      - outputs/plans:
+          cache: false
+  fairness_audit:
+    cmd: uv run skillpath stage fairness_audit
+    deps:
+      - outputs/plans
+      - data/silver/features
+      - src/skillpath/features/fairness.py
+    outs:
+      - outputs/governance/fairness_report.json:
+          cache: false
+    metrics:
+      - outputs/governance/fairness_summary.json:
+          cache: false

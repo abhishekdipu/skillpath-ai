@@ -52,6 +52,11 @@ def _plan_engine():
 def _fairness_audit():
     from skillpath.features.fairness import audit
     result = audit()
+    write_json(config.OUTPUTS / "governance" / "fairness_report.json", result)
+    write_json(config.OUTPUTS / "governance" / "fairness_summary.json", {   # DVC metrics
+        "employees_checked": result["employees_checked"],
+        "counterfactual_pass_rate": result["counterfactual_pass_rate"],
+        **{f"{dim}.{grp}.mean_modules": v["mean_modules"] for dim, g in result["group_parity"].items() for grp, v in g.items()}})
     if result["status"] != "PASS":
         raise RuntimeError(f"fairness counterfactual violations: {result['counterfactual_violations']}")
     return result
@@ -77,7 +82,8 @@ STAGES: dict[str, Callable[[], object]] = {
 CORE = ["ingestion", "quality_gates", "storage", "feature_store", "plan_engine", "fairness_audit"]
 
 DERIVED = [config.BRONZE, config.SILVER, config.QUARANTINE, config.WAREHOUSE.parent, config.OLTP.parent,
-           config.VECTOR.parent, config.PLANS_OUT, config.DIFFS_OUT, config.EVENT_INBOX.parent]
+           config.VECTOR.parent, config.PLANS_OUT, config.DIFFS_OUT, config.EVENT_INBOX.parent,
+           config.OUTPUTS / "governance"]
 
 
 def reset_derived() -> None:
@@ -170,3 +176,42 @@ def run(fresh: bool = True, with_events: bool = False) -> dict:
             manifest["status"] = "FAILED"
             break
     return finish_manifest(manifest)
+
+
+SHOWCASE = {"REC-1001", "REC-2002", "REC-3003"}
+
+
+def export_samples(dest=None) -> list[str]:
+    """Copy curated evidence (showcase plans + diffs, quarantine files, latest manifest & logs, fairness report)
+    into report/sample_outputs/ so it is versioned in git for the report and evaluators."""
+    dest = dest or (config.ROOT / "report" / "sample_outputs")
+    if dest.exists():
+        shutil.rmtree(dest)
+    copied = []
+    keys = set()
+    for p in config.PLANS_OUT.glob("*.json"):
+        plan = read_json(p)
+        if plan["record_id"] in SHOWCASE:
+            keys.add(plan["employee_key"])
+    for src_dir, sub in ((config.PLANS_OUT, "plans"), (config.DIFFS_OUT, "diffs")):
+        for p in sorted(src_dir.glob("*")):
+            if p.name.split("_")[0] in keys:
+                (dest / sub).mkdir(parents=True, exist_ok=True)
+                shutil.copy(p, dest / sub / p.name)
+                copied.append(f"{sub}/{p.name}")
+    for p in sorted(config.QUARANTINE.glob("*.json")):
+        (dest / "quarantine").mkdir(parents=True, exist_ok=True)
+        shutil.copy(p, dest / "quarantine" / p.name)
+        copied.append(f"quarantine/{p.name}")
+    runs = sorted(config.RUNS_OUT.glob("*/manifest.json"), key=lambda p: p.parent.name)
+    if runs:
+        (dest / "run").mkdir(parents=True, exist_ok=True)
+        for f in ("manifest.json", "pipeline.jsonl"):
+            if (runs[-1].parent / f).exists():
+                shutil.copy(runs[-1].parent / f, dest / "run" / f)
+                copied.append(f"run/{f}")
+    gov = config.OUTPUTS / "governance" / "fairness_report.json"
+    if gov.exists():
+        shutil.copy(gov, dest / "fairness_report.json")
+        copied.append("fairness_report.json")
+    return copied

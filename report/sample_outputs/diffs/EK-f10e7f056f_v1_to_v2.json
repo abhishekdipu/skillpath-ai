@@ -1,0 +1,138 @@
+{
+  "event": {
+    "event_id": "EVT-003",
+    "employee_id": "E3003",
+    "type": "poc_deadline_shift",
+    "source": "poc_tracker",
+    "new_deadline": "2027-01-08",
+    "start": "2026-12-07",
+    "end": "2027-01-08",
+    "hours_per_week": null,
+    "note": "Client pulled the PoC demo forward from 12 Feb to 8 Jan."
+  },
+  "plan_id": "PLAN-EK-f10e7f056f",
+  "from_version": 1,
+  "to_version": 2,
+  "trigger": "EVT-003",
+  "module_order_unchanged": true,
+  "final_checkpoint": [
+    "2027-01-19",
+    "2027-01-19"
+  ],
+  "plan_slip_days": 0,
+  "timeline_status": [
+    "ON_TRACK",
+    "AT_RISK"
+  ],
+  "modules": [
+    {
+      "module_id": "M04",
+      "title": "Python for Data Engineering",
+      "start": [
+        "2026-12-07",
+        "2026-12-07"
+      ],
+      "end": [
+        "2026-12-11",
+        "2026-12-11"
+      ],
+      "checkpoint": [
+        "2026-12-15",
+        "2026-12-15"
+      ],
+      "shift_days": 0,
+      "changed": false
+    },
+    {
+      "module_id": "M15",
+      "title": "GenAI & Prompt Engineering Basics",
+      "start": [
+        "2026-12-14",
+        "2026-12-14"
+      ],
+      "end": [
+        "2026-12-17",
+        "2026-12-17"
+      ],
+      "checkpoint": [
+        "2026-12-21",
+        "2026-12-21"
+      ],
+      "shift_days": 0,
+      "changed": false
+    },
+    {
+      "module_id": "M14",
+      "title": "AWS Cloud Fundamentals",
+      "start": [
+        "2026-12-18",
+        "2026-12-18"
+      ],
+      "end": [
+        "2026-12-24",
+        "2026-12-24"
+      ],
+      "checkpoint": [
+        "2026-12-28",
+        "2026-12-28"
+      ],
+      "shift_days": 0,
+      "changed": false
+    },
+    {
+      "module_id": "M16",
+      "title": "Amazon Bedrock Hands-on",
+      "start": [
+        "2026-12-25",
+        "2026-12-25"
+      ],
+      "end": [
+        "2027-01-04",
+        "2027-01-04"
+      ],
+      "checkpoint": [
+        "2027-01-06",
+        "2027-01-06"
+      ],
+      "shift_days": 0,
+      "changed": false
+    },
+    {
+      "module_id": "M17",
+      "title": "RAG Patterns",
+      "start": [
+        "2027-01-05",
+        "2027-01-05"
+      ],
+      "end": [
+        "2027-01-11",
+        "2027-01-11"
+      ],
+      "checkpoint": [
+        "2027-01-13",
+        "2027-01-13"
+      ],
+      "shift_days": 0,
+      "changed": false
+    },
+    {
+      "module_id": "M18",
+      "title": "API Design for AI Services",
+      "start": [
+        "2027-01-12",
+        "2027-01-12"
+      ],
+      "end": [
+        "2027-01-15",
+        "2027-01-15"
+      ],
+      "checkpoint": [
+        "2027-01-19",
+        "2027-01-19"
+      ],
+      "shift_days": 0,
+      "changed": false
+    }
+  ],
+  "latency_ms": 12.58
+}

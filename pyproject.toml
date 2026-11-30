@@ -23,6 +23,9 @@ skillpath-api = "skillpath.api.app:main"
 orchestration = [
     "prefect>=3.1",
 ]
+versioning = [
+    "dvc>=3.50",
+]
 
 [build-system]
 requires = ["hatchling"]

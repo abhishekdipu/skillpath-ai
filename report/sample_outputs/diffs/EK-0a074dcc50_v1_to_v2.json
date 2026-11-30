@@ -1,0 +1,155 @@
+{
+  "event": {
+    "event_id": "EVT-001",
+    "employee_id": "E1001",
+    "type": "release_crunch",
+    "source": "jira_release_calendar",
+    "start": "2026-12-14",
+    "end": "2026-12-27",
+    "hours_per_week": 1.5,
+    "note": "Two-week release crunch for the Finance month-end pipeline: study bandwidth drops from 6 h/week to 1.5 h/week."
+  },
+  "plan_id": "PLAN-EK-0a074dcc50",
+  "from_version": 1,
+  "to_version": 2,
+  "trigger": "EVT-001",
+  "module_order_unchanged": true,
+  "final_checkpoint": [
+    "2027-02-15",
+    "2027-02-23"
+  ],
+  "plan_slip_days": 8,
+  "timeline_status": [
+    "ON_TRACK",
+    "ON_TRACK"
+  ],
+  "modules": [
+    {
+      "module_id": "M08",
+      "title": "Legacy SSIS Survival Guide",
+      "start": [
+        "2026-12-07",
+        "2026-12-07"
+      ],
+      "end": [
+        "2026-12-11",
+        "2026-12-11"
+      ],
+      "checkpoint": [
+        "2026-12-15",
+        "2026-12-15"
+      ],
+      "shift_days": 0,
+      "changed": false
+    },
+    {
+      "module_id": "M09",
+      "title": "Observability & On-call",
+      "start": [
+        "2026-12-14",
+        "2026-12-14"
+      ],
+      "end": [
+        "2026-12-18",
+        "2027-01-05"
+      ],
+      "checkpoint": [
+        "2026-12-22",
+        "2027-01-07"
+      ],
+      "shift_days": 18,
+      "changed": true
+    },
+    {
+      "module_id": "M05",
+      "title": "Airflow Fundamentals",
+      "start": [
+        "2026-12-21",
+        "2027-01-06"
+      ],
+      "end": [
+        "2027-01-04",
+        "2027-01-12"
+      ],
+      "checkpoint": [
+        "2027-01-06",
+        "2027-01-14"
+      ],
+      "shift_days": 8,
+      "changed": true
+    },
+    {
+      "module_id": "M06",
+      "title": "Airflow in Production",
+      "start": [
+        "2027-01-05",
+        "2027-01-13"
+      ],
+      "end": [
+        "2027-01-13",
+        "2027-01-21"
+      ],
+      "checkpoint": [
+        "2027-01-15",
+        "2027-01-25"
+      ],
+      "shift_days": 8,
+      "changed": true
+    },
+    {
+      "module_id": "M11",
+      "title": "Stakeholder Management",
+      "start": [
+        "2027-01-14",
+        "2027-01-22"
+      ],
+      "end": [
+        "2027-01-20",
+        "2027-01-28"
+      ],
+      "checkpoint": [
+        "2027-01-22",
+        "2027-02-01"
+      ],
+      "shift_days": 8,
+      "changed": true
+    },
+    {
+      "module_id": "M03",
+      "title": "Advanced SQL & Data Modeling",
+      "start": [
+        "2027-01-21",
+        "2027-01-29"
+      ],
+      "end": [
+        "2027-01-29",
+        "2027-02-08"
+      ],
+      "checkpoint": [
+        "2027-02-02",
+        "2027-02-10"
+      ],
+      "shift_days": 10,
+      "changed": true
+    },
+    {
+      "module_id": "M07",
+      "title": "Spark Essentials",
+      "start": [
+        "2027-02-01",
+        "2027-02-09"
+      ],
+      "end": [
+        "2027-02-11",
+        "2027-02-19"
+      ],
+      "checkpoint": [
+        "2027-02-15",
+        "2027-02-23"
+      ],
+      "shift_days": 8,
+      "changed": true
+    }
+  ],
+  "latency_ms": 13.35
+}

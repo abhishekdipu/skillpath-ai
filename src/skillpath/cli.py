@@ -21,6 +21,8 @@ def main(argv: list[str] | None = None) -> int:
     st = sub.add_parser("stage", help="run a single pipeline stage (used by dvc.yaml)")
     st.add_argument("name")
 
+    sub.add_parser("export-samples", help="copy curated evidence into report/sample_outputs/")
+
     pf = sub.add_parser("flow", help="run the pipeline as a Prefect flow")
     pf.add_argument("--with-events", action="store_true")
 
@@ -68,6 +70,11 @@ def main(argv: list[str] | None = None) -> int:
         entry = run_stage(args.name)
         print(json.dumps({k: v for k, v in entry.items() if k != "result"}, default=str))
         return 0 if entry["status"] == "SUCCESS" else 1
+    if args.cmd == "export-samples":
+        from skillpath.orchestration.pipeline import export_samples
+        files = export_samples()
+        print(f"exported {len(files)} files to report/sample_outputs/")
+        return 0
     if args.cmd == "flow":
         from skillpath.orchestration.prefect_flow import skillpath_flow
         m = skillpath_flow(with_events=args.with_events)

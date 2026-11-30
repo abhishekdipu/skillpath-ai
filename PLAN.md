@@ -30,7 +30,7 @@ Build a governed pipeline that takes employee, role, learning-catalogue and sche
 | Data pipeline & quality gates (30%) | `ingestion/`, `quality_gates/`, `storage/`, `data/quarantine/REC-4004.json`, tests | ✅ |
 | Feature store & skew/leakage prevention (20%) | `features/`, `config/feature_registry.yaml`, `tests/test_features.py`, `tests/test_fairness.py` | ✅ |
 | Plan, evaluation & schedule engine (20%) | `plan_engine/`, `schedule_events/`, `outputs/plans/`, `outputs/diffs/` | ✅ |
-| Versioning, orchestration & demo (15%) | `orchestration/`, run manifests, `scripts/demo.sh`, git history | 🟡 Prefect/DVC + video pending |
+| Versioning, orchestration & demo (15%) | `orchestration/` (plain + Prefect flow), `dvc.yaml`/`dvc.lock`, run manifests, `report/sample_outputs/`, `scripts/demo.sh`, web UI, git history | 🟡 video pending |
 
 ---
 
@@ -125,8 +125,8 @@ Build a governed pipeline that takes employee, role, learning-catalogue and sche
 | Vector store | Pure-Python TF-IDF + cosine | No model download, deterministic, same API as Chroma | ⬜ ChromaDB + sentence-transformers |
 | PII | Regex (email, phone, Aadhaar, PAN) + own-name masking | Deterministic, explainable, tested | Microsoft Presidio |
 | Feature store | Registry YAML + one shared compute function, offline (DuckDB) / online (SQLite) | Shows the *pattern* (skew-free by construction) without Feast's infra | Feast |
-| Orchestration | Own orchestrator with stage logs + manifest | Zero dependencies, transparent for grading | ⬜ Prefect flow wrapper (UI for demo) |
-| Versioning | Git + config versions + input/content hashes in manifests | Every run is reproducible from (git sha, input hashes) | ⬜ DVC for `data/synthetic` |
+| Orchestration | Shared stage registry run by (a) a plain orchestrator and (b) a **Prefect** flow (`skillpath flow`) | Zero-dependency default + Prefect for task retries, run UI, scheduling | — |
+| Versioning | Git + config versions + input hashes in manifests + **DVC pipeline** (`dvc.yaml`, `dvc.lock`, `dvc metrics`) | `dvc repro` re-runs only stages whose data/code/config changed; lock file pins every hash | DVC remote for large data |
 | Events | File-drop inbox + polling listener + `POST /api/events` webhook, idempotent by `event_id` | Easy to demo live | Kafka / EventBridge |
 | API | FastAPI (OpenAPI docs at `/docs`) | Exposes batch / on-demand / event-driven modes over HTTP; typed request validation | — |
 | UI | React 18 + Vite + TypeScript, no UI framework, hand-rolled Gantt | Clear demo of gates, plans and live rescheduling; small bundle (~65 kB gz) | — |
@@ -231,8 +231,9 @@ Safeguards:
   - shift in the mean JD-match distribution
   - unknown tech-term ratio in notes (extend the taxonomy for new stacks or PoCs)
   - recurring schedule slippage (average slip days or events per plan)
-- ⬜ Prefect wrapper (`flows/skillpath_flow.py`) around the same stage functions, for the UI and retries.
-- ⬜ DVC tracking of `data/synthetic` + `dvc.yaml` pipeline stages.
+- ✅ Prefect flow (`orchestration/prefect_flow.py`) wraps the same stage registry; ingestion task retries.
+- ✅ DVC pipeline (`dvc.yaml`): 6 stages with explicit deps/outs; `dvc.lock` pins hashes; fairness metrics via `dvc metrics show`.
+- ✅ Fairness audit stage: counterfactual invariance for every employee (pass rate 1.0 over 21) + group parity by shift pattern / leave.
 
 ---
 
@@ -253,12 +254,12 @@ Safeguards:
 
 | # | Task | Owner | Priority |
 |---|---|---|---|
-| 1 | Prefect flow wrapper + screenshots of the flow run UI | me | High (15% bucket) |
-| 2 | DVC init + track `data/synthetic`; `dvc.yaml` stages | me | High |
+| 1 | ✅ Prefect flow (screenshots of Prefect UI still to capture for the report) | done | — |
+| 2 | ✅ DVC pipeline + lock + metrics | done | — |
 | 3 | Swap TF-IDF for ChromaDB + `all-MiniLM-L6-v2`, keeping the TF-IDF fallback | me | Medium |
 | 4 | Optional LLM extractor for Week-1 notes with the same output contract and a human review flag | me | Medium |
 | 5 | ✅ Web UI: FastAPI (`src/skillpath/api`) + React/Vite/TS (`ui/`) with 6 pages (pipeline, quality gates, plans + Gantt + approvals, live schedule change + diff, RBAC view, feature store) | done | — |
-| 6 | More synthetic people (≈20) so fairness parity and drift stats are meaningful | me | Medium |
+| 6 | ✅ Deterministic population generator: +20 employees (24 records: 21 pass, 3 quarantined) | done | — |
 | 7 | Architecture diagram (draw.io / Mermaid) → `report/diagrams/` | me | High |
 | 8 | Report PDF (outline below) | me | High |
 | 9 | ≤5-min demo video following `scripts/demo.sh` | me | High |

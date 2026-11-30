@@ -1,0 +1,42 @@
+{
+  "employees_checked": 21,
+  "counterfactual_violations": [],
+  "counterfactual_pass_rate": 1.0,
+  "group_parity": {
+    "shift_pattern": {
+      "general": {
+        "n": 11,
+        "mean_jd_match": 0.507,
+        "mean_gap_points": 11.55,
+        "mean_modules": 5.27
+      },
+      "rotational": {
+        "n": 8,
+        "mean_jd_match": 0.55,
+        "mean_gap_points": 10.12,
+        "mean_modules": 4.75
+      },
+      "unknown": {
+        "n": 2,
+        "mean_jd_match": 0.81,
+        "mean_gap_points": 5,
+        "mean_modules": 2.5
+      }
+    },
+    "has_leave": {
+      "False": {
+        "n": 16,
+        "mean_jd_match": 0.54,
+        "mean_gap_points": 10.31,
+        "mean_modules": 4.94
+      },
+      "True": {
+        "n": 5,
+        "mean_jd_match": 0.592,
+        "mean_gap_points": 10.6,
+        "mean_modules": 4.4
+      }
+    }
+  },
+  "status": "PASS"
+}

@@ -45,7 +45,19 @@ bash scripts/demo.sh                      # guided demo walkthrough
 ```
 
 Outputs: plans in `outputs/plans/` (JSON + Markdown), timeline diffs in `outputs/diffs/`,
-quarantined records in `data/quarantine/`, run manifests in `outputs/runs/`, logs in `logs/`.
+quarantined records in `data/quarantine/`, run manifests in `outputs/runs/`, logs in `logs/`,
+fairness report in `outputs/governance/`. Curated, git-versioned copies: **`report/sample_outputs/`**
+(refresh with `uv run skillpath export-samples`).
+
+## Orchestration & versioning
+```bash
+uv sync --extra orchestration --extra versioning
+uv run skillpath flow --with-events       # same stages as a Prefect flow (task retries, per-task state)
+uv run prefect server start               # optional Prefect UI at http://127.0.0.1:4200
+uv run dvc repro                          # DVC pipeline: re-runs only stages whose data/code/config changed
+uv run dvc metrics show                   # fairness metrics tracked per commit
+uv run python scripts/generate_synthetic.py   # deterministic synthetic population (seed 42)
+```
 
 ## Web UI (React + FastAPI)
 ```bash

@@ -1,0 +1,546 @@
+{
+  "run_id": "run-20261130T190348Z",
+  "orchestrator": "python",
+  "started_at": "2026-11-30T19:03:48.279385+00:00",
+  "git_commit": "5b744aa",
+  "versions": {
+    "rules": "rules-1.0.0",
+    "features": "feat-1.0.0",
+    "rbac": "rbac-1.0.0"
+  },
+  "inputs_sha256": {
+    "data/synthetic/adhoc/KT-0042_finance_ssis_handoff.md": "8551ecdcf853b727",
+    "data/synthetic/adhoc/MTG-0110_tl_readiness_sync.md": "73d1ec7d79b835b7",
+    "data/synthetic/adhoc/POC-77_bedrock_guide.md": "d7831e1a7fa6ea16",
+    "data/synthetic/catalogue/modules.json": "64d0b2b681f8df7a",
+    "data/synthetic/catalogue/rubrics.json": "1832ae340d40711f",
+    "data/synthetic/catalogue/skills.json": "d9dc9dd05d8ce596",
+    "data/synthetic/catalogue/sme_directory.json": "d29424a9074029fa",
+    "data/synthetic/events/EVT-001_release_crunch_E1001.json": "dcbdbfd213c0119d",
+    "data/synthetic/events/EVT-002_client_travel_E2002.json": "cadcf7da6106241a",
+    "data/synthetic/events/EVT-003_poc_deadline_shift_E3003.json": "733679968e9df832",
+    "data/synthetic/profiles/case1_new_hire.json": "3daf15356ebd9772",
+    "data/synthetic/profiles/case2_promotion.json": "2ae230909c50000f",
+    "data/synthetic/profiles/case3_poc_shift.json": "e6dec59b4c97eace",
+    "data/synthetic/profiles/case4_malformed.json": "d91f9ee6cc62e3b9",
+    "data/synthetic/profiles/gen_E5001_onboarding.json": "58b3da8d7745047c",
+    "data/synthetic/profiles/gen_E5002_onboarding.json": "eff125cf17657f96",
+    "data/synthetic/profiles/gen_E5003_onboarding.json": "b2bc5cc3984f139e",
+    "data/synthetic/profiles/gen_E5004_onboarding.json": "4c51a966a7ee574c",
+    "data/synthetic/profiles/gen_E5005_onboarding.json": "0997161ec8c7849d",
+    "data/synthetic/profiles/gen_E5006_onboarding.json": "f939623f11a8ec03",
+    "data/synthetic/profiles/gen_E5007_onboarding.json": "ac9afffcc59d7d03",
+    "data/synthetic/profiles/gen_E5008_onboarding.json": "4eb42c7cb6e519cf",
+    "data/synthetic/profiles/gen_E5101_promotion.json": "2baf49aea2e3e943",
+    "data/synthetic/profiles/gen_E5102_promotion.json": "59c241b5e688e12e",
+    "data/synthetic/profiles/gen_E5103_promotion.json": "70d964ddc8e9a808",
+    "data/synthetic/profiles/gen_E5104_promotion.json": "85d4845f8049fc2b",
+    "data/synthetic/profiles/gen_E5105_promotion.json": "c595419f57b3a48a",
+    "data/synthetic/profiles/gen_E5106_promotion.json": "d3fbcadfc2e5ef7c",
+    "data/synthetic/profiles/gen_E5201_poc_shift.json": "95ef39c696772d30",
+    "data/synthetic/profiles/gen_E5202_poc_shift.json": "04bb69ad0adc85e8",
+    "data/synthetic/profiles/gen_E5203_poc_shift.json": "a53afe9fc46328be",
+    "data/synthetic/profiles/gen_E5204_poc_shift.json": "442b0dacbbfe897e",
+    "data/synthetic/profiles/gen_E5901_promotion.json": "6ad8f439cbb06373",
+    "data/synthetic/profiles/gen_E5902_poc_shift.json": "b2206a9f295bc099",
+    "data/synthetic/roles/jds.json": "5624e759dddc184f",
+    "data/synthetic/schedules/capacity.json": "bc03a3d017a50881",
+    "data/synthetic/schedules/capacity_generated.json": "42e2dcc839e4b71e",
+    "config/feature_registry.yaml": "c38a4978dc72df3a",
+    "config/rbac.yaml": "ec8044da26ea7982",
+    "config/rules.yaml": "ff82cd61bc617ef1"
+  },
+  "stages": [
+    {
+      "stage": "ingestion",
+      "status": "SUCCESS",
+      "duration_ms": 21.6,
+      "result": {
+        "ingested": 34,
+        "failed": 0,
+        "by_category": {
+          "profiles": 24,
+          "catalogue": 4,
+          "roles": 1,
+          "schedules": 2,
+          "adhoc": 3
+        }
+      }
+    },
+    {
+      "stage": "quality_gates",
+      "status": "SUCCESS",
+      "duration_ms": 134.3,
+      "result": {
+        "passed": [
+          "REC-1001",
+          "REC-2002",
+          "REC-3003",
+          "REC-5001",
+          "REC-5002",
+          "REC-5003",
+          "REC-5004",
+          "REC-5005",
+          "REC-5006",
+          "REC-5007",
+          "REC-5008",
+          "REC-5101",
+          "REC-5102",
+          "REC-5103",
+          "REC-5104",
+          "REC-5105",
+          "REC-5106",
+          "REC-5201",
+          "REC-5202",
+          "REC-5203",
+          "REC-5204"
+        ],
+        "quarantined": [
+          {
+            "record_id": "REC-4004",
+            "critical": [
+              "resume.years_experience: Input should be greater than or equal to 0",
+              "resume.skills.sql=7 outside 0..5",
+              "missing mandatory field 'target_jd_version'",
+              "ratings for 'sql' conflict sharply: [5, 1]",
+              "join_date 2026-12-15 is after as_of_date 2026-11-30",
+              "week1_notes dated 2026-11-20 before join_date 2026-12-15"
+            ]
+          },
+          {
+            "record_id": "REC-5901",
+            "critical": [
+              "feedback_360.0.rating: Input should be less than or equal to 5",
+              "ROLE-TL has no version v9"
+            ]
+          },
+          {
+            "record_id": "REC-5902",
+            "critical": [
+              "assignment deadline 2026-11-01 not after start 2026-12-07"
+            ]
+          }
+        ],
+        "catalogue_issues": []
+      }
+    },
+    {
+      "stage": "storage",
+      "status": "SUCCESS",
+      "duration_ms": 102.2,
+      "result": {
+        "profiles": 21,
+        "modules": 19,
+        "vector_docs": 30
+      }
+    },
+    {
+      "stage": "feature_store",
+      "status": "SUCCESS",
+      "duration_ms": 580.2,
+      "result": {
+        "entities": 21,
+        "skew_mismatches": {},
+        "guard_reports": {
+          "EK-01fac7f3d4": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-07db0d5e51": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-07ffb5e6be": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-0a074dcc50": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-152d45a017": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-17ab3881e3": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-188ef56528": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-1c668c0dbb": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-20287f630c": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-230d0d572a": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-3740ffd84a": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-7eadb7df60": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-82521ca283": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-9b627b2cca": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-b2f6ff5517": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-d65ffea8d5": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-daf93f9567": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-e3bcfc4621": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-eab303c947": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "historical_outcomes",
+              "restricted"
+            ]
+          },
+          "EK-ef9575f169": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          },
+          "EK-f10e7f056f": {
+            "as_of": "2026-11-30",
+            "dropped_future_evidence": 0,
+            "dropped_future_appraisals": 0,
+            "blocked_fields": [
+              "restricted"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "stage": "plan_engine",
+      "status": "SUCCESS",
+      "duration_ms": 311.2,
+      "result": [
+        {
+          "plan": "PLAN-EK-01fac7f3d4",
+          "v": 1,
+          "end": "2027-02-11",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-07db0d5e51",
+          "v": 1,
+          "end": "2027-02-02",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-07ffb5e6be",
+          "v": 1,
+          "end": "2027-02-22",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-0a074dcc50",
+          "v": 1,
+          "end": "2027-02-15",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-152d45a017",
+          "v": 1,
+          "end": "2026-12-21",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-17ab3881e3",
+          "v": 1,
+          "end": "2027-03-08",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-188ef56528",
+          "v": 1,
+          "end": "2027-01-22",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-1c668c0dbb",
+          "v": 1,
+          "end": "2027-02-15",
+          "status": "AT_RISK"
+        },
+        {
+          "plan": "PLAN-EK-20287f630c",
+          "v": 1,
+          "end": "2026-12-16",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-230d0d572a",
+          "v": 1,
+          "end": "2027-01-01",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-3740ffd84a",
+          "v": 1,
+          "end": "2027-01-19",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-7eadb7df60",
+          "v": 1,
+          "end": "2026-12-29",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-82521ca283",
+          "v": 1,
+          "end": "2027-01-29",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-9b627b2cca",
+          "v": 1,
+          "end": "2026-12-23",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-b2f6ff5517",
+          "v": 1,
+          "end": "2027-01-26",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-d65ffea8d5",
+          "v": 1,
+          "end": "2027-01-08",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-daf93f9567",
+          "v": 1,
+          "end": "2027-01-08",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-e3bcfc4621",
+          "v": 1,
+          "end": "2027-01-27",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-eab303c947",
+          "v": 1,
+          "end": "2027-01-07",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-ef9575f169",
+          "v": 1,
+          "end": "2027-02-12",
+          "status": "ON_TRACK"
+        },
+        {
+          "plan": "PLAN-EK-f10e7f056f",
+          "v": 1,
+          "end": "2027-01-19",
+          "status": "ON_TRACK"
+        }
+      ]
+    },
+    {
+      "stage": "fairness_audit",
+      "status": "SUCCESS",
+      "duration_ms": 15.1,
+      "result": {
+        "employees_checked": 21,
+        "counterfactual_violations": [],
+        "counterfactual_pass_rate": 1.0,
+        "group_parity": {
+          "shift_pattern": {
+            "general": {
+              "n": 11,
+              "mean_jd_match": 0.507,
+              "mean_gap_points": 11.55,
+              "mean_modules": 5.27
+            },
+            "rotational": {
+              "n": 8,
+              "mean_jd_match": 0.55,
+              "mean_gap_points": 10.12,
+              "mean_modules": 4.75
+            },
+            "unknown": {
+              "n": 2,
+              "mean_jd_match": 0.81,
+              "mean_gap_points": 5,
+              "mean_modules": 2.5
+            }
+          },
+          "has_leave": {
+            "False": {
+              "n": 16,
+              "mean_jd_match": 0.54,
+              "mean_gap_points": 10.31,
+              "mean_modules": 4.94
+            },
+            "True": {
+              "n": 5,
+              "mean_jd_match": 0.592,
+              "mean_gap_points": 10.6,
+              "mean_modules": 4.4
+            }
+          }
+        },
+        "status": "PASS"
+      }
+    },
+    {
+      "stage": "schedule_events",
+      "status": "SUCCESS",
+      "duration_ms": 77.1,
+      "result": [
+        {
+          "plan": "PLAN-EK-0a074dcc50",
+          "slip_days": 8,
+          "status": [
+            "ON_TRACK",
+            "ON_TRACK"
+          ]
+        },
+        {
+          "plan": "PLAN-EK-eab303c947",
+          "slip_days": 13,
+          "status": [
+            "ON_TRACK",
+            "ON_TRACK"
+          ]
+        },
+        {
+          "plan": "PLAN-EK-f10e7f056f",
+          "slip_days": 0,
+          "status": [
+            "ON_TRACK",
+            "AT_RISK"
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "SUCCESS",
+  "drift": {
+    "snapshot": {
+      "current_jd_versions": {
+        "ROLE-DE-II": "v3",
+        "ROLE-SDE-III": "v4",
+        "ROLE-TL": "v2",
+        "ROLE-SDE-II": "v3"
+      },
+      "mean_jd_match": 0.5522,
+      "unknown_term_ratio": 0.0,
+      "events_per_plan": 0.143,
+      "avg_plan_slip_days": 7.0
+    },
+    "triggers": []
+  },
+  "finished_at": "2026-11-30T19:03:49.586206+00:00"
+}

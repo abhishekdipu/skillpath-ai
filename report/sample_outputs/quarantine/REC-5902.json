@@ -1,0 +1,58 @@
+{
+  "record_id": "REC-5902",
+  "lineage": {
+    "ingest_id": "profiles:gen_E5902_poc_shift",
+    "source_sha256": "b2206a9f295bc09945a5ecfbaccdec42ab3c48519a697ffa2200892f18561106"
+  },
+  "status": "QUARANTINED",
+  "routed_to": "ld_partner_review_queue",
+  "issues": [
+    {
+      "check": "temporal",
+      "severity": "CRITICAL",
+      "detail": "assignment deadline 2026-11-01 not after start 2026-12-07"
+    },
+    {
+      "check": "pii_free_text",
+      "severity": "FIXED",
+      "detail": "masked PII in ['email', 'phone']"
+    }
+  ],
+  "record_masked": {
+    "record_id": "REC-5902",
+    "employee_id": "E5902",
+    "track": "poc_shift",
+    "full_name": "[FULL_NAME_REDACTED]",
+    "email": "[EMAIL_REDACTED]",
+    "phone": "[PHONE_REDACTED]",
+    "as_of_date": "2026-11-30",
+    "current_role_id": "ROLE-SDE-II",
+    "manager_id": "MGR-43",
+    "poc_manager_id": "POC-MGR-06",
+    "current_stack": {
+      "java": 4,
+      "spring_boot": 2,
+      "sql": 4,
+      "git": 3,
+      "python": 3,
+      "aws_fundamentals": 0
+    },
+    "assignment": {
+      "assignment_id": "POC-5902",
+      "type": "secondment",
+      "title": "GenAI document assistant on Amazon Bedrock with RAG and a REST API",
+      "start_date": "2026-12-07",
+      "deadline": "2026-11-01",
+      "target_stack": {
+        "python": 3,
+        "aws_fundamentals": 3,
+        "aws_bedrock": 3,
+        "prompt_engineering": 3,
+        "rag": 3,
+        "api_design": 3
+      },
+      "brief_text": "GenAI document assistant on Amazon Bedrock with RAG and a REST API."
+    }
+  },
+  "quarantined_at": "2026-11-30T19:03:48.453228+00:00"
+}
