@@ -1,0 +1,11 @@
+flowchart TD
+  R["Bronze record"] --> V["Run checks<br/>schema · mandatory fields · JD version<br/>skills known · feedback conflict · temporal · schedule feed"]
+  V --> D{"Any CRITICAL?"}
+  D -- yes --> M1["Mask PII · redact identifiers"] --> Q[("Quarantine<br/>issues + routing")] --> LD["L&D partner review queue"]
+  D -- no --> W{"WARN issues?"}
+  W -- "JD superseded" --> RP["Re-pin to current JD<br/>manager confirmation"]
+  W -- "no schedule feed" --> FB["Fallback 2 h/week<br/>manager confirmation"]
+  W -- none --> OK["Clean"]
+  RP & FB & OK --> P["Mask free-text PII (FIXED)<br/>pseudonymise → EK-… ; identifiers → PII vault"]
+  P --> U["Parse notes & docs AFTER masking<br/>reconcile vs JD → confirmed / unsaid + provenance"]
+  U --> S[("Silver profile<br/>SilverProfile contract")]

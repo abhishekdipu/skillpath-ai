@@ -24,6 +24,9 @@
 7. **Persistence:** `generator.publish()` validates the plan against the `Plan` contract. `stores/plans.py` then saves it to OLTP (system of record), OLAP (history) and `runtime/outputs/plans/*.{json,md}`. Its status starts as `PENDING_APPROVAL`.
 
 ## Event-driven rescheduling (stage 7: `pipeline/s7_schedule_events/`)
+
+![Event-driven reschedule](../report/diagrams/03_event_reschedule.svg)
+
 `POST /api/events` (webhook), `skillpath event <file>` or the inbox listener runs these steps:
 1. validate against the `ScheduleEvent` contract;
 2. check idempotency (`event_id`);

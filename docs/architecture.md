@@ -2,6 +2,10 @@
 
 ## System overview
 
+![System overview](../report/diagrams/01_system_overview.svg)
+
+Text version:
+
 ```
  data/synthetic (sources)                                   runtime/stores (serving layers)
  ┌──────────────────────┐  ┌──────────┐  pass  ┌──────────┐  ┌──────────────────────────────────────────────┐
@@ -54,6 +58,9 @@ Each stage reads its inputs and writes its outputs through `stores/`. The output
 | 7 | Schedule events | `ScheduleEvent`, active plan | updated `Schedule`, `Plan` v(N+1), `Diff` |
 
 ## Storage layers
+
+![Storage layers](../report/diagrams/02_storage_layers.svg)
+
 - **Bronze** (`runtime/lake/bronze/`): immutable, enveloped source records with a content hash for lineage.
 - **Silver** (`runtime/lake/silver/`): clean, masked, pseudonymised profiles, schedules, ad-hoc docs, reference data, feature snapshots.
 - **Quarantine** (`runtime/lake/quarantine/`): failed records (masked) with every issue and its routing.

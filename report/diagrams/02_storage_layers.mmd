@@ -1,0 +1,32 @@
+flowchart TB
+  subgraph Bronze["BRONZE · raw, immutable"]
+    b1["envelope: ingest_id · source_path · source_sha256 · ingested_at · run_id · payload"]
+  end
+  subgraph Silver["SILVER · clean, masked, pseudonymised"]
+    s1["profiles/EK-*.json · SilverProfile contract"]
+    s2["schedules/EK-*.json · Schedule contract"]
+    s3["adhoc/*.json · masked text + provenance"]
+    s4["features/EK-*.json · snapshot + guard report"]
+    s5["reference/* · catalogue · rubrics · JDs"]
+  end
+  subgraph Q["QUARANTINE"]
+    q1["REC-*.json · issues + routing + masked record"]
+  end
+  subgraph OLAP["OLAP · DuckDB (analytics, history)"]
+    o1["dim_employee · fact_evidence · dim_module · dim_jd"]
+    o2["feature_values_offline · quality_results · plan_history · schedule_events"]
+  end
+  subgraph VEC["VECTOR / DOCUMENT STORE"]
+    v1["current JDs · rubrics · modules · KT / PoC docs"]
+  end
+  subgraph OLTP["OLTP · SQLite (operational, low latency)"]
+    t1["plans (all versions) · active_plan · timeline_items · approvals"]
+    t2["online_features · events_processed (durable event log)"]
+    t3["pii_vault (restricted: DPO only)"]
+  end
+  Bronze -->|"quality gates: pass"| Silver
+  Bronze -->|"quality gates: fail"| Q
+  Silver --> OLAP
+  Silver --> VEC
+  Silver -->|"feature store"| OLTP
+  Silver -->|"feature store"| OLAP

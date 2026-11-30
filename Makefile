@@ -6,7 +6,7 @@
 #   make demo      guided 5-minute walkthrough
 BACKEND := uv run --project backend
 
-.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test test-unit typecheck demo data samples clean
+.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test test-unit typecheck demo data samples diagrams clean
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-11s\033[0m %s\n",$$1,$$2}'
@@ -63,6 +63,9 @@ data: ## regenerate the deterministic synthetic population (seed 42)
 
 samples: ## copy curated evidence into report/sample_outputs/
 	$(BACKEND) skillpath export-samples
+
+diagrams: ## render report/diagrams/*.mmd to SVG (headless Chrome + Mermaid)
+	python3 scripts/render_diagrams.py
 
 clean: ## delete all generated runtime state
 	rm -rf runtime

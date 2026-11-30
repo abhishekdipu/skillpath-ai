@@ -139,7 +139,8 @@ Each step should leave the tests green and be pushed on its own.
 ## C. Submission deliverables
 
 - [ ] **C1 (P0)** Make the GitHub repo **private** (Settings → General → Danger Zone → Change visibility)
-- [ ] **C2 (P0)** Architecture diagrams → `report/diagrams/`: system overview, storage layers (Bronze/Silver/OLAP/Vector/OLTP), event-driven reschedule sequence, quality-gate routing
+- [x] **C2 (P0)** Architecture diagrams → `report/diagrams/`: system overview, storage layers (Bronze/Silver/OLAP/Vector/OLTP), event-driven reschedule sequence, quality-gate routing
+  ✅ **Done:** four Mermaid sources plus rendered SVGs in `report/diagrams/` (`make diagrams`), embedded in `docs/`.
 - [ ] **C3 (P0)** Report PDF (structure = `docs/` files), using real evidence from `report/sample_outputs/`:
   - [ ] CONOPS and problem framing
   - [ ] Architecture and storage layers
@@ -158,7 +159,8 @@ Each step should leave the tests green and be pushed on its own.
   5. PoC deadline pull-in → AT_RISK
   6. Approve
 - [ ] **C6 (P0)** Submission bundle ≤ 8 MB: zip without `.venv`, `node_modules`, `ui/dist` or `runtime/`, or a Drive link shared with all faculty. Add `scripts/bundle.sh`.
-- [ ] **C7 (P1)** Fresh-clone check: on a clean checkout, `uv sync && uv run skillpath run --with-events && cd ui && npm ci && npm run build` should work first time
+- [x] **C7 (P1)** Fresh-clone check: on a clean checkout, `uv sync && uv run skillpath run --with-events && cd ui && npm ci && npm run build` should work first time
+  ✅ **Done (2026-12-01):** on a fresh clone from GitHub, `make setup` → `make run` → `make test` (70 passed) → `make build-ui` → `make dvc` (6 stages) → `make flow` all succeed. The only diff afterwards is `dvc.lock` (B4: timestamps in outputs).
 
 ---
 
@@ -184,4 +186,4 @@ Each step should leave the tests green and be pushed on its own.
 
 ## Suggested order
 
-~~A (R1→R12)~~ ✅ → ~~B1–B3~~ ✅ → **C7** → **C2** → **C3 + C4** → **C5** → **C6** → **C1**, with D1 if time allows.
+~~A (R1→R12)~~ ✅ → ~~B1–B3~~ ✅ → ~~C7~~ ✅ → ~~C2~~ ✅ → **C3 + C4** → **C5** → **C6** → **C1**, with D1 if time allows.

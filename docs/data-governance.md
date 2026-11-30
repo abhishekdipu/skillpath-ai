@@ -1,6 +1,9 @@
 # Data quality & governance
 
 ## Quality gates (stage 2: `pipeline/s2_quality_gates/`)
+
+![Quality-gate routing](../report/diagrams/04_quality_gate_routing.svg)
+
 Every Bronze record is validated before it can reach the feature pipeline:
 - `checks.py` holds the pure checks;
 - `gate.py` decides whether the record goes to Silver or quarantine;

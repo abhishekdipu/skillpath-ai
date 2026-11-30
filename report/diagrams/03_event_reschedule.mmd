@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  participant SRC as HRMS / Jira / PoC tracker
+  participant API as POST /api/events
+  participant L as s7 Listener
+  participant E as Effective state<br/>(Silver + event log)
+  participant SCH as s5 Scheduler
+  participant R as Plan repository
+  participant M as Manager / PoC manager
+  SRC->>API: release_crunch 14–27 Dec, 1.5 h/week
+  API->>API: authorise role · validate ScheduleEvent contract
+  API->>L: process_event()
+  L->>L: idempotency check (event_id)
+  L->>E: current schedule + this window
+  L->>SCH: re-simulate from plan start, SAME module order
+  SCH-->>L: new dates + checkpoints
+  L->>L: validate prerequisites · finalise (deadline risk)
+  L->>R: save plan vN+1 (PENDING_APPROVAL) + timeline diff
+  L->>E: append event to durable OLTP event log
+  L-->>API: Diff (slip days, latency ≈ 15 ms)
+  R-->>M: v(N+1) awaiting decision
+  M->>API: approve / reject (designated role only)
