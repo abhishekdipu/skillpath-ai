@@ -39,6 +39,12 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Lockfile resolves only from the public npm registry
+        working-directory: frontend
+        run: |
+          if grep -oE '"resolved": "https?://[^/"]+' package-lock.json | grep -v 'registry.npmjs.org'; then
+            echo "package-lock.json points at a non-public registry; rewrite to https://registry.npmjs.org/"; exit 1
+          fi
       - run: npm ci --no-audit --no-fund
         working-directory: frontend
       - run: npx tsc -b
