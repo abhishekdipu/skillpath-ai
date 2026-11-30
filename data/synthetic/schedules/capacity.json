@@ -1,0 +1,12 @@
+{
+  "feed": "hrms_capacity_feed",
+  "extracted_at": "2026-11-30T06:00:00Z",
+  "employees": [
+    {"employee_id": "E1001", "baseline_learning_hours_per_week": 6, "shift_pattern": "general",
+     "calendar": [{"type": "approved_leave", "start": "2026-12-24", "end": "2026-12-31", "hours_per_week": 0, "source": "HRMS"}]},
+    {"employee_id": "E2002", "baseline_learning_hours_per_week": 5, "shift_pattern": "rotational",
+     "calendar": [{"type": "shift_duty", "start": "2027-01-04", "end": "2027-01-10", "hours_per_week": 3, "source": "roster"}]},
+    {"employee_id": "E3003", "baseline_learning_hours_per_week": 6, "shift_pattern": "general",
+     "calendar": []}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "record_id": "REC-3003",
+  "employee_id": "E3003",
+  "track": "poc_shift",
+  "full_name": "Meera Iyer",
+  "email": "meera.iyer@example.com",
+  "phone": "+91 90000 33333",
+  "as_of_date": "2026-11-30",
+  "current_role_id": "ROLE-SDE-II",
+  "manager_id": "MGR-40",
+  "poc_manager_id": "POC-MGR-05",
+  "current_stack": {"java": 4, "spring_boot": 4, "sql": 3, "git": 3, "python": 1, "aws_fundamentals": 1, "api_design": 2},
+  "assignment": {
+    "assignment_id": "POC-77",
+    "type": "poc",
+    "title": "GenAI claims summarisation PoC",
+    "start_date": "2026-12-07",
+    "deadline": "2027-02-12",
+    "target_stack": {"python": 3, "aws_fundamentals": 3, "aws_bedrock": 3, "prompt_engineering": 3, "rag": 3, "api_design": 3},
+    "brief_text": "Build a GenAI claims-summarisation PoC on Amazon Bedrock using RAG over policy documents, exposed as a REST API for the claims portal. Python preferred. Client demo by mid-February."
+  }
+}

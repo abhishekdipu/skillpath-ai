@@ -1,0 +1,17 @@
+# Role-based visibility (DPDP: purpose limitation & data minimisation)
+rbac_version: "rbac-1.0.0"
+data_classes:
+  identity_pii: [full_name, email, phone]
+  interview_notes: [interview_feedback]
+  committee_inputs: [promotion_committee_notes]
+  appraisal_notes: [appraisals, feedback_360]
+  calendar_details: [calendar]
+  learning_plan: [plan]
+roles:
+  employee:          {can_view: [learning_plan], calendar: own_only}
+  reporting_manager: {can_view: [learning_plan, appraisal_notes], calendar: busy_free_only}
+  hiring_manager:    {can_view: [learning_plan, interview_notes], calendar: busy_free_only}
+  ld_partner:        {can_view: [learning_plan], calendar: busy_free_only}
+  sme_assessor:      {can_view: [learning_plan], calendar: none}
+  promotion_committee: {can_view: [learning_plan, appraisal_notes, committee_inputs], calendar: none}
+  dpo:               {can_view: [identity_pii], calendar: none}

@@ -1,0 +1,25 @@
+{
+  "record_id": "REC-4004",
+  "employee_id": "E4004",
+  "track": "onboarding",
+  "full_name": "Test Candidate",
+  "email": "test.candidate@example.com",
+  "as_of_date": "2026-11-30",
+  "join_date": "2026-12-15",
+  "target_role_id": "ROLE-DE-II",
+  "manager_id": "MGR-21",
+  "resume": {
+    "years_experience": -2,
+    "summary": "Call me on +91 98765 43210 or mail test.candidate@example.com. Aadhaar 2345 6789 0123, PAN ABCDE1234F.",
+    "skills": {"python": 3, "sql": 7}
+  },
+  "interview_feedback": [
+    {"reviewer_id": "INT-04", "date": "2026-10-25", "skill": "sql", "rating": 5, "type": "positive",    "comment": "Excellent SQL."},
+    {"reviewer_id": "INT-05", "date": "2026-10-25", "skill": "sql", "rating": 1, "type": "improvement", "comment": "Could not write a basic join."}
+  ],
+  "week1_notes": {
+    "author_role": "reporting_manager",
+    "date": "2026-11-20",
+    "text": "Week-1 check-in written before the joining date (contradictory)."
+  }
+}

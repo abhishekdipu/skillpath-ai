@@ -1,0 +1,10 @@
+{
+  "sme_by_skill": {
+    "python": "SME-PY-01", "sql": "SME-DATA-02", "data_modeling": "SME-DATA-02", "airflow": "SME-DATA-03",
+    "spark": "SME-DATA-04", "dbt": "SME-DATA-02", "git": "SME-ENG-01", "ssis": "SME-FIN-IT-01",
+    "observability": "SME-SRE-01", "incident_mgmt": "SME-SRE-01", "system_design": "SME-ARCH-01",
+    "stakeholder_mgmt": "SME-LD-01", "mentoring": "SME-LD-01", "code_review": "SME-ENG-01", "project_planning": "SME-LD-02",
+    "java": "SME-ENG-02", "spring_boot": "SME-ENG-02", "aws_fundamentals": "SME-CLOUD-01", "aws_bedrock": "SME-AI-01",
+    "prompt_engineering": "SME-AI-01", "rag": "SME-AI-02", "api_design": "SME-ENG-03"
+  }
+}

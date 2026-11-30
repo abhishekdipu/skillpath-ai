@@ -1,0 +1,34 @@
+# Versioned decision rules. Any change here bumps `rules_version` and is recorded in every run manifest.
+rules_version: "rules-1.0.0"
+
+plan:
+  plan_start_rule: next_monday_after_as_of    # plans start on the Monday after the as-of date
+  review_buffer_working_days: 2               # evaluation checkpoint = module end + N working days
+  core_gap_threshold: 2                       # gap >= 2 levels -> core module; smaller -> supplementary
+  max_horizon_days: 365
+
+unsaid_requirements:
+  default_level: 2                            # skill mentioned in Week-1 notes / adhoc docs but absent from JD
+  ownership_level: 3                          # same, when the line signals ownership
+  ownership_keywords: ["own", "owner", "responsible", "on-call", "on call", "must"]
+
+quality_gates:
+  feedback_conflict_spread: 3                 # max-min rating on the same skill >= 3 -> conflict
+  rating_scale: [0, 5]
+  missing_schedule_fallback_hours: 2          # conservative capacity if schedule feed missing
+  mandatory_fields:
+    common: ["record_id", "employee_id", "track", "as_of_date", "manager_id"]
+    onboarding: ["join_date", "target_role_id", "target_jd_version", "resume", "interview_feedback"]
+    promotion: ["current_role_id", "target_role_id", "target_jd_version", "competency_assessment", "appraisals", "feedback_360"]
+    poc_shift: ["current_stack", "assignment", "poc_manager_id"]
+
+reviewers:
+  sme: "SME assessor for the module's primary skill"
+  manager_and_mentor: "Reporting manager + mentor (joint sign-off)"
+  poc_manager: "PoC manager + SME (joint sign-off)"
+
+drift:
+  mean_jd_match_shift: 0.15
+  unknown_term_ratio: 0.30
+  avg_plan_slip_days: 14
+  events_per_plan: 1.5

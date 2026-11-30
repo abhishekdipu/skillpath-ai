@@ -1,0 +1,22 @@
+{
+  "rubrics": [
+    {"rubric_id": "RB-HANDSON", "version": "2.1", "evaluation_type": "hands_on_task", "pass_threshold": 70,
+     "description": "Practical hands-on task assessed by a subject-matter expert against working output.",
+     "criteria": [{"name": "Functional correctness", "weight": 0.4}, {"name": "Code / artefact quality", "weight": 0.2},
+                  {"name": "Operational readiness (tests, logging, runbook)", "weight": 0.2}, {"name": "Explains design choices", "weight": 0.2}],
+     "reviewer_role": "sme"},
+    {"rubric_id": "RB-QUIZTASK", "version": "1.4", "evaluation_type": "quiz_plus_task", "pass_threshold": 75,
+     "description": "Short knowledge quiz followed by a small practical exercise.",
+     "criteria": [{"name": "Knowledge quiz", "weight": 0.3}, {"name": "Practical exercise", "weight": 0.7}],
+     "reviewer_role": "sme"},
+    {"rubric_id": "RB-BEHAV", "version": "1.2", "evaluation_type": "scenario_roleplay", "pass_threshold": 65,
+     "description": "Behavioural / leadership scenario observed by mentor and reporting manager, plus a follow-up 360 pulse.",
+     "criteria": [{"name": "Situation handling", "weight": 0.4}, {"name": "Communication clarity", "weight": 0.3}, {"name": "Outcome & follow-through", "weight": 0.3}],
+     "reviewer_role": "manager_and_mentor"},
+    {"rubric_id": "RB-DEMO", "version": "1.0", "evaluation_type": "poc_demo", "pass_threshold": 70,
+     "description": "Live PoC demo to the PoC manager and an SME, judged on a working increment.",
+     "criteria": [{"name": "Working demo", "weight": 0.4}, {"name": "Architecture soundness", "weight": 0.3},
+                  {"name": "Cost, security & guardrails", "weight": 0.15}, {"name": "Presentation", "weight": 0.15}],
+     "reviewer_role": "poc_manager"}
+  ]
+}

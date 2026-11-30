@@ -1,0 +1,37 @@
+{
+  "record_id": "REC-2002",
+  "employee_id": "E2002",
+  "track": "promotion",
+  "full_name": "Rahul Menon",
+  "email": "rahul.menon@example.com",
+  "phone": "+91 90000 22222",
+  "as_of_date": "2026-11-30",
+  "current_role_id": "ROLE-SDE-III",
+  "target_role_id": "ROLE-TL",
+  "target_jd_version": "v2",
+  "manager_id": "MGR-34",
+  "mentor_id": "MEN-11",
+  "competency_assessment": {
+    "assessed_by": "reporting_manager", "date": "2026-10-15",
+    "skills": {"java": 5, "spring_boot": 4, "system_design": 3, "code_review": 4, "sql": 3, "mentoring": 2, "stakeholder_mgmt": 2, "project_planning": 2}
+  },
+  "appraisals": [
+    {"cycle": "FY2024", "date": "2025-03-31", "rating": 3.5, "strengths": ["delivery", "java depth"], "improvements": ["stakeholder communication"]},
+    {"cycle": "FY2025", "date": "2026-03-31", "rating": 4.0, "strengths": ["code review quality", "ownership"], "improvements": ["delegation", "sprint planning and estimation"]}
+  ],
+  "feedback_360": [
+    {"from_role": "peer",    "date": "2026-09-10", "skill": "code_review",      "rating": 4, "comment": "Thorough and kind reviews."},
+    {"from_role": "junior",  "date": "2026-09-12", "skill": "mentoring",        "rating": 2, "comment": "Helpful when asked, but rarely proactive."},
+    {"from_role": "product", "date": "2026-09-14", "skill": "stakeholder_mgmt", "rating": 2, "comment": "Surprises us with late scope changes."},
+    {"from_role": "peer",    "date": "2026-09-15", "skill": "system_design",    "rating": 3, "comment": "Solid designs, needs to own cross-team architecture."}
+  ],
+  "project_history": [
+    {"project": "Payments gateway migration", "role": "module owner", "end_date": "2026-06-30", "outcome": "delivered on time"},
+    {"project": "Ledger service v2",          "role": "tech owner",   "end_date": "2026-10-31", "outcome": "delivered, one sprint late"}
+  ],
+  "promotion_committee_notes": "Committee view: strong engineer; leadership signals still emerging. Revisit in the March cycle.",
+  "historical_outcomes": [
+    {"type": "promotion_outcome",   "date": "2027-03-31", "value": "promoted", "note": "FUTURE label - must never be used for features (leakage test)."},
+    {"type": "post_training_score", "date": "2027-02-15", "value": 82,         "note": "FUTURE label - must never be used for features (leakage test)."}
+  ]
+}

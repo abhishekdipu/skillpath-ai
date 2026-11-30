@@ -1,0 +1,19 @@
+{
+  "jds": [
+    {"role_id": "ROLE-DE-II", "title": "Data Engineer II", "version": "v2", "effective_from": "2025-04-01", "status": "superseded",
+     "required_skills": {"python": 3, "sql": 4, "airflow": 2, "git": 3},
+     "text": "Data Engineer II builds batch pipelines in Python and SQL, maintains Airflow DAGs and follows team Git workflow."},
+    {"role_id": "ROLE-DE-II", "title": "Data Engineer II", "version": "v3", "effective_from": "2026-10-01", "status": "current",
+     "required_skills": {"python": 3, "sql": 4, "airflow": 3, "spark": 3, "git": 3, "data_modeling": 3, "observability": 2},
+     "text": "Data Engineer II designs and operates batch and streaming pipelines using Python, SQL, Spark and Airflow, models data for analytics, follows Git workflow and monitors pipelines with observability dashboards."},
+    {"role_id": "ROLE-SDE-III", "title": "Senior Software Engineer", "version": "v4", "effective_from": "2026-01-01", "status": "current",
+     "required_skills": {"java": 4, "spring_boot": 4, "system_design": 3, "code_review": 3, "sql": 3},
+     "text": "Senior Software Engineer owns services end to end in Java and Spring Boot, reviews code and contributes to system design."},
+    {"role_id": "ROLE-TL", "title": "Technical Lead", "version": "v2", "effective_from": "2026-07-01", "status": "current",
+     "required_skills": {"java": 4, "system_design": 4, "code_review": 4, "mentoring": 3, "stakeholder_mgmt": 3, "project_planning": 3},
+     "text": "Technical Lead owns architecture and delivery for a team, mentors engineers, leads code and design reviews, plans sprints and manages stakeholder expectations."},
+    {"role_id": "ROLE-SDE-II", "title": "Software Engineer II", "version": "v3", "effective_from": "2026-01-01", "status": "current",
+     "required_skills": {"java": 3, "spring_boot": 3, "sql": 3, "git": 3},
+     "text": "Software Engineer II builds Java microservices with Spring Boot and SQL."}
+  ]
+}

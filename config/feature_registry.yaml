@@ -1,0 +1,107 @@
+# Feature registry: single source of truth for feature definitions.
+# Offline (batch -> DuckDB) and online (on-demand -> SQLite) values are produced by the SAME function
+# skillpath.features.definitions.compute_features, so there is no training-serving skew by construction.
+registry_version: "feat-1.0.0"
+
+forbidden_inputs:            # leakage guard: these must never reach feature computation
+  - promotion_outcome
+  - post_training_score
+  - poc_outcome
+  - promotion_committee_notes
+
+protected_attributes:        # fairness guard: may affect scheduling (dates) only, never scores or module selection
+  - shift_pattern
+  - approved_leave
+  - shift_duty
+
+features:
+  - name: jd_match_score
+    group: fitment
+    tracks: [onboarding, promotion, poc_shift]
+    source: [resume.skills | competency_assessment | current_stack, interview_feedback, feedback_360, jds.required_skills]
+    formula: "sum_s min(level_s, need_s) / sum_s need_s   over required skills s"
+    dtype: float [0,1]
+    safeguards: [point_in_time evidence (date <= as_of), evidence overrides self-declared levels]
+  - name: skill_gaps
+    group: fitment
+    tracks: [onboarding, promotion, poc_shift]
+    source: [requirements, current levels]
+    formula: "{s: need_s - level_s for s where need_s > level_s}"
+    dtype: map<skill,int>
+    safeguards: [point_in_time]
+  - name: total_gap_points
+    group: fitment
+    tracks: [onboarding, promotion, poc_shift]
+    formula: "sum(skill_gaps.values())"
+    dtype: int
+  - name: feedback_strength
+    group: fitment
+    tracks: [onboarding, promotion]
+    source: [interview_feedback, feedback_360]
+    formula: "mean(evidence ratings) / 5"
+    dtype: float [0,1]
+    safeguards: [point_in_time, conflicting evidence quarantined upstream]
+  - name: improvement_severity
+    group: fitment
+    tracks: [onboarding, promotion, poc_shift]
+    formula: "mean_s (gap_s / need_s) over gap skills"
+    dtype: float [0,1]
+  - name: unsaid_skills
+    group: fitment
+    tracks: [onboarding, promotion, poc_shift]
+    source: [week1_notes, adhoc documents]
+    formula: "skills extracted from notes/docs that are NOT in the formal JD / assignment"
+    dtype: list<skill>
+    safeguards: [provenance kept per extraction, PII masked before parsing]
+  - name: unsaid_delta_count
+    group: fitment
+    tracks: [onboarding, promotion, poc_shift]
+    formula: "len(unsaid_skills)"
+    dtype: int
+  - name: promotion_readiness_gap
+    group: fitment
+    tracks: [promotion]
+    formula: "1 - jd_match_score(target role)"
+    dtype: float [0,1]
+    safeguards: [future promotion_outcome blocked by leakage guard]
+  - name: appraisal_trend
+    group: fitment
+    tracks: [promotion]
+    source: [appraisals]
+    formula: "latest rating - earliest rating (point-in-time)"
+    dtype: float
+  - name: stack_delta
+    group: fitment
+    tracks: [poc_shift]
+    source: [current_stack, assignment.target_stack]
+    formula: "{s: target_s - current_s for s where target_s > current_s}"
+    dtype: map<skill,int>
+  - name: ramp_urgency
+    group: capacity
+    tracks: [poc_shift]
+    source: [estimated_training_hours, weekly_available_hours, assignment.deadline]
+    formula: "estimated_training_hours / (weekly_available_hours * weeks_until_deadline); >1 means infeasible"
+    dtype: float
+  - name: estimated_training_hours
+    group: capacity
+    tracks: [onboarding, promotion, poc_shift]
+    formula: "sum(hours of modules selected for the gaps, incl. unmet prerequisites)"
+    dtype: float
+  - name: weekly_available_hours
+    group: capacity
+    tracks: [onboarding, promotion, poc_shift]
+    source: [hrms capacity feed]
+    formula: "baseline learning hours per week"
+    dtype: float
+    safeguards: [used for scheduling only, never for readiness/selection (fairness)]
+  - name: high_load_windows
+    group: capacity
+    tracks: [onboarding, promotion, poc_shift]
+    source: [hrms calendar, release / PoC calendars]
+    formula: "calendar windows with reduced capacity in the next 12 weeks"
+    dtype: list<window>
+  - name: prerequisite_depth
+    group: capacity
+    tracks: [onboarding, promotion, poc_shift]
+    formula: "longest prerequisite chain among selected modules"
+    dtype: int

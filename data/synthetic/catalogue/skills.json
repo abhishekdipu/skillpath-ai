@@ -1,0 +1,28 @@
+{
+  "taxonomy_version": "tax-v1",
+  "scale": "0 = none, 1 = aware, 2 = guided, 3 = independent, 4 = advanced, 5 = expert",
+  "skills": {
+    "python":            {"label": "Python",                     "synonyms": ["python", "pandas", "pyspark scripts"]},
+    "sql":               {"label": "SQL",                        "synonyms": ["sql", "postgres", "queries", "query tuning"]},
+    "data_modeling":     {"label": "Data Modeling",              "synonyms": ["data modeling", "data modelling", "star schema", "dimensional model"]},
+    "airflow":           {"label": "Apache Airflow",             "synonyms": ["airflow", "dag", "dags", "orchestration"]},
+    "spark":             {"label": "Apache Spark",               "synonyms": ["spark", "pyspark", "databricks"]},
+    "dbt":               {"label": "dbt",                        "synonyms": ["dbt"]},
+    "git":               {"label": "Git & Team Workflow",        "synonyms": ["git", "pull request", "branching"]},
+    "ssis":              {"label": "SSIS (legacy ETL)",          "synonyms": ["ssis", "legacy etl", "sql server integration services"]},
+    "observability":     {"label": "Observability",              "synonyms": ["observability", "grafana", "dashboards", "monitoring", "alerts"]},
+    "incident_mgmt":     {"label": "Incident Management",        "synonyms": ["on-call", "on call", "incident", "pager", "runbook"]},
+    "stakeholder_mgmt":  {"label": "Stakeholder Management",     "synonyms": ["stakeholder", "status mail", "status update", "client communication", "expectation setting"]},
+    "system_design":     {"label": "System Design",              "synonyms": ["system design", "architecture", "design review"]},
+    "mentoring":         {"label": "Mentoring",                  "synonyms": ["mentoring", "mentor", "coaching juniors", "delegation"]},
+    "code_review":       {"label": "Code Review",                "synonyms": ["code review", "reviewing prs"]},
+    "project_planning":  {"label": "Project Planning",           "synonyms": ["project planning", "sprint planning", "estimation", "roadmap"]},
+    "java":              {"label": "Java",                       "synonyms": ["java"]},
+    "spring_boot":       {"label": "Spring Boot",                "synonyms": ["spring boot", "spring"]},
+    "aws_fundamentals":  {"label": "AWS Fundamentals",           "synonyms": ["aws", "iam", "s3", "lambda"]},
+    "aws_bedrock":       {"label": "Amazon Bedrock",             "synonyms": ["bedrock", "amazon bedrock"]},
+    "prompt_engineering":{"label": "Prompt Engineering",         "synonyms": ["prompt", "prompting", "prompt engineering", "llm"]},
+    "rag":               {"label": "Retrieval-Augmented Generation", "synonyms": ["rag", "retrieval", "vector search", "embeddings"]},
+    "api_design":        {"label": "API Design",                 "synonyms": ["rest api", "api", "endpoint", "openapi"]}
+  }
+}

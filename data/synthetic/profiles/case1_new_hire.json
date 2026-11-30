@@ -1,0 +1,31 @@
+{
+  "record_id": "REC-1001",
+  "employee_id": "E1001",
+  "track": "onboarding",
+  "full_name": "Priya Raman",
+  "email": "priya.raman@example.com",
+  "phone": "+91 90000 11111",
+  "as_of_date": "2026-11-30",
+  "join_date": "2026-11-23",
+  "target_role_id": "ROLE-DE-II",
+  "target_jd_version": "v3",
+  "manager_id": "MGR-21",
+  "mentor_id": "MEN-07",
+  "resume": {
+    "years_experience": 3,
+    "summary": "Data analyst turned engineer. Built pandas and SQL reporting pipelines; some exposure to Spark in a course.",
+    "skills": {"python": 4, "sql": 4, "git": 3, "spark": 1, "data_modeling": 2}
+  },
+  "interview_feedback": [
+    {"reviewer_id": "INT-01", "date": "2026-10-20", "skill": "python",        "rating": 4, "type": "positive",    "comment": "Clean, well-tested pandas code."},
+    {"reviewer_id": "INT-01", "date": "2026-10-20", "skill": "sql",           "rating": 4, "type": "positive",    "comment": "Strong window functions."},
+    {"reviewer_id": "INT-02", "date": "2026-10-22", "skill": "airflow",       "rating": 1, "type": "improvement", "comment": "Only theoretical knowledge of DAGs."},
+    {"reviewer_id": "INT-02", "date": "2026-10-22", "skill": "spark",         "rating": 1, "type": "improvement", "comment": "Could not explain partitioning."},
+    {"reviewer_id": "INT-03", "date": "2026-10-22", "skill": "data_modeling", "rating": 2, "type": "improvement", "comment": "Knows star schema basics only."}
+  ],
+  "week1_notes": {
+    "author_role": "reporting_manager",
+    "date": "2026-11-28",
+    "text": "Week-1 check-in.\nNot in the JD, but Priya will own the nightly SSIS legacy ETL job that hands off to the Finance team.\nShe joins the on-call rotation from week 3 and must be comfortable with Grafana dashboards and alerts.\nFinance stakeholders informally expect a Monday 9am status mail on pipeline health.\nTeam uses trunk-based Git with mandatory pull request reviews."
+  }
+}
