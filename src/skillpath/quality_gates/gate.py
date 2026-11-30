@@ -36,7 +36,7 @@ def load_reference() -> dict:
         "rubrics": _payload("catalogue", "rubrics")["rubrics"],
         "sme": _payload("catalogue", "sme_directory")["sme_by_skill"],
         "jds": _payload("roles", "jds")["jds"],
-        "capacity": {e["employee_id"]: e for e in _payload("schedules", "capacity")["employees"]},
+        "capacity": {e["employee_id"]: e for env in _bronze("schedules") for e in env["payload"].get("employees", [])},
     }
 
 
@@ -191,5 +191,7 @@ def run() -> dict:
     report = {"passed": [p["record_id"] for p in passed], "quarantined": quarantined,
               "catalogue_issues": cat_issues}
     write_json(config.SILVER / "_gate_report.json", report)
+    from skillpath.storage import oltp
+    oltp.upsert_vault(vault_rows)  # direct identifiers go ONLY to the restricted vault
     log.event(STAGE, "gate complete", passed=len(passed), quarantined=len(quarantined))
-    return {"report": report, "vault": vault_rows}
+    return report

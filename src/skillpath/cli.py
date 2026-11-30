@@ -18,6 +18,12 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--keep", action="store_true", help="do not reset derived layers first")
     r.add_argument("--with-events", action="store_true", help="also replay sample schedule-change events")
 
+    st = sub.add_parser("stage", help="run a single pipeline stage (used by dvc.yaml)")
+    st.add_argument("name")
+
+    pf = sub.add_parser("flow", help="run the pipeline as a Prefect flow")
+    pf.add_argument("--with-events", action="store_true")
+
     p = sub.add_parser("plan", help="on-demand mode: (re)generate the plan for one employee")
     p.add_argument("employee_id")
 
@@ -51,6 +57,21 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"run_id": m["run_id"], "status": m["status"],
                           "stages": [(s["stage"], s["status"], s["duration_ms"]) for s in m["stages"]],
                           "drift_triggers": m.get("drift", {}).get("triggers")}, indent=2, default=str))
+        return 0 if m["status"] == "SUCCESS" else 1
+
+    if args.cmd == "stage":
+        from skillpath.common import log
+        from skillpath.orchestration.pipeline import STAGES, run_stage
+        if args.name not in STAGES:
+            raise SystemExit(f"unknown stage {args.name}; choose from {list(STAGES)}")
+        log.set_run_id(f"stage-{args.name}")
+        entry = run_stage(args.name)
+        print(json.dumps({k: v for k, v in entry.items() if k != "result"}, default=str))
+        return 0 if entry["status"] == "SUCCESS" else 1
+    if args.cmd == "flow":
+        from skillpath.orchestration.prefect_flow import skillpath_flow
+        m = skillpath_flow(with_events=args.with_events)
+        print(json.dumps({"run_id": m["run_id"], "status": m["status"]}, indent=2))
         return 0 if m["status"] == "SUCCESS" else 1
 
     from skillpath.storage import oltp

@@ -5,7 +5,7 @@ from __future__ import annotations
 from skillpath import config
 from skillpath.common import log
 from skillpath.common.io import read_json
-from skillpath.storage import oltp, olap
+from skillpath.storage import olap
 from skillpath.storage.vector import VectorStore
 
 STAGE = "storage"
@@ -19,16 +19,16 @@ def reference(name: str):
     return read_json(config.SILVER / "reference" / f"{name}.json")
 
 
-def run(gate_result: dict) -> dict:
+def run() -> dict:
     run_id = log.run_id()
-    oltp.upsert_vault(gate_result["vault"])
+    gate_report = read_json(config.SILVER / "_gate_report.json")
 
     modules, jds, rubrics = reference("modules"), reference("jds"), reference("rubrics")
     cat_ver = reference("catalogue_version")["version"]
     profiles = silver_profiles()
     olap.load_reference(modules, jds, cat_ver)
     olap.load_profiles(profiles, run_id)
-    olap.load_quality(gate_result["report"], run_id)
+    olap.load_quality(gate_report, run_id)
 
     vs = VectorStore()
     for j in jds:
