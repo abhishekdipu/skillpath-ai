@@ -13,6 +13,7 @@ __pycache__/
 node_modules/
 frontend/dist/
 report/build/
+dist/
 *.tsbuildinfo
 
 # ---- Secrets ----

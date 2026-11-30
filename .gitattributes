@@ -1,0 +1,2 @@
+# Excluded from the submission zip (git archive): raw screenshots are already embedded in the report PDF.
+report/screenshots/** export-ignore

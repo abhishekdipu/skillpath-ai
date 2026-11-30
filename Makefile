@@ -6,7 +6,7 @@
 #   make demo      guided 5-minute walkthrough
 BACKEND := uv run --project backend
 
-.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test test-unit typecheck demo data samples diagrams screenshots report clean
+.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test test-unit typecheck demo data samples diagrams screenshots report bundle clean
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-11s\033[0m %s\n",$$1,$$2}'
@@ -74,6 +74,9 @@ report: ## build report/SkillPath_AI_Report.pdf from the real run artefacts (run
 	$(BACKEND) skillpath run --with-events
 	$(BACKEND) skillpath export-samples
 	$(BACKEND) python report/build_report.py
+
+bundle: ## build dist/skillpath-ai-submission.zip from HEAD and check the 8 MB limit
+	bash scripts/bundle.sh
 
 clean: ## delete all generated runtime state
 	rm -rf runtime
