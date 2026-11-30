@@ -1,30 +1,37 @@
-flowchart LR
+flowchart TB
   subgraph SRC["Sources · data/synthetic"]
+    direction LR
     P["Employee & role profiles<br/>resumes · JDs · feedback · Week-1 notes"]
     C["Learning catalogue<br/>modules · prerequisites · rubrics"]
     H["Schedule & workload<br/>HRMS leave/shift · calendars"]
     A["Ad-hoc documents<br/>KT docs · meeting notes · PoC guides"]
   end
+  I["s1 Ingestion · retries · audit log"]
   subgraph LAKE["Data lake · runtime/lake"]
-    B[("Bronze<br/>enveloped + sha256")]
-    G{{"Quality gates<br/>schema · mandatory · JD version<br/>conflicts · temporal · PII"}}
-    S[("Silver<br/>masked · pseudonymised")]
-    Q[("Quarantine<br/>masked + reasons")]
+    direction LR
+    B[("Bronze<br/>enveloped + sha256")] --> G{{"s2 Quality gates<br/>schema · mandatory · JD version<br/>conflicts · temporal · PII"}}
+    G -- pass --> S[("Silver<br/>masked · pseudonymised")]
+    G -- fail --> Q[("Quarantine<br/>masked + reasons")]
   end
+  LD["L&D review queue"]
   subgraph SERVE["Serving stores · runtime/stores"]
+    direction LR
     OLAP[("OLAP · DuckDB<br/>history · offline features")]
     VEC[("Vector store<br/>JDs · rubrics · docs")]
     OLTP[("OLTP · SQLite<br/>plans · online features<br/>event log · PII vault")]
   end
-  P & C & H & A --> I["s1 Ingestion<br/>retries · audit log"] --> B --> G
-  G -- pass --> S
-  G -- fail --> Q --> LD["L&D review queue"]
-  S --> L["s3 Storage"] --> OLAP & VEC
-  S --> F["s4 Feature store<br/>one compute_features()"]
-  F --> OLAP & OLTP
-  F --> PL["s5 Planning<br/>modules · schedule · rubrics"]
+  F["s4 Feature store · one compute_features()"]
+  PL["s5 Planning · modules · schedule · rubrics"]
+  FA["s6 Fairness audit"]
+  EV["Schedule-change event · POST /api/events"] --> RS["s7 Reschedule · same order, new dates"]
+  HU["Human approval · manager / PoC manager"]
+  P & C & H & A --> I --> B
+  Q --> LD
+  S -->|s3 Storage| OLAP & VEC
+  S --> F --> OLAP & OLTP
+  F --> PL
   VEC --> PL
   PL --> OLTP
-  PL --> FA["s6 Fairness audit"]
-  EV["Schedule-change event<br/>POST /api/events"] --> RS["s7 Reschedule<br/>same order · new dates"] --> OLTP
-  OLTP --> HU["Human approval<br/>manager / PoC manager"]
+  PL --> FA
+  RS --> OLTP
+  OLTP --> HU

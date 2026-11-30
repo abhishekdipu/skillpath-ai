@@ -13,7 +13,10 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8.0"]
+dev = [
+    "pillow>=10",
+    "pytest>=8.0",
+]
 
 [project.scripts]
 skillpath = "skillpath.interfaces.cli:main"

@@ -141,7 +141,7 @@
       "changed": true
     }
   ],
-  "latency_ms": 15.4,
+  "latency_ms": 15.19,
   "event": {
     "event_id": "EVT-001",
     "employee_id": "E1001",

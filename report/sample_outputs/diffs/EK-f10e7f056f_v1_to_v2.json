@@ -123,7 +123,7 @@
       "changed": false
     }
   ],
-  "latency_ms": 14.7,
+  "latency_ms": 13.95,
   "event": {
     "event_id": "EVT-003",
     "employee_id": "E3003",

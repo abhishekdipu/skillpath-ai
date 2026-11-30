@@ -6,7 +6,7 @@
 #   make demo      guided 5-minute walkthrough
 BACKEND := uv run --project backend
 
-.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test test-unit typecheck demo data samples diagrams screenshots clean
+.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test test-unit typecheck demo data samples diagrams screenshots report clean
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-11s\033[0m %s\n",$$1,$$2}'
@@ -69,6 +69,11 @@ diagrams: ## render report/diagrams/*.mmd to SVG (headless Chrome + Mermaid)
 
 screenshots: ## capture UI screenshots for the report (needs `make build-ui` + `make api` running)
 	python3 scripts/capture_screenshots.py
+
+report: ## build report/SkillPath_AI_Report.pdf from the real run artefacts (runs the pipeline first)
+	$(BACKEND) skillpath run --with-events
+	$(BACKEND) skillpath export-samples
+	$(BACKEND) python report/build_report.py
 
 clean: ## delete all generated runtime state
 	rm -rf runtime
