@@ -1,0 +1,21 @@
+# Tool choices & trade-offs
+
+| Need | Choice | Why | Upgrade path |
+|---|---|---|---|
+| Language / env | Python 3.11 + `uv` (backend), Node + npm (frontend) | One language per side; reproducible lockfiles (`uv.lock`, `package-lock.json`) | — |
+| Layout | `backend/` + `frontend/` + shared `config/`, `data/`, `docs/`, `report/`; root `Makefile` | Each side is self-contained; shared assets aren't owned by one side; one entry point for every command | — |
+| Contracts | Pydantic v2 models (`domain/models.py`), extra fields forbidden; TS types generated from OpenAPI | One definition of every record shape, from producer through API to UI | — |
+| Raw-input validation | Pydantic schemas + rule checks | Precise, explainable quarantine reasons | Great Expectations for dataset-level checks |
+| Bronze / Silver | JSON files per record behind `stores/lake.py` | Human-inspectable in the demo; layout changes in one place | Parquet + Delta / Iceberg on object storage |
+| OLAP | DuckDB | Embedded columnar SQL, zero ops | Snowflake / BigQuery |
+| OLTP | SQLite | Transactional, zero ops, fast point lookups | Postgres |
+| Vector store | Pure-Python TF-IDF + cosine | No model download, deterministic, same interface as Chroma | ChromaDB + sentence-transformers ([TODO](../TODO.md) D1) |
+| PII | Regex (email, phone, Aadhaar, PAN) + own-name masking | Deterministic, explainable, unit-tested | Microsoft Presidio (NER) |
+| Feature store | Registry YAML + one shared compute function; offline DuckDB / online SQLite | Shows the skew-free *pattern* without Feast's infrastructure | Feast |
+| Orchestration | Stage registry run by a plain runner, a **Prefect** flow and **DVC** | Zero-dependency default; Prefect adds retries, UI and scheduling; DVC adds incremental, hash-pinned re-runs | Prefect deployments / Airflow |
+| Versioning | Git + config versions + manifest input hashes + `dvc.lock` + versioned plans | Any run is reproducible from (git sha, input hashes) | DVC remote for large data |
+| Events | `POST /api/events` webhook + file-drop listener, idempotent by `event_id` | Easy to demo live | Kafka / EventBridge consumer |
+| API | FastAPI with typed response models, split into routers | Exposes the batch / on-demand / event-driven modes; exact OpenAPI schema | AuthN/Z ([TODO](../TODO.md) B3) |
+| UI | React 18 + Vite + TypeScript, no UI framework, hand-rolled Gantt chart | A clear demo of gates, plans and live rescheduling; ~65 kB gzipped | — |
+| Unstructured parsing | Rule-based taxonomy extractor with line-level provenance | Deterministic and testable | Optional LLM extractor with the same output contract ([TODO](../TODO.md) D2) |
+| Tests | pytest: unit (pure functions) + integration (pipeline, real API server) + an architecture rule test | Fast feedback, and the layering can't silently erode | CI ([TODO](../TODO.md) D5) |

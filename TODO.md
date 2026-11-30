@@ -1,14 +1,14 @@
 # SkillPath AI — TODO
 
-The single list of open work. **PLAN.md** holds the design; this file holds the tasks.
+The single list of open work. **[docs/](docs/README.md)** holds the design; this file holds the tasks.
 Tick items as they land (`- [x]`) and push.
 
 **Priority:** **P0** = needed for submission · **P1** = strengthens marks / quality · **P2** = nice to have
-**Snapshot (2026-12-01):** pipeline, UI, Prefect and DVC all work · 24 records (21 pass / 3 quarantined) · 19 tests passing · repo ≈ 1.2 MB tracked
+**Snapshot (2026-12-01):** restructure (A) **done** · pipeline, UI, Prefect and DVC all work · 24 records (21 pass / 3 quarantined) · 64 tests passing (39 unit + 25 integration)
 
 ---
 
-## A. Restructure (P1, do first — everything after builds on it)
+## A. Restructure ✅ done (7 commits, `restructure (1/n)` … `(6/n)` + docs)
 
 ### Why
 A project review found the code works but has grown tangled:
@@ -80,20 +80,29 @@ skillpath-ai/
 `core → domain → stores → pipeline / governance → orchestration → interfaces`
 
 ### Steps
+
+As built, the result differs from the plan in a few places:
+- Stages are numbered **s1–s7**: the fairness audit became its own stage, `s6_fairness_audit`, and schedule events are `s7`.
+- Raw input schemas live in `domain/records.py`, and the contracts in `domain/models.py`.
+- The layer order is `core → domain → governance → stores → pipeline → orchestration → interfaces` (governance sits below stores, because the pipeline uses it).
+- PLAN.md was deleted in favour of `docs/`.
+- Showcase IDs moved to `config/rules.yaml` (`demo.showcase_employee_ids`).
+- `ui/` became `frontend/`, and the Python project moved to `backend/`.
+
 Each step should leave the tests green and be pushed on its own.
 
-- [ ] **R1** `core/settings.py`: a `Settings` object built from `SKILLPATH_ROOT` and passed around (or fetched through `get_settings()`). Remove the `importlib.reload` hack from tests.
-- [ ] **R2** Move all generated state under `runtime/`. Update `.gitignore`, `dvc.yaml` paths and `export_samples`. Remove the stray `.gitkeep` files from `data/`.
-- [ ] **R3** `domain/enums.py` (Track, EventType, Severity, PlanStatus) and `domain/catalogue.py` (move `selector.py` here). `features` and `fairness` must no longer import the plan engine.
-- [ ] **R4** `domain/models.py`: pydantic models for SilverProfile, Plan, PlanItem, Evaluation, Event, Diff, and use them at stage boundaries. Keep the JSON field names unchanged so the UI and samples keep working.
-- [ ] **R5** `stores/lake.py` (move `silver_profiles`, `reference`, Bronze/Silver I/O out of `loader.py` and `gate.py`) and `stores/plans.py` (move persistence out of `generator.finalise`). The listener then uses the repository, not the generator.
-- [ ] **R6** Split `gate.py` into `checks.py` (pure checks), `gate.py` (routing to Silver or quarantine), `silver.py` (mask, pseudonymise, build) and `unstructured.py`. Move `pii.py` and `rbac.py` to `governance/`.
-- [ ] **R7** Move the stage packages under `pipeline/s1…s6_*`. Split `orchestration/pipeline.py` into `stages.py`, `runner.py` and `manifest.py`.
-- [ ] **R8** `interfaces/`: CLI and API sit on `services.py` only. Split the API into routers (`runs`, `quality`, `employees`, `events`, `meta`).
-- [ ] **R9** Add `GET /api/meta` returning tracks, event types, skill labels and showcase IDs. The UI reads it, and the hard-coded lists in `hooks.ts`, `Schedule.tsx` and `EmployeePicker.tsx` are deleted.
-- [ ] **R10** UI: move helpers into `ui/src/lib/`. Generate `api-types.ts` from FastAPI's OpenAPI schema (`openapi-typescript`) instead of the hand-written `types.ts`. `Features.tsx` should use the API client, not a raw `fetch`.
-- [ ] **R11** Tests: split into `tests/unit/` and `tests/integration/`. Add API integration tests that start uvicorn in a subprocess and call it with stdlib `urllib` (no `httpx2` needed).
-- [ ] **R12** Docs: split PLAN.md into `docs/*.md`, cut PLAN.md down to a one-page overview (or delete it), and have the README point to `docs/` and `TODO.md`.
+- [x] **R1** `core/settings.py`: a `Settings` object built from `SKILLPATH_ROOT` and passed around (or fetched through `get_settings()`). Remove the `importlib.reload` hack from tests.
+- [x] **R2** Move all generated state under `runtime/`. Update `.gitignore`, `dvc.yaml` paths and `export_samples`. Remove the stray `.gitkeep` files from `data/`.
+- [x] **R3** `domain/enums.py` (Track, EventType, Severity, PlanStatus) and `domain/catalogue.py` (move `selector.py` here). `features` and `fairness` must no longer import the plan engine.
+- [x] **R4** `domain/models.py`: pydantic models for SilverProfile, Plan, PlanItem, Evaluation, Event, Diff, and use them at stage boundaries. Keep the JSON field names unchanged so the UI and samples keep working.
+- [x] **R5** `stores/lake.py` (move `silver_profiles`, `reference`, Bronze/Silver I/O out of `loader.py` and `gate.py`) and `stores/plans.py` (move persistence out of `generator.finalise`). The listener then uses the repository, not the generator.
+- [x] **R6** Split `gate.py` into `checks.py` (pure checks), `gate.py` (routing to Silver or quarantine), `silver.py` (mask, pseudonymise, build) and `unstructured.py`. Move `pii.py` and `rbac.py` to `governance/`.
+- [x] **R7** Move the stage packages under `pipeline/s1…s6_*`. Split `orchestration/pipeline.py` into `stages.py`, `runner.py` and `manifest.py`.
+- [x] **R8** `interfaces/`: CLI and API sit on `services.py` only. Split the API into routers (`runs`, `quality`, `employees`, `events`, `meta`).
+- [x] **R9** Add `GET /api/meta` returning tracks, event types, skill labels and showcase IDs. The UI reads it, and the hard-coded lists in `hooks.ts`, `Schedule.tsx` and `EmployeePicker.tsx` are deleted.
+- [x] **R10** UI: move helpers into `ui/src/lib/`. Generate `api-types.ts` from FastAPI's OpenAPI schema (`openapi-typescript`) instead of the hand-written `types.ts`. `Features.tsx` should use the API client, not a raw `fetch`.
+- [x] **R11** Tests: split into `tests/unit/` and `tests/integration/`. Add API integration tests that start uvicorn in a subprocess and call it with stdlib `urllib` (no `httpx2` needed).
+- [x] **R12** Docs: split PLAN.md into `docs/*.md`, cut PLAN.md down to a one-page overview (or delete it), and have the README point to `docs/` and `TODO.md`.
 
 **Done when:**
 - `uv run skillpath run --with-events`, `skillpath flow`, `dvc repro`, the UI and `pytest` all work.
@@ -123,7 +132,7 @@ Each step should leave the tests green and be pushed on its own.
 
 - [ ] **C1 (P0)** Make the GitHub repo **private** (Settings → General → Danger Zone → Change visibility)
 - [ ] **C2 (P0)** Architecture diagrams → `report/diagrams/`: system overview, storage layers (Bronze/Silver/OLAP/Vector/OLTP), event-driven reschedule sequence, quality-gate routing
-- [ ] **C3 (P0)** Report PDF (outline in PLAN.md / `docs/`), using real evidence from `report/sample_outputs/`:
+- [ ] **C3 (P0)** Report PDF (structure = `docs/` files), using real evidence from `report/sample_outputs/`:
   - [ ] CONOPS and problem framing
   - [ ] Architecture and storage layers
   - [ ] Ingestion and unstructured reconciliation (provenance example)
@@ -161,9 +170,10 @@ Each step should leave the tests green and be pushed on its own.
 - [x] FastAPI backend + React/Vite/TS UI (6 pages)
 - [x] Synthetic population generator (24 records), fairness audit stage
 - [x] Prefect flow · DVC pipeline + lock + metrics · `report/sample_outputs/`
+- [x] Restructure A (R1–R12): backend/frontend split, `runtime/`, Settings, layered packages + architecture test, typed contracts + generated TS types, `/api/meta`, API routers, unit/integration tests, `docs/`
 
 ---
 
 ## Suggested order
 
-**A (R1→R12)** → **B1–B3** → **C7** → **C2** → **C3 + C4** → **C5** → **C6** → **C1**, with D1 if time allows.
+~~A (R1→R12)~~ ✅ → **B1–B3** → **C7** → **C2** → **C3 + C4** → **C5** → **C6** → **C1**, with D1 if time allows.

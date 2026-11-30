@@ -86,4 +86,4 @@ core → domain → governance → stores → pipeline → orchestration → int
 | Role-based view | Same record as two roles see it (RBAC / DPDP) |
 | Feature store | Feature values + registry metadata, skew & leakage guard results, vector search |
 
-See **[PLAN.md](PLAN.md)** for the design and rubric mapping, and **[TODO.md](TODO.md)** for open work.
+Design docs: **[docs/](docs/README.md)** (CONOPS, architecture, governance, feature store, planning, data, decisions). Open work: **[TODO.md](TODO.md)**.
