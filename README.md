@@ -34,19 +34,27 @@ tests/       unit tests
 scripts/     helper scripts
 ```
 
-## Setup
+## Quick start
 ```bash
-uv sync            # creates .venv with Python 3.11
+uv sync                                   # creates .venv with Python 3.11
+uv run skillpath run --with-events        # full pipeline + replay sample schedule-change events
+uv run pytest -q                          # quality gates, leakage, skew, fairness, scheduling tests
+bash scripts/demo.sh                      # guided demo walkthrough
 ```
+
+Outputs: plans in `outputs/plans/` (JSON + Markdown), timeline diffs in `outputs/diffs/`,
+quarantined records in `data/quarantine/`, run manifests in `outputs/runs/`, logs in `logs/`.
+
+See **[PLAN.md](PLAN.md)** for the full design, rubric mapping and remaining work.
 
 ## Status
 - [x] Phase 0 — repo skeleton
-- [ ] Phase 1 — synthetic data
-- [ ] Phase 2 — ingestion
-- [ ] Phase 3 — quality gates
-- [ ] Phase 4 — storage layers
-- [ ] Phase 5 — features & registry
-- [ ] Phase 6 — plan engine
-- [ ] Phase 7 — schedule events
-- [ ] Phase 8 — orchestration & versioning
+- [x] Phase 1 — synthetic data (4 cases, catalogue, rubrics, JDs, schedules, events, adhoc docs)
+- [x] Phase 2 — ingestion (Bronze envelopes, retries, audit log)
+- [x] Phase 3 — quality gates (schema, mandatory, JD version, conflicts, temporal, PII, RBAC)
+- [x] Phase 4 — storage layers (DuckDB OLAP, SQLite OLTP, TF-IDF vector store)
+- [x] Phase 5 — features & registry (point-in-time, skew check, fairness invariance)
+- [x] Phase 6 — plan engine (prerequisite-ordered plans + evaluation rubrics + reviewers)
+- [x] Phase 7 — schedule events (event-driven reschedule + versioned diffs)
+- [ ] Phase 8 — orchestration & versioning (own orchestrator + manifests done; Prefect + DVC pending)
 - [ ] Phase 9 — report & demo
