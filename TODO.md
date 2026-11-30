@@ -150,7 +150,8 @@ Each step should leave the tests green and be pushed on its own.
   - [ ] Plan, evaluation and schedule engine (3 cases before and after)
   - [ ] Versioning, orchestration, drift (manifest, `dvc.lock`, Prefect run)
   - [ ] Tool choices and trade-offs · limitations and future work
-- [ ] **C4 (P0)** Screenshots for the report: Prefect UI (`uv run prefect server start` + `skillpath flow`), every UI page, `dvc metrics show`
+- [x] **C4 (P0)** Screenshots for the report: Prefect UI (`uv run prefect server start` + `skillpath flow`), every UI page, `dvc metrics show`
+  ✅ **Done:** ten screenshots in `report/screenshots/`: 9 UI pages, light theme, via `make screenshots`, plus one of a Prefect flow run (header and logs, cropped around Prefect's sign-up pop-up). The Prefect task states are in `report/prefect_run.json`.
 - [ ] **C5 (P0)** Demo video (5 minutes or less). Narration script → `report/demo_script.md`. Flow:
   1. Run the pipeline
   2. Quarantine view: REC-4004 issues

@@ -1,0 +1,48 @@
+{
+  "orchestrator": "prefect",
+  "flow": "skillpath-pipeline",
+  "task_runs": [
+    {
+      "task": "ingestion",
+      "state": "COMPLETED",
+      "run_time_s": 0.039,
+      "retries": 2
+    },
+    {
+      "task": "quality_gates",
+      "state": "COMPLETED",
+      "run_time_s": 0.075,
+      "retries": 0
+    },
+    {
+      "task": "storage",
+      "state": "COMPLETED",
+      "run_time_s": 0.146,
+      "retries": 0
+    },
+    {
+      "task": "feature_store",
+      "state": "COMPLETED",
+      "run_time_s": 0.775,
+      "retries": 0
+    },
+    {
+      "task": "plan_engine",
+      "state": "COMPLETED",
+      "run_time_s": 0.358,
+      "retries": 0
+    },
+    {
+      "task": "fairness_audit",
+      "state": "COMPLETED",
+      "run_time_s": 0.082,
+      "retries": 0
+    },
+    {
+      "task": "schedule_events",
+      "state": "COMPLETED",
+      "run_time_s": 0.1,
+      "retries": 0
+    }
+  ]
+}

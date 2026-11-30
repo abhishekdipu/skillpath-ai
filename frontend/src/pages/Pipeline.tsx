@@ -6,7 +6,7 @@ import { Badge, Card, Json, PageHead, Stat, State } from "../components/ui";
 
 const LABEL: Record<string, string> = {
   ingestion: "Ingestion", quality_gates: "Quality gates", storage: "Storage", feature_store: "Feature store",
-  plan_engine: "Plans & evaluation", schedule_events: "Schedule events",
+  plan_engine: "Plans & evaluation", fairness_audit: "Fairness audit", schedule_events: "Schedule events",
 };
 
 export default function Pipeline() {

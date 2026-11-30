@@ -6,7 +6,7 @@
 #   make demo      guided 5-minute walkthrough
 BACKEND := uv run --project backend
 
-.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test test-unit typecheck demo data samples diagrams clean
+.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui types test test-unit typecheck demo data samples diagrams screenshots clean
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-11s\033[0m %s\n",$$1,$$2}'
@@ -66,6 +66,9 @@ samples: ## copy curated evidence into report/sample_outputs/
 
 diagrams: ## render report/diagrams/*.mmd to SVG (headless Chrome + Mermaid)
 	python3 scripts/render_diagrams.py
+
+screenshots: ## capture UI screenshots for the report (needs `make build-ui` + `make api` running)
+	python3 scripts/capture_screenshots.py
 
 clean: ## delete all generated runtime state
 	rm -rf runtime
