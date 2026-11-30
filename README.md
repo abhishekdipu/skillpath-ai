@@ -76,7 +76,7 @@ Single-process demo: `cd ui && npm run build`, then `uv run skillpath-api` serve
 | Role-based view | Same record as two roles see it (RBAC / DPDP) |
 | Feature store | Feature values + registry metadata, skew & leakage guard results, vector search |
 
-See **[PLAN.md](PLAN.md)** for the full design, rubric mapping and remaining work.
+See **[PLAN.md](PLAN.md)** for the design and rubric mapping, and **[TODO.md](TODO.md)** for open work.
 
 ## Status
 - [x] Phase 0 — repo skeleton

@@ -250,20 +250,9 @@ Safeguards:
 
 ---
 
-## 9. Remaining work (next phases)
+## 9. Remaining work
 
-| # | Task | Owner | Priority |
-|---|---|---|---|
-| 1 | ✅ Prefect flow (screenshots of Prefect UI still to capture for the report) | done | — |
-| 2 | ✅ DVC pipeline + lock + metrics | done | — |
-| 3 | Swap TF-IDF for ChromaDB + `all-MiniLM-L6-v2`, keeping the TF-IDF fallback | me | Medium |
-| 4 | Optional LLM extractor for Week-1 notes with the same output contract and a human review flag | me | Medium |
-| 5 | ✅ Web UI: FastAPI (`src/skillpath/api`) + React/Vite/TS (`ui/`) with 6 pages (pipeline, quality gates, plans + Gantt + approvals, live schedule change + diff, RBAC view, feature store) | done | — |
-| 6 | ✅ Deterministic population generator: +20 employees (24 records: 21 pass, 3 quarantined) | done | — |
-| 7 | Architecture diagram (draw.io / Mermaid) → `report/diagrams/` | me | High |
-| 8 | Report PDF (outline below) | me | High |
-| 9 | ≤5-min demo video following `scripts/demo.sh` | me | High |
-| 10 | Bundle ≤ 8 MB (exclude `.venv`, DBs) or Drive link | me | Final |
+Tracked in **[TODO.md](TODO.md)**: restructure plan, bugs from the review, submission deliverables, enhancements.
 
 ### Report outline (`report/`)
 1. CONOPS & problem framing: personas, HITL posture, must-not-do, run modes, metrics
