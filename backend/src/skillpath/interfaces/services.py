@@ -135,9 +135,9 @@ def registry() -> dict:
 
 
 def search(query: str, k: int = 5) -> list[dict]:
-    from skillpath.stores.vector import VectorStore
+    from skillpath.stores.vector import open_store
     try:
-        return VectorStore.load().search(query, k=k)
+        return open_store().search(query, k=k)
     except FileNotFoundError:
         return []
 

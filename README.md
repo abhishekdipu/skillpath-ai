@@ -47,6 +47,7 @@ make help       # every target
 | `make data` | Regenerate the deterministic synthetic population (seed 42) |
 | `make samples` | Copy curated evidence into `report/sample_outputs/` |
 | `make clean` | Delete `runtime/` |
+| `SKILLPATH_VECTOR=chroma make run` | Use ChromaDB + all-MiniLM-L6-v2 embeddings for retrieval (needs `uv sync --extra vector`; falls back to TF-IDF) |
 
 ## Backend architecture
 Layers depend only on the layers to their left. `tests/test_architecture.py` enforces this.

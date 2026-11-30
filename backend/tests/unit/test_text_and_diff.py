@@ -46,3 +46,33 @@ def test_d3_overloaded_teams():
              "MGR-2": {"plans": 3, "events": 1, "events_per_plan": 0.333, "avg_slip_days": 30},
              "MGR-3": {"plans": 4, "events": 1, "events_per_plan": 0.25, "avg_slip_days": 5}}
     assert overloaded_teams(stats, th) == ["MGR-1", "MGR-2"]
+
+
+def test_d1_chroma_store_matches_the_vector_store_interface(tmp_path, monkeypatch):
+    """Adapter logic with a tiny deterministic embedding function (no model download in unit tests)."""
+    import pytest
+    pytest.importorskip("chromadb")
+    from chromadb.api.types import Documents, EmbeddingFunction, Embeddings
+
+    class Bag(EmbeddingFunction):
+        VOCAB = ["airflow", "dag", "bedrock", "rag", "retrieval", "sql"]
+
+        def __init__(self):
+            pass
+
+        def __call__(self, input: Documents) -> Embeddings:
+            return [[float(t.lower().count(w)) + 0.01 for w in self.VOCAB] for t in input]
+
+        @staticmethod
+        def name() -> str:
+            return "bag-test"
+
+    monkeypatch.setenv("SKILLPATH_ROOT", str(tmp_path))
+    from skillpath.stores.vector import ChromaStore
+    cs = ChromaStore(embedding_function=Bag())
+    cs.add("MODULE:M05", "Airflow DAG fundamentals", {"kind": "module", "employee_key": None})
+    cs.add("DOC:POC", "Bedrock RAG retrieval guide", {"kind": "poc_guide", "employee_key": "EK-1"})
+    cs.build()
+    hits = cs.search("rag retrieval", k=2)
+    assert hits[0]["doc_id"] == "DOC:POC" and hits[0]["metadata"]["employee_key"] == "EK-1"
+    assert cs.search("airflow", k=1, where={"kind": "module"})[0]["metadata"]["employee_key"] is None

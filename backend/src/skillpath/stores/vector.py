@@ -1,8 +1,13 @@
 """Vector / document store for JDs, rubrics, module descriptions, PoC guides and KT docs.
 
-First draft: a dependency-free TF-IDF index persisted as JSON with cosine-similarity search.
-The interface (add / search / save / load) matches what a ChromaDB-backed store would expose,
-so it can be swapped for dense embeddings without touching callers.
+Two interchangeable backends behind one interface (add / build / save / search / load):
+
+* `VectorStore`  - dependency-free TF-IDF + cosine, persisted as JSON. Deterministic, always built; it is the
+                   DVC-tracked index and the fallback.
+* `ChromaStore`  - ChromaDB persistent collection with dense sentence embeddings (all-MiniLM-L6-v2, ONNX).
+                   Enabled with SKILLPATH_VECTOR=chroma and the `vector` extra (`uv sync --extra vector`).
+
+`open_store()` returns the configured backend, falling back to TF-IDF if Chroma or its model is unavailable.
 """
 
 from __future__ import annotations
@@ -65,3 +70,76 @@ class VectorStore:
         data = json.loads(settings.paths().vector.read_text())
         vs.docs, vs.idf, vs.vecs = data["docs"], data["idf"], data["vecs"]
         return vs
+
+
+# ---------------------------------------------------------------------------------------------- dense backend
+CHROMA_COLLECTION = "skillpath_docs"
+
+
+def configured_backend() -> str:
+    import os
+    return os.environ.get("SKILLPATH_VECTOR", "tfidf").lower()
+
+
+class ChromaStore:
+    """ChromaDB-backed store with the same interface as VectorStore. Metadata values of None are stored as ""."""
+
+    def __init__(self, embedding_function=None):
+        import chromadb
+        from chromadb.utils import embedding_functions
+
+        self._client = chromadb.PersistentClient(path=str(settings.paths().stores / "chroma"))
+        self._ef = embedding_function or embedding_functions.DefaultEmbeddingFunction()  # all-MiniLM-L6-v2 (ONNX)
+        self._pending: list[tuple[str, str, dict]] = []
+
+    def _collection(self, reset: bool = False):
+        if reset:
+            try:
+                self._client.delete_collection(CHROMA_COLLECTION)
+            except Exception:
+                pass
+        return self._client.get_or_create_collection(CHROMA_COLLECTION, metadata={"hnsw:space": "cosine"},
+                                                     embedding_function=self._ef)
+
+    def add(self, doc_id: str, text: str, metadata: dict) -> None:
+        self._pending.append((doc_id, text, {k: ("" if v is None else str(v)) for k, v in metadata.items()}))
+
+    def build(self) -> None:
+        col = self._collection(reset=True)
+        if self._pending:
+            ids, docs, metas = zip(*self._pending)
+            col.upsert(ids=list(ids), documents=list(docs), metadatas=list(metas))
+
+    def save(self) -> None:  # persistent client writes on upsert
+        pass
+
+    @property
+    def docs(self) -> list:
+        return self._pending
+
+    def search(self, query: str, k: int = 3, where: dict | None = None) -> list[dict]:
+        col = self._collection()
+        n = col.count()
+        if not n:
+            return []
+        res = col.query(query_texts=[query], n_results=min(k, n), where=where or None)
+        out = []
+        for doc_id, dist, meta in zip(res["ids"][0], res["distances"][0], res["metadatas"][0]):
+            out.append({"doc_id": doc_id, "score": round(1 - float(dist), 4),
+                        "metadata": {mk: (mv or None) for mk, mv in (meta or {}).items()}})
+        return out
+
+    @classmethod
+    def load(cls) -> "ChromaStore":
+        return cls()
+
+
+def open_store():
+    """The configured search backend (SKILLPATH_VECTOR=chroma|tfidf), falling back to TF-IDF."""
+    if configured_backend() == "chroma":
+        try:
+            return ChromaStore.load()
+        except Exception as exc:  # chromadb not installed / model unavailable
+            from skillpath.core import log
+            log.event("vector_store", "chroma unavailable - falling back to TF-IDF", level="WARN", error=str(exc))
+    return VectorStore.load()

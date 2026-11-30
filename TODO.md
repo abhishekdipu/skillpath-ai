@@ -173,7 +173,8 @@ Each step should leave the tests green and be pushed on its own.
 
 ## D. Enhancements
 
-- [ ] **D1 (P1)** ChromaDB + `all-MiniLM-L6-v2` vector store behind the existing `VectorStore` interface, with TF-IDF as the fallback when no model is available
+- [x] **D1 (P1)** ChromaDB + `all-MiniLM-L6-v2` vector store behind the existing `VectorStore` interface, with TF-IDF as the fallback when no model is available
+  ✅ **Done:** `ChromaStore` (persistent ChromaDB collection, all-MiniLM-L6-v2 ONNX embeddings, cosine) behind the same interface; `SKILLPATH_VECTOR=chroma` plus `uv sync --extra vector` enables it, and `open_store()` falls back to TF-IDF. TF-IDF is still always built (deterministic, DVC-tracked). On "generating answers grounded in documents", TF-IDF returns nothing while Chroma returns the GenAI module and the PoC guide. Adapter unit test.
 - [ ] **D2 (P2)** Optional LLM extractor for Week-1 notes and ad-hoc docs: same output contract (skill, level, evidence, provenance) plus `needs_human_review=true`, behind a flag
 - [x] **D3 (P2)** Per-team schedule-slippage drift (events per plan by team) and a "chronic overload" flag to L&D
   ✅ **Done:** `team_slippage` (events per plan and average slip per reporting team) is in every drift snapshot; overloaded teams raise a `chronic_team_overload` trigger (thresholds in `rules.yaml`). Unit-tested.

@@ -67,6 +67,8 @@ Each stage reads its inputs and writes its outputs through `stores/`. The output
 - **OLAP** (DuckDB): `dim_employee`, `fact_evidence`, `dim_module`, `dim_jd`, `feature_values_offline`, `quality_results`, `plan_history`, `schedule_events`.
 - **OLTP** (SQLite): `pii_vault`, `plans` (all versions), `active_plan`, `timeline_items`, `online_features`, `events_processed` (the durable event log, with the full event JSON), `approvals`.
 - **Vector / document store**: current JDs, rubrics, module descriptions and masked ad-hoc docs. Planning attaches the most relevant ones to each plan.
+  - The **TF-IDF** index is always built; it's deterministic and DVC-tracked.
+  - **ChromaDB** with dense all-MiniLM-L6-v2 embeddings is used when `SKILLPATH_VECTOR=chroma` (`uv sync --extra vector`). `open_store()` falls back to TF-IDF if Chroma is unavailable.
 
 ## Interfaces
 - **CLI** (`skillpath …`) and **HTTP API** (`/api/*`, OpenAPI at `/docs`). Both sit on `interfaces/services.py`.

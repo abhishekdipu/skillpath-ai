@@ -15,14 +15,14 @@ from skillpath.pipeline.s5_planning.render import plan_markdown
 from skillpath.pipeline.s5_planning.scheduler import (hours_needed_for_deadline, next_monday_after, schedule,
                                                       validate_prerequisites)
 from skillpath.stores import effective, lake, plans
-from skillpath.stores.vector import VectorStore
+from skillpath.stores.vector import open_store
 
 STAGE = "plan_engine"
 
 
 def _references(profile: dict, gaps: dict) -> list[dict]:
     try:
-        vs = VectorStore.load()
+        vs = open_store()
     except FileNotFoundError:
         return []
     query = " ".join(label(s) for s in gaps) + " " + TRACK_LABELS[profile["track"]]

@@ -9,7 +9,7 @@
 | Bronze / Silver | JSON files per record behind `stores/lake.py` | Human-inspectable in the demo; layout changes in one place | Parquet + Delta / Iceberg on object storage |
 | OLAP | DuckDB | Embedded columnar SQL, zero ops | Snowflake / BigQuery |
 | OLTP | SQLite | Transactional, zero ops, fast point lookups | Postgres |
-| Vector store | Pure-Python TF-IDF + cosine | No model download, deterministic, same interface as Chroma | ChromaDB + sentence-transformers ([TODO](../TODO.md) D1) |
+| Vector store | TF-IDF (default, deterministic, DVC-tracked) **or ChromaDB** + all-MiniLM-L6-v2 embeddings (`SKILLPATH_VECTOR=chroma`, `vector` extra), with automatic fallback | Dense retrieval finds semantically related docs with no keyword overlap; TF-IDF keeps runs reproducible and dependency-free | Managed vector DB (pgvector / Pinecone) |
 | PII | Regex (email, phone, Aadhaar, PAN) + own-name masking | Deterministic, explainable, unit-tested | Microsoft Presidio (NER) |
 | Feature store | Registry YAML + one shared compute function; offline DuckDB / online SQLite | Shows the skew-free *pattern* without Feast's infrastructure | Feast |
 | Orchestration | Stage registry run by a plain runner, a **Prefect** flow and **DVC** | Zero-dependency default; Prefect adds retries, UI and scheduling; DVC adds incremental, hash-pinned re-runs | Prefect deployments / Airflow |
