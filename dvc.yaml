@@ -4,78 +4,78 @@
 # DuckDB OLAP) are side-effect stores rebuilt by the stages and are not DVC outputs.
 stages:
   ingestion:
-    cmd: uv run skillpath stage ingestion
+    cmd: uv run --project backend skillpath stage ingestion
     deps:
       - data/synthetic
-      - src/skillpath/ingestion/ingest.py
+      - backend/src/skillpath/ingestion/ingest.py
     outs:
-      - data/bronze:
+      - runtime/lake/bronze:
           cache: false
   quality_gates:
-    cmd: uv run skillpath stage quality_gates
+    cmd: uv run --project backend skillpath stage quality_gates
     deps:
-      - data/bronze
-      - src/skillpath/quality_gates
-      - src/skillpath/ingestion/unstructured.py
-      - src/skillpath/common/taxonomy.py
+      - runtime/lake/bronze
+      - backend/src/skillpath/quality_gates
+      - backend/src/skillpath/ingestion/unstructured.py
+      - backend/src/skillpath/common/taxonomy.py
       - config/rules.yaml
     outs:
-      - data/silver/profiles:
+      - runtime/lake/silver/profiles:
           cache: false
-      - data/silver/reference:
+      - runtime/lake/silver/reference:
           cache: false
-      - data/silver/adhoc:
+      - runtime/lake/silver/adhoc:
           cache: false
-      - data/silver/schedules:
+      - runtime/lake/silver/schedules:
           cache: false
-      - data/silver/_gate_report.json:
+      - runtime/lake/silver/_gate_report.json:
           cache: false
-      - data/quarantine:
+      - runtime/lake/quarantine:
           cache: false
   storage:
-    cmd: uv run skillpath stage storage
+    cmd: uv run --project backend skillpath stage storage
     deps:
-      - data/silver/profiles
-      - data/silver/reference
-      - data/silver/adhoc
-      - src/skillpath/storage
+      - runtime/lake/silver/profiles
+      - runtime/lake/silver/reference
+      - runtime/lake/silver/adhoc
+      - backend/src/skillpath/storage
     outs:
-      - data/vector/index.json:
+      - runtime/stores/vector.json:
           cache: false
   feature_store:
-    cmd: uv run skillpath stage feature_store
+    cmd: uv run --project backend skillpath stage feature_store
     deps:
-      - data/silver/profiles
-      - data/silver/schedules
-      - data/silver/reference
-      - src/skillpath/features/definitions.py
-      - src/skillpath/features/guards.py
-      - src/skillpath/features/store.py
-      - src/skillpath/plan_engine/selector.py
+      - runtime/lake/silver/profiles
+      - runtime/lake/silver/schedules
+      - runtime/lake/silver/reference
+      - backend/src/skillpath/features/definitions.py
+      - backend/src/skillpath/features/guards.py
+      - backend/src/skillpath/features/store.py
+      - backend/src/skillpath/plan_engine/selector.py
       - config/feature_registry.yaml
     outs:
-      - data/silver/features:
+      - runtime/lake/silver/features:
           cache: false
   plan_engine:
-    cmd: uv run skillpath stage plan_engine
+    cmd: uv run --project backend skillpath stage plan_engine
     deps:
-      - data/silver/features
-      - data/silver/reference
-      - data/vector/index.json
-      - src/skillpath/plan_engine
+      - runtime/lake/silver/features
+      - runtime/lake/silver/reference
+      - runtime/stores/vector.json
+      - backend/src/skillpath/plan_engine
       - config/rules.yaml
     outs:
-      - outputs/plans:
+      - runtime/outputs/plans:
           cache: false
   fairness_audit:
-    cmd: uv run skillpath stage fairness_audit
+    cmd: uv run --project backend skillpath stage fairness_audit
     deps:
-      - outputs/plans
-      - data/silver/features
-      - src/skillpath/features/fairness.py
+      - runtime/outputs/plans
+      - runtime/lake/silver/features
+      - backend/src/skillpath/features/fairness.py
     outs:
-      - outputs/governance/fairness_report.json:
+      - runtime/outputs/governance/fairness_report.json:
           cache: false
     metrics:
-      - outputs/governance/fairness_summary.json:
+      - runtime/outputs/governance/fairness_summary.json:
           cache: false

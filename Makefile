@@ -1,0 +1,61 @@
+# SkillPath AI - one entry point for everything. Run from the repo root.
+#   make setup     install backend (uv, all extras) + frontend (npm) dependencies
+#   make run       full pipeline + replay sample schedule events
+#   make dev       API (:8000) + UI dev server (:5173) together
+#   make test      backend tests
+#   make demo      guided 5-minute walkthrough
+BACKEND := uv run --project backend
+
+.PHONY: help setup run run-batch flow dvc metrics api ui dev build-ui test typecheck demo data samples clean
+
+help:
+	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-11s\033[0m %s\n",$$1,$$2}'
+
+setup: ## install backend + frontend dependencies
+	cd backend && uv sync --all-extras
+	cd frontend && npm install --no-audit --no-fund
+
+run: ## full pipeline (fresh) + replay the sample schedule-change events
+	$(BACKEND) skillpath run --with-events
+
+run-batch: ## full pipeline (fresh), no events
+	$(BACKEND) skillpath run
+
+flow: ## same pipeline as a Prefect flow
+	$(BACKEND) skillpath flow --with-events
+
+dvc: ## DVC pipeline: re-run only stages whose data/code/config changed
+	$(BACKEND) dvc repro
+
+metrics: ## DVC-tracked fairness metrics
+	$(BACKEND) dvc metrics show
+
+api: ## FastAPI on http://localhost:8000 (docs at /docs; serves frontend/dist if built)
+	$(BACKEND) skillpath-api
+
+ui: ## React dev server on http://localhost:5173 (proxies /api to :8000)
+	cd frontend && npm run dev
+
+dev: ## API + UI dev server together (Ctrl-C stops both)
+	@trap 'kill 0' INT TERM; $(BACKEND) skillpath-api & (cd frontend && npm run dev) & wait
+
+build-ui: ## production build of the UI into frontend/dist
+	cd frontend && npm run build
+
+test: ## backend test suite
+	cd backend && uv run pytest -q
+
+typecheck: ## frontend type-check
+	cd frontend && npx tsc -b
+
+demo: ## guided demo walkthrough
+	bash scripts/demo.sh
+
+data: ## regenerate the deterministic synthetic population (seed 42)
+	$(BACKEND) python scripts/generate_synthetic.py
+
+samples: ## copy curated evidence into report/sample_outputs/
+	$(BACKEND) skillpath export-samples
+
+clean: ## delete all generated runtime state
+	rm -rf runtime
