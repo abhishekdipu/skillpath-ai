@@ -74,3 +74,37 @@ def mask_names(obj, full_name: str | None):
         return o
 
     return walk(obj)
+
+
+# Common words that also occur as name tokens; never masked on their own (full names still are).
+_NAME_STOPWORDS = {"test", "candidate", "team", "will", "may", "mark", "bill", "grace", "hope", "joy", "rose", "sky",
+                   "victor", "frank", "case", "new", "lead", "owner"}
+
+
+def mask_people(obj, names: list[str]):
+    """Mask OTHER people named in free text (colleagues, previous owners, stakeholders) as [PERSON_MASKED].
+
+    Full names match case-insensitively; single name tokens (>= 3 chars, not common words) match only when
+    capitalised, so ordinary lower-case words are left alone. `names` comes from the HR staff directory plus
+    every employee in the batch.
+    """
+    full = sorted({n.strip() for n in names if n and " " in n.strip()}, key=len, reverse=True)
+    tokens = sorted({t for n in names if n for t in re.split(r"\s+", n.strip())
+                     if len(t) >= 3 and t.lower() not in _NAME_STOPWORDS}, key=len, reverse=True)
+    if not full and not tokens:
+        return obj
+    pat_full = re.compile(r"\b(" + "|".join(map(re.escape, full)) + r")\b", re.IGNORECASE) if full else None
+    pat_tok = re.compile(r"\b(" + "|".join(map(re.escape, tokens)) + r")\b") if tokens else None
+
+    def walk(o):
+        if isinstance(o, str):
+            if pat_full:
+                o = pat_full.sub("[PERSON_MASKED]", o)
+            return pat_tok.sub("[PERSON_MASKED]", o) if pat_tok else o
+        if isinstance(o, dict):
+            return {k: walk(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [walk(v) for v in o]
+        return o
+
+    return walk(obj)

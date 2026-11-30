@@ -29,3 +29,11 @@ def test_pseudonym_is_stable_and_salted(monkeypatch):
     assert a == pseudonym("E1001") and a.startswith("EK-")
     monkeypatch.setenv("SKILLPATH_SALT", "other")
     assert pseudonym("E1001") != a
+
+
+def test_b7_other_people_are_masked_but_ordinary_words_are_not():
+    from skillpath.governance.pii import mask_people
+    text = "Ask Vikram Sethi; Daniel signs off. The test team will review. vikram sethi again."
+    out = mask_people(text, ["Vikram Sethi", "Daniel Mathew", "Test Candidate"])
+    assert "Vikram" not in out and "Daniel" not in out and "vikram sethi" not in out
+    assert "test team will review" in out          # common words in names are never masked on their own

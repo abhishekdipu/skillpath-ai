@@ -10,3 +10,4 @@ author_role: reporting_manager
 - Expected to mentor two juniors and do delegation of reviews.
 - Needs to present the cross-team architecture in the next design review.
 - Not in the TL JD, but Rahul will own the on-call escalation rota and incident reviews for the Ledger service.
+- Lakshmi Varadarajan (PMO) will track the readiness plan with the reporting manager.

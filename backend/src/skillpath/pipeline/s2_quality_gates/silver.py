@@ -9,23 +9,27 @@ from __future__ import annotations
 from skillpath.core import settings
 from skillpath.domain import catalogue
 from skillpath.domain.enums import Severity, Track
-from skillpath.governance.pii import DIRECT_IDENTIFIERS, mask_names, mask_obj, pseudonym
+from skillpath.governance.pii import DIRECT_IDENTIFIERS, mask_names, mask_obj, mask_people, pseudonym
 from skillpath.pipeline.s2_quality_gates.checks import issue
 from skillpath.pipeline.s2_quality_gates.unstructured import merge, parse_text
 
 
-def _mask(obj, full_name: str | None):
-    """Regex PII first (emails, phones, Aadhaar, PAN), then the data principal's own name tokens."""
+def _mask(obj, full_name: str | None, people: list[str] | None = None):
+    """Regex PII first (emails, phones, Aadhaar, PAN), then the data principal's own name ([NAME_MASKED]),
+    then any other known person ([PERSON_MASKED]: staff directory + every employee in the batch)."""
     masked, hits = mask_obj(obj)
-    return mask_names(masked, full_name), hits
+    masked = mask_names(masked, full_name)
+    others = [n for n in (people or []) if n and n != full_name]
+    return mask_people(masked, others), hits
 
 
-def build_profile(rec: dict, jds: list[dict], flags: list[dict], lineage: dict) -> tuple[dict, dict]:
+def build_profile(rec: dict, jds: list[dict], flags: list[dict], lineage: dict,
+                  people: list[str] | None = None) -> tuple[dict, dict]:
     """Return (silver_profile, vault_row). Direct identifiers go ONLY to the vault row."""
     key = pseudonym(rec["employee_id"])
     vault = {"employee_key": key, "employee_id": rec["employee_id"], **{f: rec.get(f) for f in DIRECT_IDENTIFIERS}}
     body = {k: v for k, v in rec.items() if k not in DIRECT_IDENTIFIERS and k != "employee_id"}
-    masked, hits = _mask(body, rec.get("full_name"))
+    masked, hits = _mask(body, rec.get("full_name"), people)
     if hits:
         flags.append(issue("pii_free_text", Severity.FIXED, f"masked PII in {[h['path'] for h in hits]}"))
 
@@ -68,9 +72,10 @@ def build_profile(rec: dict, jds: list[dict], flags: list[dict], lineage: dict) 
     return silver, vault
 
 
-def build_quarantine_record(rec: dict, record_id: str, issues: list[dict], lineage: dict) -> dict:
+def build_quarantine_record(rec: dict, record_id: str, issues: list[dict], lineage: dict,
+                            people: list[str] | None = None) -> dict:
     """Masked copy of a failed record + reasons. Raw PII is never stored, even in quarantine."""
-    masked, hits = _mask(rec, rec.get("full_name"))
+    masked, hits = _mask(rec, rec.get("full_name"), people)
     for f in DIRECT_IDENTIFIERS:
         if f in masked:
             masked[f] = f"[{f.upper()}_REDACTED]"
@@ -80,8 +85,9 @@ def build_quarantine_record(rec: dict, record_id: str, issues: list[dict], linea
             "routed_to": "ld_partner_review_queue", "issues": issues, "record_masked": masked}
 
 
-def build_adhoc_doc(meta: dict, body: str, employee_key: str | None, full_name: str | None, lineage: dict) -> dict:
-    masked_body, hits = _mask(body, full_name)
+def build_adhoc_doc(meta: dict, body: str, employee_key: str | None, full_name: str | None, lineage: dict,
+                    people: list[str] | None = None) -> dict:
+    masked_body, hits = _mask(body, full_name, people)
     return {"doc_id": meta["doc_id"], "doc_type": meta["doc_type"], "date": str(meta.get("date")),
             "employee_key": employee_key, "author_role": meta.get("author_role"), "text": masked_body,
             "pii_masked": [h["types"] for h in hits], "lineage": lineage}

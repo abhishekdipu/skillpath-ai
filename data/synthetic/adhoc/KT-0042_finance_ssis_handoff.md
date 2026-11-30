@@ -9,4 +9,5 @@ author_role: previous_owner
 - The new owner is responsible for the nightly SSIS package `FIN_LEDGER_LOAD` (legacy ETL, runs 01:30 IST).
 - On failure, the on-call engineer follows runbook RB-17 and posts in #fin-data.
 - Finance stakeholders expect a status update before 9am on Mondays.
-- Contact the previous owner at old.owner@example.com for questions during the first month.
+- Contact the previous owner, Vikram Sethi, at old.owner@example.com for questions during the first month.
+- Daniel Mathew from Finance signs off the month-end reconciliation.

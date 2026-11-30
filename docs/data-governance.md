@@ -38,7 +38,12 @@ Severity semantics:
 Quarantine files are masked as well, so **raw PII is never stored outside the vault**.
 
 ## Privacy controls
-- **Masking order:** regex PII first (email, phone, Aadhaar, PAN), then the data principal's own name tokens. Unstructured text is parsed only *after* masking.
+- **Masking order:**
+  1. regex PII (email, phone, Aadhaar, PAN);
+  2. the data principal's own name → `[NAME_MASKED]`;
+  3. every other known person (HR staff directory `catalogue/people_directory.json` plus all employees in the batch) → `[PERSON_MASKED]`. Common words that also occur in names are never masked on their own.
+
+  Unstructured text is parsed only *after* masking.
 - **Pseudonymisation:** `employee_key = EK-` + sha256(salt : employee_id)[:10]. Direct identifiers go **only** to the OLTP `pii_vault`. Silver, OLAP, features and plans never contain names, emails, phones or employee ids; an integration test checks this.
 - **RBAC** (`config/rbac.yaml`, `governance/rbac.py`). Each role gets an allow-list over these data classes:
 
@@ -86,4 +91,4 @@ Public endpoints: `/api/health`, `/api/meta`, `/api/registry`, `/api/roles`.
 
 **Limitations:**
 - The role header is **demo-grade, not authentication**. Production would take the role from an SSO/OIDC token.
-- Name masking covers the data principal's own name, but not other people named in notes ([TODO](../TODO.md) B7).
+- Person masking is directory-based, so a person missing from the HR directory would not be caught. NER (Presidio) is the next step.

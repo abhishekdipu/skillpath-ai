@@ -46,3 +46,11 @@ def test_silver_is_pseudonymised(pipeline_root):
             continue
         for token in rec["full_name"].split():
             assert not re.search(rf"\b{token}\b", blob), token
+
+
+def test_b7_people_named_in_adhoc_docs_are_masked(pipeline_root):
+    root, _ = pipeline_root
+    blob = "".join(p.read_text() for p in (root / "runtime/lake/silver/adhoc").glob("*.json"))
+    for raw in ("Vikram", "Sethi", "Daniel Mathew", "Lakshmi", "Varadarajan"):
+        assert raw not in blob, raw
+    assert "[PERSON_MASKED]" in blob

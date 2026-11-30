@@ -134,8 +134,9 @@ Each step should leave the tests green and be pushed on its own.
   ✅ **Done:** the planning stage re-exports every stored version from OLTP (`generator.export_all`), so `runtime/outputs/plans` always holds the full version history.
 - [x] **B6 (P2) The fairness "group parity" is descriptive only.** Add a threshold (e.g. a ratio of mean modules per group outside 0.8–1.25 → WARN) so it shows up as a drift trigger.
   ✅ **Done:** `parity_alerts()` (thresholds `fairness.parity_ratio_band` and `min_group_size` in `rules.yaml`), recorded in the fairness report and the DVC metrics, and raised as a `fairness_parity` drift trigger. No alerts on the current data; unit-tested.
-- [ ] **B7 (P2) Name masking covers only the data principal's own name.** Other people named in KT docs or meeting notes are not masked.
+- [x] **B7 (P2) Name masking covers only the data principal's own name.** Other people named in KT docs or meeting notes are not masked.
   Fix: mask names from a directory/vault list, or add NER (Presidio), and document the limitation.
+  ✅ **Done:** `governance.pii.mask_people()` masks every known person (staff directory `catalogue/people_directory.json` plus all employees in the batch) as `[PERSON_MASKED]`. Full names match case-insensitively; capitalised single tokens match only outside a common-word stoplist. The data principal stays `[NAME_MASKED]`. Unit and integration tests.
 
 ---
 

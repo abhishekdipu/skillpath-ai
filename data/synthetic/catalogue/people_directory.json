@@ -1,0 +1,9 @@
+{
+  "directory_version": "dir-2026.11",
+  "note": "HR staff directory feed (synthetic). Used ONLY to mask people named in free text - never joined to plans.",
+  "people": [
+    {"person_id": "STF-101", "name": "Vikram Sethi", "role": "previous owner, Finance data pipelines"},
+    {"person_id": "STF-102", "name": "Lakshmi Varadarajan", "role": "PMO lead"},
+    {"person_id": "STF-103", "name": "Daniel Mathew", "role": "Finance stakeholder"}
+  ]
+}

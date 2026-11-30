@@ -32,6 +32,10 @@ def load_reference() -> dict:
         # every schedule feed in Bronze (hand-written + generated) merged by employee
         "capacity": {e["employee_id"]: e for env in lake.bronze_records("schedules")
                      for e in env["payload"].get("employees", [])},
+        # everyone who may be NAMED in free text: HR staff directory + every employee in this batch
+        "people": [p["name"] for p in lake.bronze_payload("catalogue", "people_directory")["people"]]
+                  + [env["payload"].get("full_name") for env in lake.bronze_records("profiles")
+                     if env["payload"].get("full_name")],
     }
 
 
@@ -63,13 +67,13 @@ def run() -> dict:
         critical = [i for i in issues if i["severity"] == Severity.CRITICAL]
 
         if critical:
-            lake.write_quarantine(rid, silver.build_quarantine_record(rec, rid, issues, lineage))
+            lake.write_quarantine(rid, silver.build_quarantine_record(rec, rid, issues, lineage, ref["people"]))
             quarantined.append({"record_id": rid, "critical": [i["detail"] for i in critical]})
             log.event(STAGE, "QUARANTINE", level="WARN", record_id=rid, critical_issues=len(critical))
             log.audit("quarantine", actor="quality_gate", subject=rid, reasons=[i["check"] for i in critical])
             continue
 
-        profile, vault = silver.build_profile(rec, ref["jds"], list(issues), lineage)
+        profile, vault = silver.build_profile(rec, ref["jds"], list(issues), lineage, ref["people"])
         vault_rows.append(vault)
         passed.append(profile)
         log.event(STAGE, "PASS", record_id=rid, employee_key=profile["employee_key"],
@@ -84,7 +88,8 @@ def run() -> dict:
         meta, body = env["payload"]["meta"], env["payload"]["body"]
         emp = meta.get("employee_id")
         doc = silver.build_adhoc_doc(meta, body, key_by_emp.get(emp), name_by_emp.get(emp),
-                                     {"ingest_id": env["ingest_id"], "source_sha256": env["source_sha256"]})
+                                     {"ingest_id": env["ingest_id"], "source_sha256": env["source_sha256"]},
+                                     ref["people"])
         lake.write_adhoc(doc)
         if doc["employee_key"]:
             docs_by_key.setdefault(doc["employee_key"], []).append(doc)
