@@ -28,3 +28,21 @@ def _plan(version, end, cp, status="ON_TRACK"):
 def test_timeline_diff_reports_slip():
     d = timeline_diff(_plan(1, "2026-12-11", "2026-12-15"), _plan(2, "2026-12-18", "2026-12-22", "AT_RISK"))
     assert d["plan_slip_days"] == 7 and d["modules"][0]["changed"] and d["timeline_status"] == ["ON_TRACK", "AT_RISK"]
+
+
+def test_b6_parity_alerts_respect_band_and_min_group_size():
+    from skillpath.pipeline.s6_fairness_audit.audit import parity_alerts
+    rows = lambda *m: [{"modules": x} for x in m]  # noqa: E731
+    groups = {"shift_pattern": {"general": rows(6, 6, 6, 6), "rotational": rows(2, 2, 2), "tiny": rows(1)}}
+    alerts = parity_alerts(groups, (0.8, 1.25), 3)
+    # population mean = 31/8 = 3.875 -> general 1.55x and rotational 0.52x are outside the band; tiny (n=1) is ignored
+    assert [(a["group"], a["n"]) for a in alerts] == [("general", 4), ("rotational", 3)]
+
+
+def test_d3_overloaded_teams():
+    from skillpath.orchestration.drift import overloaded_teams
+    th = {"team_min_plans": 1, "team_events_per_plan": 1.0, "team_avg_slip_days": 21}
+    stats = {"MGR-1": {"plans": 2, "events": 5, "events_per_plan": 2.5, "avg_slip_days": 4},
+             "MGR-2": {"plans": 3, "events": 1, "events_per_plan": 0.333, "avg_slip_days": 30},
+             "MGR-3": {"plans": 4, "events": 1, "events_per_plan": 0.25, "avg_slip_days": 5}}
+    assert overloaded_teams(stats, th) == ["MGR-1", "MGR-2"]

@@ -132,7 +132,8 @@ Each step should leave the tests green and be pushed on its own.
   ✅ **Done:** timestamps and run ids were removed from the DVC-tracked files; they stay in OLTP, the manifest and the logs. Plan exports leave out `created_at` and `is_active`, and the vector index is saved with sorted keys. Two fresh runs are now byte-identical (`test_b4_…`; `dvc status` reports up to date after a rebuild).
 - [x] **B5 (P2) `plan_engine` re-runs from `dvc repro` bump plan versions.** That's correct semantics, but `runtime/outputs/plans` then holds only the latest version. Document it, or export every version.
   ✅ **Done:** the planning stage re-exports every stored version from OLTP (`generator.export_all`), so `runtime/outputs/plans` always holds the full version history.
-- [ ] **B6 (P2) The fairness "group parity" is descriptive only.** Add a threshold (e.g. a ratio of mean modules per group outside 0.8–1.25 → WARN) so it shows up as a drift trigger.
+- [x] **B6 (P2) The fairness "group parity" is descriptive only.** Add a threshold (e.g. a ratio of mean modules per group outside 0.8–1.25 → WARN) so it shows up as a drift trigger.
+  ✅ **Done:** `parity_alerts()` (thresholds `fairness.parity_ratio_band` and `min_group_size` in `rules.yaml`), recorded in the fairness report and the DVC metrics, and raised as a `fairness_parity` drift trigger. No alerts on the current data; unit-tested.
 - [ ] **B7 (P2) Name masking covers only the data principal's own name.** Other people named in KT docs or meeting notes are not masked.
   Fix: mask names from a directory/vault list, or add NER (Presidio), and document the limitation.
 
@@ -173,7 +174,8 @@ Each step should leave the tests green and be pushed on its own.
 
 - [ ] **D1 (P1)** ChromaDB + `all-MiniLM-L6-v2` vector store behind the existing `VectorStore` interface, with TF-IDF as the fallback when no model is available
 - [ ] **D2 (P2)** Optional LLM extractor for Week-1 notes and ad-hoc docs: same output contract (skill, level, evidence, provenance) plus `needs_human_review=true`, behind a flag
-- [ ] **D3 (P2)** Per-team schedule-slippage drift (events per plan by team) and a "chronic overload" flag to L&D
+- [x] **D3 (P2)** Per-team schedule-slippage drift (events per plan by team) and a "chronic overload" flag to L&D
+  ✅ **Done:** `team_slippage` (events per plan and average slip per reporting team) is in every drift snapshot; overloaded teams raise a `chronic_team_overload` trigger (thresholds in `rules.yaml`). Unit-tested.
 - [ ] **D4 (P2)** Evaluation results capture: an SME records rubric scores, skill lift is computed, and the "skill lift after training" metric becomes real
 - [ ] **D5 (P2)** CI: a GitHub Actions workflow running `pytest`, the UI type-check and build, and `dvc repro --dry`
 

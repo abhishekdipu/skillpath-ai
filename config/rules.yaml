@@ -1,5 +1,5 @@
 # Versioned decision rules. Any change here bumps `rules_version` and is recorded in every run manifest.
-rules_version: "rules-1.0.0"
+rules_version: "rules-1.1.0"
 
 plan:
   plan_start_rule: next_monday_after_as_of    # plans start on the Monday after the as-of date
@@ -27,7 +27,14 @@ reviewers:
   manager_and_mentor: "Reporting manager + mentor (joint sign-off)"
   poc_manager: "PoC manager + SME (joint sign-off)"
 
+fairness:
+  parity_ratio_band: [0.8, 1.25]              # group mean plan size / population mean outside this band -> alert
+  min_group_size: 3                           # smaller groups are reported but not alerted on
+
 drift:
+  team_events_per_plan: 1.0                   # schedule events per active plan in one reporting team
+  team_avg_slip_days: 21                      # average slip per event in one reporting team
+  team_min_plans: 1
   mean_jd_match_shift: 0.15
   unknown_term_ratio: 0.30
   avg_plan_slip_days: 14

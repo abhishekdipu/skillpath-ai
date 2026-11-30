@@ -44,6 +44,7 @@ def _fairness_audit():
     write_json(settings.paths().governance_out / "fairness_summary.json", {   # DVC metrics
         "employees_checked": result["employees_checked"],
         "counterfactual_pass_rate": result["counterfactual_pass_rate"],
+        "parity_alerts": len(result["parity_alerts"]),
         **{f"{dim}.{grp}.mean_modules": v["mean_modules"] for dim, g in result["group_parity"].items() for grp, v in g.items()}})
     if result["status"] != "PASS":
         raise RuntimeError(f"fairness counterfactual violations: {result['counterfactual_violations']}")
