@@ -1,15 +1,4 @@
 {
-  "event": {
-    "event_id": "EVT-003",
-    "employee_id": "E3003",
-    "type": "poc_deadline_shift",
-    "source": "poc_tracker",
-    "new_deadline": "2027-01-08",
-    "start": "2026-12-07",
-    "end": "2027-01-08",
-    "hours_per_week": null,
-    "note": "Client pulled the PoC demo forward from 12 Feb to 8 Jan."
-  },
   "plan_id": "PLAN-EK-f10e7f056f",
   "from_version": 1,
   "to_version": 2,
@@ -134,5 +123,16 @@
       "changed": false
     }
   ],
-  "latency_ms": 13.69
+  "latency_ms": 17.6,
+  "event": {
+    "event_id": "EVT-003",
+    "employee_id": "E3003",
+    "type": "poc_deadline_shift",
+    "start": "2026-12-07",
+    "end": "2027-01-08",
+    "hours_per_week": null,
+    "new_deadline": "2027-01-08",
+    "source": "poc_tracker",
+    "note": "Client pulled the PoC demo forward from 12 Feb to 8 Jan."
+  }
 }

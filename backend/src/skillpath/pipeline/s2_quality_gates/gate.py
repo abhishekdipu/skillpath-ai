@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from skillpath.core import log
 from skillpath.domain.enums import Severity
+from skillpath.domain.models import Schedule, SilverProfile, contract
 from skillpath.pipeline.s2_quality_gates import checks, silver
 from skillpath.stores import lake, oltp
 
@@ -90,9 +91,9 @@ def run() -> dict:
 
     for profile in passed:
         silver.attach_unstructured(profile, docs_by_key.get(profile["employee_key"], []), ref["jds"])
-        lake.write_profile(profile)
+        lake.write_profile(contract(SilverProfile, profile))
     for emp_id, key in key_by_emp.items():
-        lake.write_schedule(silver.build_schedule(key, ref["capacity"].get(emp_id)))
+        lake.write_schedule(contract(Schedule, silver.build_schedule(key, ref["capacity"].get(emp_id))))
 
     report = {"passed": [p["record_id"] for p in passed], "quarantined": quarantined, "catalogue_issues": cat_issues}
     lake.write_gate_report(report)

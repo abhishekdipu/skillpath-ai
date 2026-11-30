@@ -4,13 +4,13 @@ from fastapi import APIRouter, HTTPException
 
 from skillpath.interfaces import services
 from skillpath.interfaces.api.deps import write_lock
-from skillpath.interfaces.api.schemas import EventRequest
+from skillpath.domain.models import Diff, ScheduleEvent
 
 router = APIRouter(prefix="/api", tags=["events"])
 
 
-@router.post("/events")
-def submit_event(req: EventRequest):
+@router.post("/events", response_model=Diff)
+def submit_event(req: ScheduleEvent):
     from skillpath.pipeline.s7_schedule_events.listener import EventError
     try:
         with write_lock:
@@ -22,6 +22,6 @@ def submit_event(req: EventRequest):
     return diff
 
 
-@router.get("/diffs")
+@router.get("/diffs", response_model=list[Diff])
 def diffs(employee_id: str | None = None):
     return services.diffs(employee_id)

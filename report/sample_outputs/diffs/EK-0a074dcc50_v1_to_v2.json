@@ -1,14 +1,4 @@
 {
-  "event": {
-    "event_id": "EVT-001",
-    "employee_id": "E1001",
-    "type": "release_crunch",
-    "source": "jira_release_calendar",
-    "start": "2026-12-14",
-    "end": "2026-12-27",
-    "hours_per_week": 1.5,
-    "note": "Two-week release crunch for the Finance month-end pipeline: study bandwidth drops from 6 h/week to 1.5 h/week."
-  },
   "plan_id": "PLAN-EK-0a074dcc50",
   "from_version": 1,
   "to_version": 2,
@@ -151,5 +141,16 @@
       "changed": true
     }
   ],
-  "latency_ms": 13.63
+  "latency_ms": 15.13,
+  "event": {
+    "event_id": "EVT-001",
+    "employee_id": "E1001",
+    "type": "release_crunch",
+    "start": "2026-12-14",
+    "end": "2026-12-27",
+    "hours_per_week": 1.5,
+    "new_deadline": null,
+    "source": "jira_release_calendar",
+    "note": "Two-week release crunch for the Finance month-end pipeline: study bandwidth drops from 6 h/week to 1.5 h/week."
+  }
 }

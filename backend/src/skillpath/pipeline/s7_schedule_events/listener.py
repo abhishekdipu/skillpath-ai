@@ -15,7 +15,10 @@ from datetime import date, datetime, timezone
 
 from skillpath.core import log, settings
 from skillpath.core.io import read_json
-from skillpath.domain.enums import CAPACITY_EVENTS, DEADLINE_EVENTS, PlanStatus
+from pydantic import ValidationError
+
+from skillpath.domain.enums import CAPACITY_EVENTS, PlanStatus
+from skillpath.domain.models import Diff, Schedule, ScheduleEvent, contract
 from skillpath.pipeline.s5_planning.generator import finalise, publish
 from skillpath.pipeline.s5_planning.scheduler import schedule, validate_prerequisites
 from skillpath.pipeline.s7_schedule_events.diff import render_md, timeline_diff
@@ -28,25 +31,17 @@ class EventError(ValueError):
     pass
 
 
-def validate_event(ev: dict) -> None:
-    for f in ("event_id", "employee_id", "type"):
-        if not ev.get(f):
-            raise EventError(f"event missing '{f}'")
-    if ev["type"] not in CAPACITY_EVENTS | DEADLINE_EVENTS:
-        raise EventError(f"unsupported event type {ev['type']}")
-    if ev["type"] in CAPACITY_EVENTS:
-        s, e = date.fromisoformat(ev["start"]), date.fromisoformat(ev["end"])
-        if e < s:
-            raise EventError("event end before start")
-        if not 0 <= float(ev["hours_per_week"]) <= 40:
-            raise EventError("hours_per_week out of range")
-    else:
-        date.fromisoformat(ev["new_deadline"])
+def validate_event(raw: dict) -> dict:
+    """Validate against the ScheduleEvent contract; returns the canonical event dict."""
+    try:
+        return contract(ScheduleEvent, raw)
+    except ValidationError as exc:
+        raise EventError("; ".join(e["msg"] for e in exc.errors())) from exc
 
 
-def process_event(ev: dict) -> dict | None:
+def process_event(raw: dict) -> dict | None:
     t0 = time.perf_counter()
-    validate_event(ev)
+    ev = validate_event(raw)
     if oltp.event_seen(ev["event_id"]):
         log.event(STAGE, "duplicate event ignored (idempotent)", event_id=ev["event_id"])
         return None
@@ -63,8 +58,8 @@ def process_event(ev: dict) -> dict | None:
         sched["calendar"].append({"type": ev["type"], "start": ev["start"], "end": ev["end"],
                                   "hours_per_week": ev["hours_per_week"], "source": ev.get("source", "event"),
                                   "event_id": ev["event_id"]})
-        sched["schedule_version"] = sched.get("schedule_version", 1) + 1
-        lake.write_schedule(sched)
+        sched["schedule_version"] = (sched.get("schedule_version") or 1) + 1
+        lake.write_schedule(contract(Schedule, sched))
     else:
         new["deadline"] = ev["new_deadline"]
 
@@ -90,7 +85,8 @@ def process_event(ev: dict) -> dict | None:
     d = timeline_diff(old, new)
     latency = round((time.perf_counter() - t0) * 1000, 2)
     d["latency_ms"] = latency
-    plans.save_diff(d, ev, render_md(d, ev))
+    d = contract(Diff, {**d, "event": ev})
+    plans.save_diff(d, render_md(d, ev))
     oltp.record_event(ev["event_id"], key, ev["type"], latency, old["version"], new["version"])
     olap.record_event(ev, key, d["plan_slip_days"], latency)
     log.audit("reschedule", actor="schedule_listener", subject=new["plan_id"], event_id=ev["event_id"],

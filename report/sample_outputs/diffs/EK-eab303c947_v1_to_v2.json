@@ -1,14 +1,4 @@
 {
-  "event": {
-    "event_id": "EVT-002",
-    "employee_id": "E2002",
-    "type": "client_travel",
-    "source": "travel_desk",
-    "start": "2026-12-21",
-    "end": "2027-01-03",
-    "hours_per_week": 1,
-    "note": "Client on-site visit; only 1 h/week available for learning."
-  },
   "plan_id": "PLAN-EK-eab303c947",
   "from_version": 1,
   "to_version": 2,
@@ -97,5 +87,16 @@
       "changed": true
     }
   ],
-  "latency_ms": 12.95
+  "latency_ms": 17.42,
+  "event": {
+    "event_id": "EVT-002",
+    "employee_id": "E2002",
+    "type": "client_travel",
+    "start": "2026-12-21",
+    "end": "2027-01-03",
+    "hours_per_week": 1,
+    "new_deadline": null,
+    "source": "travel_desk",
+    "note": "Client on-site visit; only 1 h/week available for learning."
+  }
 }

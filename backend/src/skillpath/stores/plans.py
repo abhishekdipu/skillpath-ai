@@ -40,10 +40,10 @@ def diff_stem(employee_key: str, v_from: int, v_to: int) -> str:
     return f"{employee_key}_v{v_from}_to_v{v_to}"
 
 
-def save_diff(diff: dict, event: dict, markdown: str) -> None:
+def save_diff(diff: dict, markdown: str) -> None:
     key = diff["plan_id"].removeprefix("PLAN-")
     stem = diff_stem(key, diff["from_version"], diff["to_version"])
-    write_json(settings.paths().diffs_out / f"{stem}.json", {"event": event, **diff})
+    write_json(settings.paths().diffs_out / f"{stem}.json", diff)
     (settings.paths().diffs_out / f"{stem}.md").write_text(markdown, encoding="utf-8")
 
 

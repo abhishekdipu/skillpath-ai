@@ -34,7 +34,7 @@ def timeline_diff(old: dict, new: dict) -> dict:
 
 def render_md(d: dict, event: dict) -> str:
     lines = [f"# Timeline diff {d['plan_id']}: v{d['from_version']} → v{d['to_version']}", "",
-             f"- **Event:** {event['event_id']} `{event['type']}` {event.get('start', '')} → {event.get('end', '')}"
+             f"- **Event:** {event['event_id']} `{event['type']}` {event.get('start') or ''} → {event.get('end') or ''}"
              + (f", {event['hours_per_week']} h/week" if event.get("hours_per_week") is not None else "")
              + (f", new deadline {event['new_deadline']}" if event.get("new_deadline") else ""),
              f"- **Note:** {event.get('note', '')}",

@@ -1,8 +1,11 @@
 """Health, metadata (single source of truth for the UI), feature registry, document search."""
 
+from typing import Any
+
 from fastapi import APIRouter
 
 from skillpath.core import settings
+from skillpath.domain.models import Meta, SearchHit
 from skillpath.interfaces import services
 
 router = APIRouter(prefix="/api", tags=["system"])
@@ -13,21 +16,21 @@ def health():
     return {"ok": True, "pipeline_ran": settings.paths().oltp.exists()}
 
 
-@router.get("/meta")
+@router.get("/meta", response_model=Meta)
 def meta():
     return services.meta()
 
 
-@router.get("/registry")
+@router.get("/registry", response_model=dict[str, Any])
 def registry():
     return services.registry()
 
 
-@router.get("/search")
+@router.get("/search", response_model=list[SearchHit])
 def search(q: str, k: int = 5):
     return services.search(q, k)
 
 
-@router.get("/roles")
+@router.get("/roles", response_model=list[str])
 def roles():
     return services.roles()

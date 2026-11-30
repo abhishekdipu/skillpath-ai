@@ -7,6 +7,7 @@ from datetime import date, datetime, timezone
 from skillpath.core import log, settings
 from skillpath.domain.catalogue import select_modules, topo_order
 from skillpath.domain.enums import TRACK_LABELS, PlanStatus, Priority, TimelineStatus, Track
+from skillpath.domain.models import Plan, contract
 from skillpath.domain.taxonomy import label
 from skillpath.pipeline.s4_feature_store.store import online_features, registry_version, schedule_for
 from skillpath.pipeline.s5_planning.evaluation import build_evaluation
@@ -142,7 +143,11 @@ def finalise(plan: dict, modules: list[dict]) -> None:
 
 
 def publish(plan: dict) -> None:
-    """Persist a finalised plan version (OLTP + OLAP + JSON/Markdown export) via the plan repository."""
+    """Validate a finalised plan against the Plan contract (in place, canonical JSON form), then persist it
+    (OLTP + OLAP + JSON/Markdown export) via the plan repository."""
+    validated = contract(Plan, plan)
+    plan.clear()
+    plan.update(validated)
     plans.save(plan, plan_markdown(plan))
 
 
