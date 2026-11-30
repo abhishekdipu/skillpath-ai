@@ -9,7 +9,22 @@ def test_malformed_record_is_quarantined(pipeline_root):
     silver_ids = {json.loads(p.read_text())["record_id"] for p in (root / "data/silver/profiles").glob("*.json")}
     assert "REC-4004" not in silver_ids
     report = json.loads((root / "data/silver/_gate_report.json").read_text())
-    assert sorted(report["passed"]) == ["REC-1001", "REC-2002", "REC-3003"]
+    assert {"REC-1001", "REC-2002", "REC-3003"} <= set(report["passed"])
+    assert {q["record_id"] for q in report["quarantined"]} == {"REC-4004", "REC-5901", "REC-5902"}
+
+
+def test_superseded_jd_is_repinned_with_warning(pipeline_root):
+    root, _ = pipeline_root
+    prof = next(json.loads(p.read_text()) for p in (root / "data/silver/profiles").glob("*.json")
+                if json.loads(p.read_text())["record_id"] == "REC-5008")
+    assert prof["target_jd_version"] == "v3"
+    assert any(f["check"] == "jd_version" and f["severity"] == "WARN" for f in prof["quality_flags"])
+
+
+def test_missing_schedule_feed_uses_fallback(pipeline_root):
+    root, _ = pipeline_root
+    fallback = [json.loads(p.read_text()) for p in (root / "data/silver/schedules").glob("*.json")]
+    assert sum(1 for s in fallback if s["fallback"]) == 2
 
 
 def test_quarantine_never_stores_raw_pii(pipeline_root):
@@ -21,9 +36,16 @@ def test_quarantine_never_stores_raw_pii(pipeline_root):
 
 def test_silver_is_pseudonymised(pipeline_root):
     root, _ = pipeline_root
+    import re
     blob = "".join(p.read_text() for p in (root / "data/silver").rglob("*.json"))
-    for raw in ("Priya", "Rahul", "Meera", "@example.com", "+91", "E1001", "E2002", "E3003"):
+    for raw in ("@example.com", "+91", "E1001", "E2002", "E3003"):
         assert raw not in blob, raw
+    for prof in (root / "data/synthetic/profiles").glob("*.json"):
+        rec = json.loads(prof.read_text())
+        if rec["record_id"] in {"REC-4004", "REC-5901", "REC-5902"}:
+            continue
+        for token in rec["full_name"].split():
+            assert not re.search(rf"\b{token}\b", blob), token
 
 
 def test_rbac_hides_committee_notes():

@@ -1,0 +1,58 @@
+{
+  "record_id": "REC-5008",
+  "employee_id": "E5008",
+  "track": "onboarding",
+  "full_name": "Neha Kulkarni",
+  "email": "neha.kulkarni@example.com",
+  "phone": "+91 99479 69177",
+  "as_of_date": "2026-11-30",
+  "join_date": "2026-11-21",
+  "target_role_id": "ROLE-DE-II",
+  "target_jd_version": "v2",
+  "manager_id": "MGR-21",
+  "mentor_id": "MEN-04",
+  "resume": {
+    "years_experience": 2,
+    "summary": "Data engineer with pipeline experience.",
+    "skills": {
+      "python": 1,
+      "sql": 2,
+      "airflow": 3,
+      "spark": 4,
+      "git": 1,
+      "data_modeling": 2,
+      "observability": 3
+    }
+  },
+  "interview_feedback": [
+    {
+      "reviewer_id": "INT-39",
+      "date": "2026-10-22",
+      "skill": "observability",
+      "rating": 3,
+      "type": "positive",
+      "comment": "Solid."
+    },
+    {
+      "reviewer_id": "INT-32",
+      "date": "2026-10-22",
+      "skill": "git",
+      "rating": 1,
+      "type": "improvement",
+      "comment": "Needs practice."
+    },
+    {
+      "reviewer_id": "INT-22",
+      "date": "2026-10-22",
+      "skill": "spark",
+      "rating": 4,
+      "type": "positive",
+      "comment": "Solid."
+    }
+  ],
+  "week1_notes": {
+    "author_role": "reporting_manager",
+    "date": "2026-11-25",
+    "text": "Week-1 check-in.\nTeam uses trunk-based Git with mandatory pull request reviews.\nStakeholders informally expect a status update every Monday morning.\nThe team expects dbt models for the reporting mart, which the JD does not mention."
+  }
+}

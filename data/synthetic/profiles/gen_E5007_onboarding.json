@@ -1,0 +1,58 @@
+{
+  "record_id": "REC-5007",
+  "employee_id": "E5007",
+  "track": "onboarding",
+  "full_name": "Varun Nair",
+  "email": "varun.nair@example.com",
+  "phone": "+91 94946 84364",
+  "as_of_date": "2026-11-30",
+  "join_date": "2026-11-23",
+  "target_role_id": "ROLE-DE-II",
+  "target_jd_version": "v3",
+  "manager_id": "MGR-21",
+  "mentor_id": "MEN-02",
+  "resume": {
+    "years_experience": 6,
+    "summary": "Data engineer with pipeline experience.",
+    "skills": {
+      "python": 4,
+      "sql": 5,
+      "airflow": 1,
+      "spark": 1,
+      "git": 2,
+      "data_modeling": 1,
+      "observability": 3
+    }
+  },
+  "interview_feedback": [
+    {
+      "reviewer_id": "INT-25",
+      "date": "2026-10-24",
+      "skill": "observability",
+      "rating": 3,
+      "type": "positive",
+      "comment": "Solid."
+    },
+    {
+      "reviewer_id": "INT-13",
+      "date": "2026-10-24",
+      "skill": "git",
+      "rating": 1,
+      "type": "improvement",
+      "comment": "Needs practice."
+    },
+    {
+      "reviewer_id": "INT-38",
+      "date": "2026-10-24",
+      "skill": "python",
+      "rating": 4,
+      "type": "positive",
+      "comment": "Solid."
+    }
+  ],
+  "week1_notes": {
+    "author_role": "reporting_manager",
+    "date": "2026-11-27",
+    "text": "Week-1 check-in.\nVarun joins the on-call rotation from week 3 and must follow the incident runbook.\nNot in the JD, but Varun will own the nightly SSIS legacy ETL job for the Finance team."
+  }
+}

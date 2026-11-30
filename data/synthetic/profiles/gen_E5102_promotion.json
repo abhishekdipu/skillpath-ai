@@ -1,0 +1,76 @@
+{
+  "record_id": "REC-5102",
+  "employee_id": "E5102",
+  "track": "promotion",
+  "full_name": "Aisha Fernandes",
+  "email": "aisha.fernandes@example.com",
+  "phone": "+91 95092 19880",
+  "as_of_date": "2026-11-30",
+  "current_role_id": "ROLE-SDE-III",
+  "target_role_id": "ROLE-TL",
+  "target_jd_version": "v2",
+  "manager_id": "MGR-37",
+  "mentor_id": "MEN-13",
+  "competency_assessment": {
+    "assessed_by": "reporting_manager",
+    "date": "2026-10-15",
+    "skills": {
+      "java": 4,
+      "system_design": 5,
+      "code_review": 5,
+      "mentoring": 4,
+      "stakeholder_mgmt": 1,
+      "project_planning": 1,
+      "spring_boot": 3,
+      "sql": 3
+    }
+  },
+  "appraisals": [
+    {
+      "cycle": "FY2024",
+      "date": "2025-03-31",
+      "rating": 3.5,
+      "strengths": [
+        "delivery"
+      ],
+      "improvements": [
+        "planning"
+      ]
+    },
+    {
+      "cycle": "FY2025",
+      "date": "2026-03-31",
+      "rating": 3.5,
+      "strengths": [
+        "ownership"
+      ],
+      "improvements": [
+        "stakeholder communication"
+      ]
+    }
+  ],
+  "feedback_360": [
+    {
+      "from_role": "peer",
+      "date": "2026-09-13",
+      "skill": "project_planning",
+      "rating": 1,
+      "comment": "360 pulse."
+    },
+    {
+      "from_role": "product",
+      "date": "2026-09-17",
+      "skill": "code_review",
+      "rating": 5,
+      "comment": "360 pulse."
+    },
+    {
+      "from_role": "junior",
+      "date": "2026-09-12",
+      "skill": "java",
+      "rating": 4,
+      "comment": "360 pulse."
+    }
+  ],
+  "promotion_committee_notes": "Committee review pending."
+}

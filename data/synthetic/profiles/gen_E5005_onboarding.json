@@ -1,0 +1,58 @@
+{
+  "record_id": "REC-5005",
+  "employee_id": "E5005",
+  "track": "onboarding",
+  "full_name": "Nikhil Joshi",
+  "email": "nikhil.joshi@example.com",
+  "phone": "+91 92796 30033",
+  "as_of_date": "2026-11-30",
+  "join_date": "2026-11-22",
+  "target_role_id": "ROLE-DE-II",
+  "target_jd_version": "v3",
+  "manager_id": "MGR-22",
+  "mentor_id": "MEN-13",
+  "resume": {
+    "years_experience": 6,
+    "summary": "Data engineer with pipeline experience.",
+    "skills": {
+      "python": 3,
+      "sql": 4,
+      "airflow": 1,
+      "spark": 2,
+      "git": 1,
+      "data_modeling": 1,
+      "observability": 3
+    }
+  },
+  "interview_feedback": [
+    {
+      "reviewer_id": "INT-38",
+      "date": "2026-10-23",
+      "skill": "git",
+      "rating": 2,
+      "type": "improvement",
+      "comment": "Needs practice."
+    },
+    {
+      "reviewer_id": "INT-21",
+      "date": "2026-10-23",
+      "skill": "airflow",
+      "rating": 2,
+      "type": "improvement",
+      "comment": "Needs practice."
+    },
+    {
+      "reviewer_id": "INT-14",
+      "date": "2026-10-23",
+      "skill": "observability",
+      "rating": 3,
+      "type": "positive",
+      "comment": "Solid."
+    }
+  ],
+  "week1_notes": {
+    "author_role": "reporting_manager",
+    "date": "2026-11-26",
+    "text": "Week-1 check-in.\nThe team expects dbt models for the reporting mart, which the JD does not mention.\nNot in the JD, but Nikhil will own the nightly SSIS legacy ETL job for the Finance team.\nMust be comfortable with Grafana dashboards and alerts from day one."
+  }
+}

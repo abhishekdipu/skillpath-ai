@@ -1,0 +1,58 @@
+{
+  "record_id": "REC-5001",
+  "employee_id": "E5001",
+  "track": "onboarding",
+  "full_name": "Karan Nair",
+  "email": "karan.nair@example.com",
+  "phone": "+91 99928 64987",
+  "as_of_date": "2026-11-30",
+  "join_date": "2026-11-25",
+  "target_role_id": "ROLE-DE-II",
+  "target_jd_version": "v3",
+  "manager_id": "MGR-23",
+  "mentor_id": "MEN-08",
+  "resume": {
+    "years_experience": 5,
+    "summary": "Data engineer with pipeline experience.",
+    "skills": {
+      "python": 2,
+      "sql": 2,
+      "airflow": 1,
+      "spark": 1,
+      "git": 0,
+      "data_modeling": 4,
+      "observability": 0
+    }
+  },
+  "interview_feedback": [
+    {
+      "reviewer_id": "INT-12",
+      "date": "2026-10-26",
+      "skill": "git",
+      "rating": 0,
+      "type": "improvement",
+      "comment": "Needs practice."
+    },
+    {
+      "reviewer_id": "INT-17",
+      "date": "2026-10-26",
+      "skill": "spark",
+      "rating": 1,
+      "type": "improvement",
+      "comment": "Needs practice."
+    },
+    {
+      "reviewer_id": "INT-27",
+      "date": "2026-10-26",
+      "skill": "python",
+      "rating": 1,
+      "type": "improvement",
+      "comment": "Needs practice."
+    }
+  ],
+  "week1_notes": {
+    "author_role": "reporting_manager",
+    "date": "2026-11-29",
+    "text": "Week-1 check-in.\nTeam uses trunk-based Git with mandatory pull request reviews."
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "record_id": "REC-5202",
+  "employee_id": "E5202",
+  "track": "poc_shift",
+  "full_name": "Kabir Banerjee",
+  "email": "kabir.banerjee@example.com",
+  "phone": "+91 93088 15482",
+  "as_of_date": "2026-11-30",
+  "current_role_id": "ROLE-SDE-II",
+  "manager_id": "MGR-44",
+  "poc_manager_id": "POC-MGR-06",
+  "current_stack": {
+    "java": 4,
+    "spring_boot": 4,
+    "sql": 4,
+    "git": 3,
+    "python": 1,
+    "aws_fundamentals": 1
+  },
+  "assignment": {
+    "assignment_id": "POC-5202",
+    "type": "poc",
+    "title": "GenAI document assistant on Amazon Bedrock with RAG and a REST API",
+    "start_date": "2026-12-07",
+    "deadline": "2027-02-08",
+    "target_stack": {
+      "python": 3,
+      "aws_fundamentals": 3,
+      "aws_bedrock": 3,
+      "prompt_engineering": 3,
+      "rag": 3,
+      "api_design": 3
+    },
+    "brief_text": "GenAI document assistant on Amazon Bedrock with RAG and a REST API."
+  }
+}

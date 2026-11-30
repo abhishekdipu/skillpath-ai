@@ -1,0 +1,76 @@
+{
+  "record_id": "REC-5103",
+  "employee_id": "E5103",
+  "track": "promotion",
+  "full_name": "Diya Mishra",
+  "email": "diya.mishra@example.com",
+  "phone": "+91 94111 48890",
+  "as_of_date": "2026-11-30",
+  "current_role_id": "ROLE-SDE-III",
+  "target_role_id": "ROLE-TL",
+  "target_jd_version": "v2",
+  "manager_id": "MGR-33",
+  "mentor_id": "MEN-01",
+  "competency_assessment": {
+    "assessed_by": "reporting_manager",
+    "date": "2026-10-15",
+    "skills": {
+      "java": 2,
+      "system_design": 2,
+      "code_review": 3,
+      "mentoring": 2,
+      "stakeholder_mgmt": 4,
+      "project_planning": 4,
+      "spring_boot": 4,
+      "sql": 2
+    }
+  },
+  "appraisals": [
+    {
+      "cycle": "FY2024",
+      "date": "2025-03-31",
+      "rating": 3.0,
+      "strengths": [
+        "delivery"
+      ],
+      "improvements": [
+        "planning"
+      ]
+    },
+    {
+      "cycle": "FY2025",
+      "date": "2026-03-31",
+      "rating": 3.0,
+      "strengths": [
+        "ownership"
+      ],
+      "improvements": [
+        "stakeholder communication"
+      ]
+    }
+  ],
+  "feedback_360": [
+    {
+      "from_role": "junior",
+      "date": "2026-09-10",
+      "skill": "mentoring",
+      "rating": 3,
+      "comment": "360 pulse."
+    },
+    {
+      "from_role": "junior",
+      "date": "2026-09-17",
+      "skill": "java",
+      "rating": 2,
+      "comment": "360 pulse."
+    },
+    {
+      "from_role": "junior",
+      "date": "2026-09-18",
+      "skill": "system_design",
+      "rating": 3,
+      "comment": "360 pulse."
+    }
+  ],
+  "promotion_committee_notes": "Committee review pending."
+}

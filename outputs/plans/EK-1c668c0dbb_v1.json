@@ -1,0 +1,441 @@
+{
+  "plan_id": "PLAN-EK-1c668c0dbb",
+  "version": 1,
+  "parent_version": null,
+  "employee_key": "EK-1c668c0dbb",
+  "record_id": "REC-5201",
+  "track": "poc_shift",
+  "track_label": "Work-Stack / PoC Shift",
+  "target": "POC-5201",
+  "created_at": "2026-11-30T19:00:28.481634+00:00",
+  "trigger": "batch",
+  "status": "PENDING_APPROVAL",
+  "approval_required_from": "poc_manager",
+  "plan_start": "2026-12-07",
+  "capacity": {
+    "baseline_hours_per_week": 5,
+    "calendar": [],
+    "fallback_used": false
+  },
+  "gap_summary": {
+    "jd_match_score": 0.2,
+    "skill_gaps": {
+      "airflow": 3,
+      "aws_fundamentals": 1,
+      "dbt": 3,
+      "python": 2,
+      "spark": 3
+    },
+    "unsaid_skills": [],
+    "requirement_source": {
+      "airflow": "formal",
+      "aws_fundamentals": "formal",
+      "dbt": "formal",
+      "python": "formal",
+      "spark": "formal"
+    },
+    "uncovered_skills": []
+  },
+  "items": [
+    {
+      "seq": 1,
+      "module_id": "M03",
+      "title": "Advanced SQL & Data Modeling",
+      "hours": 8,
+      "skills": {
+        "sql": 4,
+        "data_modeling": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "priority": "core",
+      "reason": "prerequisite of M07",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-16",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Design a star schema for the HR-learning mart and tune two slow queries with explain plans.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-DATA-02"
+          },
+          {
+            "role": "poc_manager",
+            "id": "POC-MGR-09",
+            "mode": "informed"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2026-12-18",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 2,
+      "module_id": "M19",
+      "title": "dbt Fundamentals",
+      "hours": 5,
+      "skills": {
+        "dbt": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "priority": "core",
+      "reason": "gap:dbt (0->3)",
+      "start_date": "2026-12-17",
+      "end_date": "2026-12-23",
+      "evaluation": {
+        "evaluation_type": "quiz_plus_task",
+        "task": "Build three dbt models with tests and docs on the training warehouse.",
+        "rubric_id": "RB-QUIZTASK",
+        "rubric_version": "1.4",
+        "criteria": [
+          {
+            "name": "Knowledge quiz",
+            "weight": 0.3
+          },
+          {
+            "name": "Practical exercise",
+            "weight": 0.7
+          }
+        ],
+        "pass_threshold": 75,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-DATA-02"
+          },
+          {
+            "role": "poc_manager",
+            "id": "POC-MGR-09",
+            "mode": "informed"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2026-12-25",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 3,
+      "module_id": "M04",
+      "title": "Python for Data Engineering",
+      "hours": 6,
+      "skills": {
+        "python": 3
+      },
+      "prerequisites": [],
+      "priority": "core",
+      "reason": "gap:python (1->3)",
+      "start_date": "2026-12-24",
+      "end_date": "2026-12-31",
+      "evaluation": {
+        "evaluation_type": "quiz_plus_task",
+        "task": "Build a tested Python ingestion script with logging, retries and type hints.",
+        "rubric_id": "RB-QUIZTASK",
+        "rubric_version": "1.4",
+        "criteria": [
+          {
+            "name": "Knowledge quiz",
+            "weight": 0.3
+          },
+          {
+            "name": "Practical exercise",
+            "weight": 0.7
+          }
+        ],
+        "pass_threshold": 75,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-PY-01"
+          },
+          {
+            "role": "poc_manager",
+            "id": "POC-MGR-09",
+            "mode": "informed"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-01-04",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 4,
+      "module_id": "M05",
+      "title": "Airflow Fundamentals",
+      "hours": 6,
+      "skills": {
+        "airflow": 2
+      },
+      "prerequisites": [
+        "M04"
+      ],
+      "priority": "core",
+      "reason": "gap:airflow (0->3)",
+      "start_date": "2027-01-01",
+      "end_date": "2027-01-08",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Author a DAG with three dependent tasks, retries and an SLA alert.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-DATA-03"
+          },
+          {
+            "role": "poc_manager",
+            "id": "POC-MGR-09",
+            "mode": "informed"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-01-12",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 5,
+      "module_id": "M06",
+      "title": "Airflow in Production",
+      "hours": 8,
+      "skills": {
+        "airflow": 4
+      },
+      "prerequisites": [
+        "M05"
+      ],
+      "priority": "core",
+      "reason": "gap:airflow (0->3)",
+      "start_date": "2027-01-11",
+      "end_date": "2027-01-20",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Productionise the team's nightly DAG: backfills, sensors, idempotent tasks and a failure runbook.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-DATA-03"
+          },
+          {
+            "role": "poc_manager",
+            "id": "POC-MGR-09",
+            "mode": "informed"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-01-22",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 6,
+      "module_id": "M07",
+      "title": "Spark Essentials",
+      "hours": 10,
+      "skills": {
+        "spark": 3
+      },
+      "prerequisites": [
+        "M04",
+        "M03"
+      ],
+      "priority": "core",
+      "reason": "gap:spark (0->3)",
+      "start_date": "2027-01-21",
+      "end_date": "2027-02-03",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Rewrite a pandas job in PySpark, partition the output and explain the physical plan.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-DATA-04"
+          },
+          {
+            "role": "poc_manager",
+            "id": "POC-MGR-09",
+            "mode": "informed"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-02-05",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 7,
+      "module_id": "M14",
+      "title": "AWS Cloud Fundamentals",
+      "hours": 6,
+      "skills": {
+        "aws_fundamentals": 3
+      },
+      "prerequisites": [],
+      "priority": "supplementary",
+      "reason": "gap:aws_fundamentals (2->3)",
+      "start_date": "2027-02-04",
+      "end_date": "2027-02-11",
+      "evaluation": {
+        "evaluation_type": "quiz_plus_task",
+        "task": "Deploy a Lambda behind API Gateway with least-privilege IAM and S3 access.",
+        "rubric_id": "RB-QUIZTASK",
+        "rubric_version": "1.4",
+        "criteria": [
+          {
+            "name": "Knowledge quiz",
+            "weight": 0.3
+          },
+          {
+            "name": "Practical exercise",
+            "weight": 0.7
+          }
+        ],
+        "pass_threshold": 75,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-CLOUD-01"
+          },
+          {
+            "role": "poc_manager",
+            "id": "POC-MGR-09",
+            "mode": "informed"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-02-15",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    }
+  ],
+  "references": [],
+  "versions": {
+    "rules": "rules-1.0.0",
+    "features": "feat-1.0.0",
+    "catalogue": "cat-2026.11",
+    "rubrics": {
+      "RB-HANDSON": "2.1",
+      "RB-QUIZTASK": "1.4",
+      "RB-BEHAV": "1.2",
+      "RB-DEMO": "1.0"
+    }
+  },
+  "lineage": {
+    "ingest_id": "profiles:gen_E5201_poc_shift",
+    "source_sha256": "95ef39c696772d3093ff8777f62e6ce9814ca4c189eb51dc0c31a52856301ce2"
+  },
+  "deadline": "2027-01-25",
+  "summary": {
+    "modules": 7,
+    "total_hours": 49,
+    "first_start": "2026-12-07",
+    "final_checkpoint": "2027-02-15"
+  },
+  "timeline_status": {
+    "status": "AT_RISK",
+    "deadline": "2027-01-25",
+    "options_for_human": {
+      "weekly_hours_needed_to_meet_deadline": 8.0,
+      "deferrable_supplementary_modules": [
+        "M14"
+      ],
+      "note": "System does not drop modules or change allocations automatically; PoC manager decides."
+    }
+  }
+}

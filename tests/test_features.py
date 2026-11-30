@@ -4,10 +4,13 @@ import json
 import pytest
 
 
+SHOWCASE = {"onboarding": "REC-1001", "promotion": "REC-2002", "poc_shift": "REC-3003"}
+
+
 def _silver(root, track):
     for p in (root / "data/silver/profiles").glob("*.json"):
         d = json.loads(p.read_text())
-        if d["track"] == track:
+        if d["record_id"] == SHOWCASE[track]:
             return d
     raise LookupError(track)
 
@@ -53,3 +56,11 @@ def test_unsaid_requirements_have_provenance(pipeline_root):
     assert {"ssis", "stakeholder_mgmt", "incident_mgmt"} <= set(unsaid)
     sources = {prov["source"] for prov in unsaid["ssis"]["provenance"]}
     assert "profile.week1_notes" in sources and "adhoc:KT-0042" in sources
+
+
+def test_fairness_audit_passes_for_whole_population(pipeline_root):
+    _, manifest = pipeline_root
+    fa = next(s for s in manifest["stages"] if s["stage"] == "fairness_audit")["result"]
+    assert fa["employees_checked"] >= 20
+    assert fa["counterfactual_pass_rate"] == 1.0
+    assert set(fa["group_parity"]["shift_pattern"]) >= {"general", "rotational"}

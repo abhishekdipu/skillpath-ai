@@ -1,0 +1,215 @@
+{
+  "feed": "hrms_capacity_feed",
+  "extracted_at": "2026-11-30T06:00:00Z",
+  "employees": [
+    {
+      "employee_id": "E5001",
+      "baseline_learning_hours_per_week": 6,
+      "shift_pattern": "general",
+      "calendar": []
+    },
+    {
+      "employee_id": "E5002",
+      "baseline_learning_hours_per_week": 6,
+      "shift_pattern": "rotational",
+      "calendar": [
+        {
+          "type": "shift_duty",
+          "start": "2027-01-18",
+          "end": "2027-01-24",
+          "hours_per_week": 2,
+          "source": "roster"
+        }
+      ]
+    },
+    {
+      "employee_id": "E5003",
+      "baseline_learning_hours_per_week": 6,
+      "shift_pattern": "general",
+      "calendar": []
+    },
+    {
+      "employee_id": "E5004",
+      "baseline_learning_hours_per_week": 5,
+      "shift_pattern": "rotational",
+      "calendar": [
+        {
+          "type": "shift_duty",
+          "start": "2027-01-06",
+          "end": "2027-01-12",
+          "hours_per_week": 2,
+          "source": "roster"
+        }
+      ]
+    },
+    {
+      "employee_id": "E5005",
+      "baseline_learning_hours_per_week": 5,
+      "shift_pattern": "general",
+      "calendar": []
+    },
+    {
+      "employee_id": "E5007",
+      "baseline_learning_hours_per_week": 4,
+      "shift_pattern": "rotational",
+      "calendar": [
+        {
+          "type": "shift_duty",
+          "start": "2027-01-12",
+          "end": "2027-01-18",
+          "hours_per_week": 2,
+          "source": "roster"
+        }
+      ]
+    },
+    {
+      "employee_id": "E5008",
+      "baseline_learning_hours_per_week": 6,
+      "shift_pattern": "general",
+      "calendar": [
+        {
+          "type": "approved_leave",
+          "start": "2026-12-17",
+          "end": "2026-12-23",
+          "hours_per_week": 0,
+          "source": "HRMS"
+        }
+      ]
+    },
+    {
+      "employee_id": "E5101",
+      "baseline_learning_hours_per_week": 5,
+      "shift_pattern": "general",
+      "calendar": []
+    },
+    {
+      "employee_id": "E5102",
+      "baseline_learning_hours_per_week": 5,
+      "shift_pattern": "general",
+      "calendar": []
+    },
+    {
+      "employee_id": "E5103",
+      "baseline_learning_hours_per_week": 6,
+      "shift_pattern": "rotational",
+      "calendar": [
+        {
+          "type": "shift_duty",
+          "start": "2027-01-14",
+          "end": "2027-01-20",
+          "hours_per_week": 2,
+          "source": "roster"
+        }
+      ]
+    },
+    {
+      "employee_id": "E5105",
+      "baseline_learning_hours_per_week": 5,
+      "shift_pattern": "rotational",
+      "calendar": [
+        {
+          "type": "approved_leave",
+          "start": "2026-12-17",
+          "end": "2026-12-25",
+          "hours_per_week": 0,
+          "source": "HRMS"
+        },
+        {
+          "type": "shift_duty",
+          "start": "2027-01-16",
+          "end": "2027-01-22",
+          "hours_per_week": 2,
+          "source": "roster"
+        }
+      ]
+    },
+    {
+      "employee_id": "E5106",
+      "baseline_learning_hours_per_week": 4,
+      "shift_pattern": "general",
+      "calendar": [
+        {
+          "type": "approved_leave",
+          "start": "2026-12-14",
+          "end": "2026-12-18",
+          "hours_per_week": 0,
+          "source": "HRMS"
+        }
+      ]
+    },
+    {
+      "employee_id": "E5201",
+      "baseline_learning_hours_per_week": 5,
+      "shift_pattern": "general",
+      "calendar": []
+    },
+    {
+      "employee_id": "E5202",
+      "baseline_learning_hours_per_week": 8,
+      "shift_pattern": "general",
+      "calendar": []
+    },
+    {
+      "employee_id": "E5203",
+      "baseline_learning_hours_per_week": 4,
+      "shift_pattern": "rotational",
+      "calendar": [
+        {
+          "type": "approved_leave",
+          "start": "2026-12-24",
+          "end": "2027-01-01",
+          "hours_per_week": 0,
+          "source": "HRMS"
+        },
+        {
+          "type": "shift_duty",
+          "start": "2027-01-16",
+          "end": "2027-01-22",
+          "hours_per_week": 2,
+          "source": "roster"
+        }
+      ]
+    },
+    {
+      "employee_id": "E5204",
+      "baseline_learning_hours_per_week": 8,
+      "shift_pattern": "rotational",
+      "calendar": [
+        {
+          "type": "shift_duty",
+          "start": "2027-01-16",
+          "end": "2027-01-22",
+          "hours_per_week": 2,
+          "source": "roster"
+        }
+      ]
+    },
+    {
+      "employee_id": "E5901",
+      "baseline_learning_hours_per_week": 8,
+      "shift_pattern": "rotational",
+      "calendar": [
+        {
+          "type": "approved_leave",
+          "start": "2026-12-17",
+          "end": "2026-12-26",
+          "hours_per_week": 0,
+          "source": "HRMS"
+        },
+        {
+          "type": "shift_duty",
+          "start": "2027-01-06",
+          "end": "2027-01-12",
+          "hours_per_week": 2,
+          "source": "roster"
+        }
+      ]
+    },
+    {
+      "employee_id": "E5902",
+      "baseline_learning_hours_per_week": 6,
+      "shift_pattern": "general",
+      "calendar": []
+    }
+  ]
+}

@@ -16,12 +16,17 @@ export function useEmployee() {
   return { id, emps, select: (e: string) => setParams({ emp: e }) };
 }
 
+const SHOWCASE = ["E1001", "E2002", "E3003"];
+
 export function EmployeeCards({ emps, id, select }: { emps: { data: Employee[] | null; loading: boolean; error: string | null }; id: string | null; select: (id: string) => void }) {
   if (emps.loading || emps.error) return <State loading={emps.loading} error={emps.error} />;
   if (!emps.data?.length) return <State empty="No employees yet - run the pipeline first." />;
+  const cards = emps.data.filter((e) => SHOWCASE.includes(e.employee_id));
+  const others = emps.data.filter((e) => !SHOWCASE.includes(e.employee_id));
+  const otherSelected = others.find((e) => e.employee_id === id);
   return (
     <div className="emp-cards">
-      {emps.data.map((e) => (
+      {cards.map((e) => (
         <button key={e.employee_id} className={`emp ${e.employee_id === id ? "sel" : ""}`} onClick={() => select(e.employee_id)}>
           <div className="row"><span className="t">{e.employee_id}</span><span className="spacer" /><Badge v={e.track}>{TRACK_LABEL[e.track]}</Badge></div>
           <div className="m">Target {e.target} · key <code>{e.employee_key}</code></div>
@@ -31,6 +36,16 @@ export function EmployeeCards({ emps, id, select }: { emps: { data: Employee[] |
           </div>
         </button>
       ))}
+      {others.length > 0 && (
+        <div className={`emp ${otherSelected ? "sel" : ""}`} style={{ cursor: "default" }}>
+          <div className="row"><span className="t">Population</span><span className="spacer" /><span className="small muted">{others.length} more</span></div>
+          <select style={{ width: "100%", marginTop: 8 }} value={otherSelected?.employee_id ?? ""} onChange={(ev) => ev.target.value && select(ev.target.value)}>
+            <option value="">Select an employee…</option>
+            {others.map((e) => <option key={e.employee_id} value={e.employee_id}>{e.employee_id} · {TRACK_LABEL[e.track]} · {e.timeline_status?.replace("_", " ")}</option>)}
+          </select>
+          {otherSelected && <div className="m row" style={{ marginTop: 8 }}><Badge v={otherSelected.track}>{TRACK_LABEL[otherSelected.track]}</Badge><span className="spacer" />v{otherSelected.active_version} · ends {fmtDate(otherSelected.final_checkpoint)}</div>}
+        </div>
+      )}
     </div>
   );
 }

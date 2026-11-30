@@ -1,0 +1,175 @@
+{
+  "plan_id": "PLAN-EK-9b627b2cca",
+  "version": 1,
+  "parent_version": null,
+  "employee_key": "EK-9b627b2cca",
+  "record_id": "REC-5102",
+  "track": "promotion",
+  "track_label": "Internal Promotion",
+  "target": "ROLE-TL",
+  "created_at": "2026-11-30T19:00:28.566325+00:00",
+  "trigger": "batch",
+  "status": "PENDING_APPROVAL",
+  "approval_required_from": "reporting_manager",
+  "plan_start": "2026-12-07",
+  "capacity": {
+    "baseline_hours_per_week": 5,
+    "calendar": [],
+    "fallback_used": false
+  },
+  "gap_summary": {
+    "jd_match_score": 0.8095,
+    "skill_gaps": {
+      "project_planning": 2,
+      "stakeholder_mgmt": 2
+    },
+    "unsaid_skills": [],
+    "requirement_source": {
+      "code_review": "formal",
+      "java": "formal",
+      "mentoring": "formal",
+      "project_planning": "formal",
+      "stakeholder_mgmt": "formal",
+      "system_design": "formal"
+    },
+    "uncovered_skills": []
+  },
+  "items": [
+    {
+      "seq": 1,
+      "module_id": "M11",
+      "title": "Stakeholder Management",
+      "hours": 5,
+      "skills": {
+        "stakeholder_mgmt": 3
+      },
+      "prerequisites": [],
+      "priority": "core",
+      "reason": "gap:stakeholder_mgmt (1->3)",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-11",
+      "evaluation": {
+        "evaluation_type": "scenario_roleplay",
+        "task": "Run a mock status review with a 'difficult' stakeholder and send a written status update.",
+        "rubric_id": "RB-BEHAV",
+        "rubric_version": "1.2",
+        "criteria": [
+          {
+            "name": "Situation handling",
+            "weight": 0.4
+          },
+          {
+            "name": "Communication clarity",
+            "weight": 0.3
+          },
+          {
+            "name": "Outcome & follow-through",
+            "weight": 0.3
+          }
+        ],
+        "pass_threshold": 65,
+        "reviewers": [
+          {
+            "role": "reporting_manager",
+            "id": "MGR-37"
+          },
+          {
+            "role": "mentor",
+            "id": "MEN-13"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2026-12-15",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 2,
+      "module_id": "M13",
+      "title": "Technical Leadership & Planning",
+      "hours": 6,
+      "skills": {
+        "project_planning": 3,
+        "system_design": 4
+      },
+      "prerequisites": [
+        "M10",
+        "M11"
+      ],
+      "priority": "core",
+      "reason": "gap:project_planning (1->3)",
+      "start_date": "2026-12-14",
+      "end_date": "2026-12-21",
+      "evaluation": {
+        "evaluation_type": "scenario_roleplay",
+        "task": "Plan a two-sprint delivery with estimates, risks and a design sign-off, and present it to the panel.",
+        "rubric_id": "RB-BEHAV",
+        "rubric_version": "1.2",
+        "criteria": [
+          {
+            "name": "Situation handling",
+            "weight": 0.4
+          },
+          {
+            "name": "Communication clarity",
+            "weight": 0.3
+          },
+          {
+            "name": "Outcome & follow-through",
+            "weight": 0.3
+          }
+        ],
+        "pass_threshold": 65,
+        "reviewers": [
+          {
+            "role": "reporting_manager",
+            "id": "MGR-37"
+          },
+          {
+            "role": "mentor",
+            "id": "MEN-13"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2026-12-23",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    }
+  ],
+  "references": [
+    {
+      "doc_id": "JD:ROLE-TL:v2",
+      "score": 0.1132,
+      "metadata": {
+        "kind": "jd",
+        "role_id": "ROLE-TL"
+      }
+    }
+  ],
+  "versions": {
+    "rules": "rules-1.0.0",
+    "features": "feat-1.0.0",
+    "catalogue": "cat-2026.11",
+    "rubrics": {
+      "RB-HANDSON": "2.1",
+      "RB-QUIZTASK": "1.4",
+      "RB-BEHAV": "1.2",
+      "RB-DEMO": "1.0"
+    }
+  },
+  "lineage": {
+    "ingest_id": "profiles:gen_E5102_promotion",
+    "source_sha256": "59c241b5e688e12e5281379568210687bcc55937a5cba950aa1ba1f32cfe1127"
+  },
+  "summary": {
+    "modules": 2,
+    "total_hours": 11,
+    "first_start": "2026-12-07",
+    "final_checkpoint": "2026-12-23"
+  },
+  "timeline_status": {
+    "status": "ON_TRACK"
+  }
+}

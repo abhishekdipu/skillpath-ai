@@ -1,0 +1,445 @@
+{
+  "plan_id": "PLAN-EK-17ab3881e3",
+  "version": 1,
+  "parent_version": null,
+  "employee_key": "EK-17ab3881e3",
+  "record_id": "REC-5007",
+  "track": "onboarding",
+  "track_label": "New-Hire Onboarding",
+  "target": "ROLE-DE-II",
+  "created_at": "2026-11-30T19:00:28.452685+00:00",
+  "trigger": "batch",
+  "status": "PENDING_APPROVAL",
+  "approval_required_from": "reporting_manager",
+  "plan_start": "2026-12-07",
+  "capacity": {
+    "baseline_hours_per_week": 4,
+    "calendar": [
+      {
+        "type": "shift_duty",
+        "start": "2027-01-12",
+        "end": "2027-01-18",
+        "hours_per_week": 2,
+        "source": "roster"
+      }
+    ],
+    "fallback_used": false
+  },
+  "gap_summary": {
+    "jd_match_score": 0.619,
+    "skill_gaps": {
+      "airflow": 2,
+      "data_modeling": 2,
+      "git": 2,
+      "incident_mgmt": 3,
+      "spark": 2,
+      "ssis": 3
+    },
+    "unsaid_skills": [
+      "incident_mgmt",
+      "ssis"
+    ],
+    "requirement_source": {
+      "airflow": "formal",
+      "data_modeling": "formal",
+      "git": "formal",
+      "incident_mgmt": "unsaid",
+      "observability": "formal",
+      "python": "formal",
+      "spark": "formal",
+      "sql": "formal",
+      "ssis": "unsaid"
+    },
+    "uncovered_skills": []
+  },
+  "items": [
+    {
+      "seq": 1,
+      "module_id": "M08",
+      "title": "Legacy SSIS Survival Guide",
+      "hours": 5,
+      "skills": {
+        "ssis": 3
+      },
+      "prerequisites": [],
+      "priority": "core",
+      "reason": "gap:ssis (0->3)",
+      "start_date": "2026-12-07",
+      "end_date": "2026-12-15",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Trace, rerun and document the nightly Finance SSIS package end to end (KT walkthrough with the previous owner).",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-FIN-IT-01"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2026-12-17",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 2,
+      "module_id": "M09",
+      "title": "Observability & On-call",
+      "hours": 6,
+      "skills": {
+        "observability": 3,
+        "incident_mgmt": 3
+      },
+      "prerequisites": [],
+      "priority": "core",
+      "reason": "gap:incident_mgmt (0->3)",
+      "start_date": "2026-12-16",
+      "end_date": "2026-12-25",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Build a Grafana panel for pipeline freshness and handle a simulated P2 incident using the runbook.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-SRE-01"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2026-12-29",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 3,
+      "module_id": "M01",
+      "title": "Git & Team Workflow",
+      "hours": 4,
+      "skills": {
+        "git": 3
+      },
+      "prerequisites": [],
+      "priority": "core",
+      "reason": "gap:git (1->3)",
+      "start_date": "2026-12-28",
+      "end_date": "2027-01-01",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Raise, review and merge a feature-branch PR with a clean commit history and a resolved merge conflict.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-ENG-01"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-01-05",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 4,
+      "module_id": "M03",
+      "title": "Advanced SQL & Data Modeling",
+      "hours": 8,
+      "skills": {
+        "sql": 4,
+        "data_modeling": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "priority": "core",
+      "reason": "gap:data_modeling (1->3)",
+      "start_date": "2027-01-04",
+      "end_date": "2027-01-20",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Design a star schema for the HR-learning mart and tune two slow queries with explain plans.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-DATA-02"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-01-22",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 5,
+      "module_id": "M05",
+      "title": "Airflow Fundamentals",
+      "hours": 6,
+      "skills": {
+        "airflow": 2
+      },
+      "prerequisites": [
+        "M04"
+      ],
+      "priority": "core",
+      "reason": "gap:airflow (1->3)",
+      "start_date": "2027-01-21",
+      "end_date": "2027-02-01",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Author a DAG with three dependent tasks, retries and an SLA alert.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-DATA-03"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-02-03",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 6,
+      "module_id": "M06",
+      "title": "Airflow in Production",
+      "hours": 8,
+      "skills": {
+        "airflow": 4
+      },
+      "prerequisites": [
+        "M05"
+      ],
+      "priority": "core",
+      "reason": "gap:airflow (1->3)",
+      "start_date": "2027-02-02",
+      "end_date": "2027-02-15",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Productionise the team's nightly DAG: backfills, sensors, idempotent tasks and a failure runbook.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-DATA-03"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-02-17",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    },
+    {
+      "seq": 7,
+      "module_id": "M07",
+      "title": "Spark Essentials",
+      "hours": 10,
+      "skills": {
+        "spark": 3
+      },
+      "prerequisites": [
+        "M04",
+        "M03"
+      ],
+      "priority": "core",
+      "reason": "gap:spark (1->3)",
+      "start_date": "2027-02-16",
+      "end_date": "2027-03-04",
+      "evaluation": {
+        "evaluation_type": "hands_on_task",
+        "task": "Rewrite a pandas job in PySpark, partition the output and explain the physical plan.",
+        "rubric_id": "RB-HANDSON",
+        "rubric_version": "2.1",
+        "criteria": [
+          {
+            "name": "Functional correctness",
+            "weight": 0.4
+          },
+          {
+            "name": "Code / artefact quality",
+            "weight": 0.2
+          },
+          {
+            "name": "Operational readiness (tests, logging, runbook)",
+            "weight": 0.2
+          },
+          {
+            "name": "Explains design choices",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewers": [
+          {
+            "role": "sme_assessor",
+            "id": "SME-DATA-04"
+          }
+        ],
+        "sign_off_required": true,
+        "checkpoint_date": "2027-03-08",
+        "on_fail": "reviewer records gaps; L&D partner proposes remediation - no automated pass/fail on probation",
+        "status": "SCHEDULED"
+      }
+    }
+  ],
+  "references": [
+    {
+      "doc_id": "JD:ROLE-DE-II:v3",
+      "score": 0.2887,
+      "metadata": {
+        "kind": "jd",
+        "role_id": "ROLE-DE-II"
+      }
+    }
+  ],
+  "versions": {
+    "rules": "rules-1.0.0",
+    "features": "feat-1.0.0",
+    "catalogue": "cat-2026.11",
+    "rubrics": {
+      "RB-HANDSON": "2.1",
+      "RB-QUIZTASK": "1.4",
+      "RB-BEHAV": "1.2",
+      "RB-DEMO": "1.0"
+    }
+  },
+  "lineage": {
+    "ingest_id": "profiles:gen_E5007_onboarding",
+    "source_sha256": "ac9afffcc59d7d033f5e547e25fa6ec5c78f3f2a0ae17cc0c73f2c0d079082d6"
+  },
+  "summary": {
+    "modules": 7,
+    "total_hours": 47,
+    "first_start": "2026-12-07",
+    "final_checkpoint": "2027-03-08"
+  },
+  "timeline_status": {
+    "status": "ON_TRACK"
+  }
+}

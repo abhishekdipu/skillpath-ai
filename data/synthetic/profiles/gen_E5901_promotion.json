@@ -1,0 +1,76 @@
+{
+  "record_id": "REC-5901",
+  "employee_id": "E5901",
+  "track": "promotion",
+  "full_name": "Kavya Chatterjee",
+  "email": "kavya.chatterjee@example.com",
+  "phone": "+91 92776 88193",
+  "as_of_date": "2026-11-30",
+  "current_role_id": "ROLE-SDE-III",
+  "target_role_id": "ROLE-TL",
+  "target_jd_version": "v9",
+  "manager_id": "MGR-36",
+  "mentor_id": "MEN-06",
+  "competency_assessment": {
+    "assessed_by": "reporting_manager",
+    "date": "2026-10-15",
+    "skills": {
+      "java": 3,
+      "system_design": 2,
+      "code_review": 3,
+      "mentoring": 4,
+      "stakeholder_mgmt": 3,
+      "project_planning": 3,
+      "spring_boot": 3,
+      "sql": 3
+    }
+  },
+  "appraisals": [
+    {
+      "cycle": "FY2024",
+      "date": "2025-03-31",
+      "rating": 3.0,
+      "strengths": [
+        "delivery"
+      ],
+      "improvements": [
+        "planning"
+      ]
+    },
+    {
+      "cycle": "FY2025",
+      "date": "2026-03-31",
+      "rating": 3.5,
+      "strengths": [
+        "ownership"
+      ],
+      "improvements": [
+        "stakeholder communication"
+      ]
+    }
+  ],
+  "feedback_360": [
+    {
+      "from_role": "product",
+      "date": "2026-09-18",
+      "skill": "code_review",
+      "rating": 6,
+      "comment": "360 pulse."
+    },
+    {
+      "from_role": "peer",
+      "date": "2026-09-11",
+      "skill": "stakeholder_mgmt",
+      "rating": 3,
+      "comment": "360 pulse."
+    },
+    {
+      "from_role": "peer",
+      "date": "2026-09-19",
+      "skill": "mentoring",
+      "rating": 4,
+      "comment": "360 pulse."
+    }
+  ],
+  "promotion_committee_notes": "Committee review pending."
+}

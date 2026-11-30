@@ -1,0 +1,76 @@
+{
+  "record_id": "REC-5106",
+  "employee_id": "E5106",
+  "track": "promotion",
+  "full_name": "Shreya Verma",
+  "email": "shreya.verma@example.com",
+  "phone": "+91 91832 22097",
+  "as_of_date": "2026-11-30",
+  "current_role_id": "ROLE-SDE-III",
+  "target_role_id": "ROLE-TL",
+  "target_jd_version": "v2",
+  "manager_id": "MGR-36",
+  "mentor_id": "MEN-14",
+  "competency_assessment": {
+    "assessed_by": "reporting_manager",
+    "date": "2026-10-15",
+    "skills": {
+      "java": 2,
+      "system_design": 4,
+      "code_review": 2,
+      "mentoring": 2,
+      "stakeholder_mgmt": 3,
+      "project_planning": 1,
+      "spring_boot": 3,
+      "sql": 4
+    }
+  },
+  "appraisals": [
+    {
+      "cycle": "FY2024",
+      "date": "2025-03-31",
+      "rating": 3.5,
+      "strengths": [
+        "delivery"
+      ],
+      "improvements": [
+        "planning"
+      ]
+    },
+    {
+      "cycle": "FY2025",
+      "date": "2026-03-31",
+      "rating": 4.0,
+      "strengths": [
+        "ownership"
+      ],
+      "improvements": [
+        "stakeholder communication"
+      ]
+    }
+  ],
+  "feedback_360": [
+    {
+      "from_role": "junior",
+      "date": "2026-09-19",
+      "skill": "stakeholder_mgmt",
+      "rating": 3,
+      "comment": "360 pulse."
+    },
+    {
+      "from_role": "product",
+      "date": "2026-09-15",
+      "skill": "system_design",
+      "rating": 4,
+      "comment": "360 pulse."
+    },
+    {
+      "from_role": "product",
+      "date": "2026-09-14",
+      "skill": "code_review",
+      "rating": 3,
+      "comment": "360 pulse."
+    }
+  ],
+  "promotion_committee_notes": "Committee review pending."
+}

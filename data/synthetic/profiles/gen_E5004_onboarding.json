@@ -1,0 +1,58 @@
+{
+  "record_id": "REC-5004",
+  "employee_id": "E5004",
+  "track": "onboarding",
+  "full_name": "Karan Kulkarni",
+  "email": "karan.kulkarni@example.com",
+  "phone": "+91 97572 45093",
+  "as_of_date": "2026-11-30",
+  "join_date": "2026-11-21",
+  "target_role_id": "ROLE-DE-II",
+  "target_jd_version": "v3",
+  "manager_id": "MGR-21",
+  "mentor_id": "MEN-04",
+  "resume": {
+    "years_experience": 5,
+    "summary": "Data engineer with pipeline experience.",
+    "skills": {
+      "python": 1,
+      "sql": 5,
+      "airflow": 1,
+      "spark": 1,
+      "git": 3,
+      "data_modeling": 3,
+      "observability": 1
+    }
+  },
+  "interview_feedback": [
+    {
+      "reviewer_id": "INT-31",
+      "date": "2026-10-22",
+      "skill": "data_modeling",
+      "rating": 3,
+      "type": "positive",
+      "comment": "Solid."
+    },
+    {
+      "reviewer_id": "INT-36",
+      "date": "2026-10-22",
+      "skill": "observability",
+      "rating": 1,
+      "type": "improvement",
+      "comment": "Needs practice."
+    },
+    {
+      "reviewer_id": "INT-17",
+      "date": "2026-10-22",
+      "skill": "git",
+      "rating": 2,
+      "type": "improvement",
+      "comment": "Needs practice."
+    }
+  ],
+  "week1_notes": {
+    "author_role": "reporting_manager",
+    "date": "2026-11-25",
+    "text": "Week-1 check-in.\nStakeholders informally expect a status update every Monday morning."
+  }
+}

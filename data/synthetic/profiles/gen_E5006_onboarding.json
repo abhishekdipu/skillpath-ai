@@ -1,0 +1,58 @@
+{
+  "record_id": "REC-5006",
+  "employee_id": "E5006",
+  "track": "onboarding",
+  "full_name": "Tanvi Rao",
+  "email": "tanvi.rao@example.com",
+  "phone": "+91 91053 44522",
+  "as_of_date": "2026-11-30",
+  "join_date": "2026-11-25",
+  "target_role_id": "ROLE-DE-II",
+  "target_jd_version": "v3",
+  "manager_id": "MGR-28",
+  "mentor_id": "MEN-13",
+  "resume": {
+    "years_experience": 2,
+    "summary": "Data engineer with pipeline experience.",
+    "skills": {
+      "python": 3,
+      "sql": 4,
+      "airflow": 4,
+      "spark": 3,
+      "git": 4,
+      "data_modeling": 2,
+      "observability": 3
+    }
+  },
+  "interview_feedback": [
+    {
+      "reviewer_id": "INT-34",
+      "date": "2026-10-26",
+      "skill": "observability",
+      "rating": 3,
+      "type": "positive",
+      "comment": "Solid."
+    },
+    {
+      "reviewer_id": "INT-13",
+      "date": "2026-10-26",
+      "skill": "python",
+      "rating": 3,
+      "type": "positive",
+      "comment": "Solid."
+    },
+    {
+      "reviewer_id": "INT-23",
+      "date": "2026-10-26",
+      "skill": "data_modeling",
+      "rating": 2,
+      "type": "improvement",
+      "comment": "Needs practice."
+    }
+  ],
+  "week1_notes": {
+    "author_role": "reporting_manager",
+    "date": "2026-11-29",
+    "text": "Week-1 check-in.\nThe team expects dbt models for the reporting mart, which the JD does not mention."
+  }
+}
