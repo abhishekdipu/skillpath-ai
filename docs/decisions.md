@@ -17,5 +17,5 @@
 | Events | `POST /api/events` webhook + file-drop listener, idempotent by `event_id` | Easy to demo live | Kafka / EventBridge consumer |
 | API | FastAPI with typed response models, split into routers | Exposes the batch / on-demand / event-driven modes; exact OpenAPI schema | AuthN/Z ([TODO](../TODO.md) B3) |
 | UI | React 18 + Vite + TypeScript, no UI framework, hand-rolled Gantt chart | A clear demo of gates, plans and live rescheduling; ~65 kB gzipped | — |
-| Unstructured parsing | Rule-based taxonomy extractor with line-level provenance | Deterministic and testable | Optional LLM extractor with the same output contract ([TODO](../TODO.md) D2) |
+| Unstructured parsing | Rule-based taxonomy extractor with line-level provenance (always) + **optional Claude extractor** (`SKILLPATH_EXTRACTOR=llm`): structured output constrained to the taxonomy, additive, validated, `needs_human_review` | Rules are deterministic and testable; the LLM catches paraphrased needs the synonyms miss, behind a human-review flag; masked text only | — |
 | Tests | pytest: unit (pure functions) + integration (pipeline, real API server) + an architecture rule test | Fast feedback, and the layering can't silently erode | CI ([TODO](../TODO.md) D5) |

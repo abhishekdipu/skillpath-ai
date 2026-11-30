@@ -7,7 +7,7 @@ def test_unsaid_vs_confirmed_with_provenance_and_ownership():
     r = parse_text(text, "profile.week1_notes", "REC-1", baseline={"git": 3})
     unsaid = {u["skill"]: u for u in r["unsaid"]}
     assert set(unsaid) == {"ssis"} and unsaid["ssis"]["level"] == 3            # ownership keyword -> level 3
-    assert unsaid["ssis"]["provenance"] == [{"source": "profile.week1_notes", "record_id": "REC-1", "line": 2}]
+    assert unsaid["ssis"]["provenance"] == [{"source": "profile.week1_notes", "record_id": "REC-1", "line": 2, "extractor": "rules"}]
     assert [c["skill"] for c in r["confirmed"]] == ["git"]
 
 
@@ -76,3 +76,39 @@ def test_d1_chroma_store_matches_the_vector_store_interface(tmp_path, monkeypatc
     hits = cs.search("rag retrieval", k=2)
     assert hits[0]["doc_id"] == "DOC:POC" and hits[0]["metadata"]["employee_key"] == "EK-1"
     assert cs.search("airflow", k=1, where={"kind": "module"})[0]["metadata"]["employee_key"] is None
+
+
+def test_d2_llm_extractor_is_additive_validated_and_flagged(monkeypatch):
+    """Fake Anthropic client: no network, no spend. Checks validation, additivity and the review flag."""
+    import json as _json
+    from types import SimpleNamespace as NS
+    from skillpath.pipeline.s2_quality_gates import llm_extractor, unstructured
+
+    reply = {"requirements": [
+        {"skill": "stakeholder_mgmt", "level": 3, "line": 2, "evidence": "paraphrase"},   # new -> added, flagged
+        {"skill": "ssis", "level": 3, "line": 1, "evidence": "dup"},                      # rules found it -> skipped
+        {"skill": "kubernetes", "level": 2, "line": 1, "evidence": "x"},                  # not in taxonomy -> dropped
+        {"skill": "git", "level": 2, "line": 99, "evidence": "x"},                        # no such line -> dropped
+    ]}
+
+    class FakeMessages:
+        def create(self, **kw):
+            assert kw["output_config"]["format"]["type"] == "json_schema" and kw["fallbacks"] == "default"
+            return NS(stop_reason="end_turn", model=kw["model"], content=[NS(type="text", text=_json.dumps(reply))])
+
+    monkeypatch.setattr(llm_extractor, "_client", lambda: NS(beta=NS(messages=FakeMessages())))
+    monkeypatch.setenv("SKILLPATH_EXTRACTOR", "llm")
+    text = "She will own the nightly SSIS job.\nShe chairs the weekly sync with the Finance leads."
+    r = unstructured.parse_text(text, "profile.week1_notes", "REC-1", baseline={})
+    items = {u["skill"]: u for u in r["unsaid"]}
+    assert set(items) == {"ssis", "stakeholder_mgmt"}
+    assert items["stakeholder_mgmt"]["needs_human_review"] and not items["ssis"]["needs_human_review"]
+    assert items["stakeholder_mgmt"]["evidence"] == ["She chairs the weekly sync with the Finance leads."]   # source quote
+    assert items["stakeholder_mgmt"]["provenance"][0]["extractor"] == "llm"
+
+
+def test_d2_llm_extractor_falls_back_on_refusal(monkeypatch):
+    from types import SimpleNamespace as NS
+    from skillpath.pipeline.s2_quality_gates import llm_extractor
+    fake = NS(beta=NS(messages=NS(create=lambda **kw: NS(stop_reason="refusal", content=[], model="m"))))
+    assert llm_extractor.extract("anything", "s", "r", client=fake) == []

@@ -51,7 +51,7 @@ def extract_requirements(text: str, source: str, record_id: str) -> list[dict]:
                 "level": rules["ownership_level"] if owned else rules["default_level"],
                 "ownership": owned,
                 "evidence": raw.strip()[:200],
-                "provenance": {"source": source, "record_id": record_id, "line": line_no},
+                "provenance": {"source": source, "record_id": record_id, "line": line_no, "extractor": "rules"},
             })
     return out
 

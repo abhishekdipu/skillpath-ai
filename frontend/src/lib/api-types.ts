@@ -599,6 +599,11 @@ export interface components {
             evidence: string[];
             /** Formal Level */
             formal_level?: number | null;
+            /**
+             * Needs Human Review
+             * @default false
+             */
+            needs_human_review: boolean;
         };
         /** GapSummary */
         GapSummary: {
@@ -853,6 +858,11 @@ export interface components {
             record_id: string;
             /** Line */
             line: number;
+            /**
+             * Extractor
+             * @default rules
+             */
+            extractor: string;
         };
         /** QualityReport */
         QualityReport: {

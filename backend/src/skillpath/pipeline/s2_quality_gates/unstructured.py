@@ -9,6 +9,7 @@ Free text is (1) PII-masked, (2) parsed into skill requirements with line-level 
 from __future__ import annotations
 
 from skillpath.domain.taxonomy import extract_requirements
+from skillpath.pipeline.s2_quality_gates import llm_extractor
 
 
 def reconcile(extractions: list[dict], baseline: dict[str, int]) -> dict:
@@ -20,6 +21,7 @@ def reconcile(extractions: list[dict], baseline: dict[str, int]) -> dict:
         cur["level"] = max(cur["level"], ex["level"])
         cur["provenance"].append(ex["provenance"])
         cur["evidence"].append(ex["evidence"])
+        cur["needs_human_review"] = cur.get("needs_human_review", False) or ex["provenance"].get("extractor") == "llm"
     for s, v in confirmed.items():
         v["formal_level"] = baseline[s]
     return {"confirmed": sorted(confirmed.values(), key=lambda x: x["skill"]),
@@ -27,7 +29,13 @@ def reconcile(extractions: list[dict], baseline: dict[str, int]) -> dict:
 
 
 def parse_text(text: str, source: str, record_id: str, baseline: dict[str, int]) -> dict:
-    return reconcile(extract_requirements(text, source, record_id), baseline)
+    """Rule-based extraction always; the optional LLM extractor only ADDS (skill, line) findings the rules missed."""
+    found = extract_requirements(text, source, record_id)
+    if llm_extractor.enabled():
+        seen = {(x["skill"], x["provenance"]["line"]) for x in found}
+        found += [x for x in llm_extractor.extract(text, source, record_id)
+                  if (x["skill"], x["provenance"]["line"]) not in seen]
+    return reconcile(found, baseline)
 
 
 def merge(*parts: dict) -> dict:

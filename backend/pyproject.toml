@@ -32,6 +32,9 @@ versioning = [
 vector = [
     "chromadb>=0.5",
 ]
+llm = [
+    "anthropic>=0.70",
+]
 
 [build-system]
 requires = ["hatchling"]

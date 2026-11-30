@@ -51,6 +51,7 @@ class Provenance(Contract):
     source: str
     record_id: str
     line: int
+    extractor: str = "rules"                      # "rules" (deterministic) or "llm" (optional, D2)
 
 
 class Extraction(Contract):
@@ -59,6 +60,7 @@ class Extraction(Contract):
     provenance: list[Provenance]
     evidence: list[str]
     formal_level: int | None = None
+    needs_human_review: bool = False              # true when any supporting evidence came from the LLM extractor
 
 
 class Unstructured(Contract):

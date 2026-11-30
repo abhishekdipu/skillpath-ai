@@ -2044,6 +2044,11 @@
        }
       ],
       "title": "Formal Level"
+     },
+     "needs_human_review": {
+      "type": "boolean",
+      "title": "Needs Human Review",
+      "default": false
      }
     },
     "additionalProperties": false,
@@ -2791,6 +2796,11 @@
      "line": {
       "type": "integer",
       "title": "Line"
+     },
+     "extractor": {
+      "type": "string",
+      "title": "Extractor",
+      "default": "rules"
      }
     },
     "additionalProperties": false,

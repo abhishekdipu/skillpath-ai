@@ -136,7 +136,7 @@ export default function Plans() {
             {!ins.data?.unstructured.unsaid.length && <p className="muted">None found.</p>}
             {ins.data?.unstructured.unsaid.map((u) => (
               <div key={u.skill} style={{ marginBottom: 12 }}>
-                <div className="row"><b>{skill(u.skill)}</b><Badge v="unsaid">required level {u.level}</Badge></div>
+                <div className="row"><b>{skill(u.skill)}</b><Badge v="unsaid">required level {u.level}</Badge>{u.needs_human_review && <Badge v="WARN">LLM · needs review</Badge>}</div>
                 {u.evidence.map((ev, i) => (
                   <div key={i} className="small muted" style={{ marginTop: 3 }}>“{ev}” <code>{u.provenance[i].source}:L{u.provenance[i].line}</code></div>
                 ))}
