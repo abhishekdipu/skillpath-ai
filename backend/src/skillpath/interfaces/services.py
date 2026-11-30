@@ -11,7 +11,7 @@ from skillpath.core.io import read_json
 from skillpath.domain.enums import CAPACITY_EVENTS, EVENT_LABELS, TRACK_LABELS, Severity
 from skillpath.domain.taxonomy import taxonomy
 from skillpath.governance.rbac import view
-from skillpath.stores import lake, oltp, plans
+from skillpath.stores import effective, lake, oltp, plans
 
 
 class NotFound(LookupError):
@@ -142,7 +142,7 @@ def submit_event(event: dict) -> dict | None:
 # ---------------- governance ----------------
 def role_view(employee_id: str, role: str) -> dict:
     k = key_for(employee_id)
-    prof, sched = lake.profile(k), lake.schedule(k)
+    prof, sched = lake.profile(k), effective.schedule(k)
     rec = {**oltp.pii_row(k), "employee_key": k, "track": prof["track"],
            "interview_feedback": prof["evidence"] if prof["track"] == "onboarding" else None,
            "feedback_360": prof["evidence"] if prof["track"] == "promotion" else None,

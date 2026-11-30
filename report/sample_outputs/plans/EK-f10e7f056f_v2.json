@@ -7,7 +7,7 @@
   "track": "poc_shift",
   "track_label": "Work-Stack / PoC Shift",
   "target": "POC-77",
-  "created_at": "2026-11-30T19:32:43.552363Z",
+  "created_at": "2026-11-30T19:52:12.821303Z",
   "trigger": "EVT-003",
   "status": "PENDING_APPROVAL",
   "approval_required_from": "poc_manager",

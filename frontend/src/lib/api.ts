@@ -20,7 +20,7 @@ export const api = {
   registry: () => req<{ features: { name: string; group: string; formula: string; safeguards?: string[] }[] }>("/registry"),
   search: (q: string) => req<SearchHit[]>(`/search?q=${encodeURIComponent(q)}`),
   roles: () => req<string[]>("/roles"),
-  run: (with_events: boolean) => post<Manifest>("/runs", { with_events, fresh: true }),
+  run: (fresh: boolean, with_events: boolean) => post<Manifest>("/runs", { fresh, with_events }),
   latestRun: () => req<Manifest | null>("/runs/latest"),
   quality: () => req<Quality>("/quality"),
   employees: () => req<Employee[]>("/employees"),

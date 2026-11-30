@@ -826,15 +826,15 @@ export interface components {
         /** RunRequest */
         RunRequest: {
             /**
+             * Fresh
+             * @default false
+             */
+            fresh: boolean;
+            /**
              * With Events
              * @default false
              */
             with_events: boolean;
-            /**
-             * Fresh
-             * @default true
-             */
-            fresh: boolean;
         };
         /**
          * ScheduleEvent

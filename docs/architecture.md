@@ -34,7 +34,7 @@ import only *s1…sN*. `backend/tests/unit/test_architecture.py` enforces both r
 | `core` | `settings.py` (every path from one root, nothing computed at import), `log.py` (structured JSON-lines + audit log), `io.py` |
 | `domain` | `enums.py` (vocabulary), `models.py` (typed contracts), `records.py` (raw input schemas), `catalogue.py` (JD baseline, module selection, ordering, pure), `taxonomy.py` (skills + text extraction) |
 | `governance` | `pii.py` (masking, pseudonymisation), `rbac.py` (role-based visibility) |
-| `stores` | `lake.py` (Bronze/Silver/Quarantine access), `oltp.py`, `olap.py`, `vector.py`, `plans.py` (plan repository) |
+| `stores` | `lake.py` (Bronze/Silver/Quarantine access), `effective.py` (Silver + durable event log = current state), `oltp.py`, `olap.py`, `vector.py`, `plans.py` (plan repository) |
 | `pipeline` | `s1_ingestion` · `s2_quality_gates` · `s3_storage` · `s4_feature_store` · `s5_planning` · `s6_fairness_audit` · `s7_schedule_events` |
 | `orchestration` | `stages.py` (registry), `runner.py`, `manifest.py`, `prefect_flow.py`, `drift.py` |
 | `interfaces` | `services.py` (the only thing CLI/API call), `cli.py`, `api/` (FastAPI app + routers) |
@@ -58,7 +58,7 @@ Each stage reads its inputs and writes its outputs through `stores/`. The output
 - **Silver** (`runtime/lake/silver/`): clean, masked, pseudonymised profiles, schedules, ad-hoc docs, reference data, feature snapshots.
 - **Quarantine** (`runtime/lake/quarantine/`): failed records (masked) with every issue and its routing.
 - **OLAP** (DuckDB): `dim_employee`, `fact_evidence`, `dim_module`, `dim_jd`, `feature_values_offline`, `quality_results`, `plan_history`, `schedule_events`.
-- **OLTP** (SQLite): `pii_vault`, `plans` (all versions), `active_plan`, `timeline_items`, `online_features`, `events_processed`, `approvals`.
+- **OLTP** (SQLite): `pii_vault`, `plans` (all versions), `active_plan`, `timeline_items`, `online_features`, `events_processed` (the durable event log, with the full event JSON), `approvals`.
 - **Vector / document store**: current JDs, rubrics, module descriptions and masked ad-hoc docs. Planning attaches the most relevant ones to each plan.
 
 ## Interfaces

@@ -15,9 +15,10 @@ export default function Pipeline() {
   const [err, setErr] = useState<string | null>(null);
   const m: Manifest | null = latest.data;
 
-  const run = async (withEvents: boolean) => {
-    setRunning(withEvents ? "events" : "batch"); setErr(null);
-    try { latest.setData(await api.run(withEvents)); } catch (e) { setErr((e as Error).message); } finally { setRunning(null); }
+  const run = async (fresh: boolean) => {
+    if (fresh && !window.confirm("Reset & rebuild deletes all runtime state - plan history, approvals and processed events - and rebuilds from the source data, then replays the sample events. Continue?")) return;
+    setRunning(fresh ? "reset" : "run"); setErr(null);
+    try { latest.setData(await api.run(fresh, fresh)); } catch (e) { setErr((e as Error).message); } finally { setRunning(null); }
   };
 
   const res = (name: string) => m?.stages.find((s) => s.stage === name)?.result as Record<string, any> | undefined;
@@ -25,10 +26,10 @@ export default function Pipeline() {
 
   return (
     <>
-      <PageHead title="Pipeline run" sub="Batch mode: Ingestion → Quality gates → Storage (OLAP · Vector · OLTP) → Feature store → Plan & evaluation generation, optionally followed by replaying the sample schedule-change events."
+      <PageHead title="Pipeline run" sub="Batch mode: Ingestion → Quality gates → Storage (OLAP · Vector · OLTP) → Feature store → Planning → Fairness audit. Re-runs are non-destructive: unchanged plans get no new version, and approvals and processed events are kept."
         right={<div className="row">
-          <button className="btn" disabled={!!running} onClick={() => run(false)}>{running === "batch" ? "Running…" : "Run batch"}</button>
-          <button className="btn primary" disabled={!!running} onClick={() => run(true)}>{running === "events" ? "Running…" : "Run batch + sample events"}</button>
+          <button className="btn primary" disabled={!!running} onClick={() => run(false)} title="Re-ingest sources and recompute; keeps plan history, approvals and processed events">{running === "run" ? "Running…" : "Run pipeline"}</button>
+          <button className="btn danger" disabled={!!running} onClick={() => run(true)} title="Delete all runtime state and rebuild from sources">{running === "reset" ? "Rebuilding…" : "Reset & rebuild"}</button>
         </div>} />
       {err && <div className="banner bad"><span className="err">Run failed:</span> {err}</div>}
       <State loading={latest.loading} error={latest.error} empty={!latest.loading && !m ? "No runs yet - click Run." : undefined} />

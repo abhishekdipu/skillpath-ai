@@ -8,8 +8,8 @@ from pydantic import BaseModel
 
 
 class RunRequest(BaseModel):
-    with_events: bool = False
-    fresh: bool = True
+    fresh: bool = False        # non-destructive by default; True wipes runtime state (history, approvals, events)
+    with_events: bool = False  # replay the sample schedule-change events after the batch
 
 
 class ApprovalRequest(BaseModel):

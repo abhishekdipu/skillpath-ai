@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS online_features (
   PRIMARY KEY (employee_key, feature_name));
 CREATE TABLE IF NOT EXISTS events_processed (
   event_id TEXT PRIMARY KEY, employee_key TEXT, type TEXT, processed_at TEXT, latency_ms REAL,
-  from_version INTEGER, to_version INTEGER);
+  from_version INTEGER, to_version INTEGER, event_json TEXT);
 CREATE TABLE IF NOT EXISTS approvals (
   plan_id TEXT, version INTEGER, approver_role TEXT, approver_id TEXT, decision TEXT, comment TEXT, ts TEXT);
 """
@@ -38,11 +38,19 @@ def connect():
     con = sqlite3.connect(settings.paths().oltp)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    _migrate(con)
     try:
         yield con
         con.commit()
     finally:
         con.close()
+
+
+def _migrate(con: sqlite3.Connection) -> None:
+    """Additive, idempotent schema migrations for stores created by older versions."""
+    cols = {r["name"] for r in con.execute("PRAGMA table_info(events_processed)")}
+    if "event_json" not in cols:
+        con.execute("ALTER TABLE events_processed ADD COLUMN event_json TEXT")
 
 
 def upsert_vault(rows: list[dict]) -> None:
@@ -94,10 +102,20 @@ def active_plan(employee_key: str) -> dict | None:
         return json.loads(row["plan_json"]) if row else None
 
 
-def record_event(event_id: str, employee_key: str, etype: str, latency_ms: float, v_from: int, v_to: int) -> None:
+def record_event(event: dict, employee_key: str, latency_ms: float, v_from: int, v_to: int) -> None:
+    """Durable event log: the system of record for schedule changes (Silver is rebuilt from sources)."""
     with connect() as con:
-        con.execute("INSERT OR REPLACE INTO events_processed VALUES (?,?,?,?,?,?,?)",
-                    (event_id, employee_key, etype, datetime.now(timezone.utc).isoformat(), latency_ms, v_from, v_to))
+        con.execute("INSERT OR REPLACE INTO events_processed VALUES (?,?,?,?,?,?,?,?)",
+                    (event["event_id"], employee_key, event["type"], datetime.now(timezone.utc).isoformat(),
+                     latency_ms, v_from, v_to, json.dumps(event, default=str)))
+
+
+def processed_events(employee_key: str) -> list[dict]:
+    """Every processed schedule event for one employee, in processing order."""
+    with connect() as con:
+        rows = con.execute("SELECT event_json FROM events_processed WHERE employee_key=? AND event_json IS NOT NULL "
+                           "ORDER BY processed_at, rowid", (employee_key,)).fetchall()
+        return [json.loads(r["event_json"]) for r in rows]
 
 
 def event_seen(event_id: str) -> bool:

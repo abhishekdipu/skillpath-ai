@@ -2194,15 +2194,15 @@
    },
    "RunRequest": {
     "properties": {
+     "fresh": {
+      "type": "boolean",
+      "title": "Fresh",
+      "default": false
+     },
      "with_events": {
       "type": "boolean",
       "title": "With Events",
       "default": false
-     },
-     "fresh": {
-      "type": "boolean",
-      "title": "Fresh",
-      "default": true
      }
     },
     "type": "object",

@@ -22,7 +22,7 @@ from skillpath.domain.models import Diff, Schedule, ScheduleEvent, contract
 from skillpath.pipeline.s5_planning.generator import finalise, publish
 from skillpath.pipeline.s5_planning.scheduler import schedule, validate_prerequisites
 from skillpath.pipeline.s7_schedule_events.diff import render_md, timeline_diff
-from skillpath.stores import lake, olap, oltp, plans
+from skillpath.stores import effective, lake, olap, oltp, plans
 
 STAGE = "schedule_events"
 
@@ -52,14 +52,13 @@ def process_event(raw: dict) -> dict | None:
     if not old:
         raise EventError(f"no active plan for {key}")
 
-    sched = lake.schedule(key)
+    # Effective schedule (Silver base + earlier events) plus this event. The event itself is persisted in the
+    # OLTP event log below, so re-runs and on-demand regeneration see it too.
+    sched = effective.schedule(key)
     new = deepcopy(old)
     if ev["type"] in CAPACITY_EVENTS:
-        sched["calendar"].append({"type": ev["type"], "start": ev["start"], "end": ev["end"],
-                                  "hours_per_week": ev["hours_per_week"], "source": ev.get("source", "event"),
-                                  "event_id": ev["event_id"]})
-        sched["schedule_version"] = (sched.get("schedule_version") or 1) + 1
-        lake.write_schedule(contract(Schedule, sched))
+        sched["calendar"].append(effective.window(ev))
+        sched = contract(Schedule, {**sched, "schedule_version": sched["schedule_version"] + 1})
     else:
         new["deadline"] = ev["new_deadline"]
 
@@ -87,7 +86,7 @@ def process_event(raw: dict) -> dict | None:
     d["latency_ms"] = latency
     d = contract(Diff, {**d, "event": ev})
     plans.save_diff(d, render_md(d, ev))
-    oltp.record_event(ev["event_id"], key, ev["type"], latency, old["version"], new["version"])
+    oltp.record_event(ev, key, latency, old["version"], new["version"])
     olap.record_event(ev, key, d["plan_slip_days"], latency)
     log.audit("reschedule", actor="schedule_listener", subject=new["plan_id"], event_id=ev["event_id"],
               from_version=old["version"], to_version=new["version"])

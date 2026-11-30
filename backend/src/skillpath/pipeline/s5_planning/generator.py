@@ -14,7 +14,7 @@ from skillpath.pipeline.s5_planning.evaluation import build_evaluation
 from skillpath.pipeline.s5_planning.render import plan_markdown
 from skillpath.pipeline.s5_planning.scheduler import (hours_needed_for_deadline, next_monday_after, schedule,
                                                       validate_prerequisites)
-from skillpath.stores import lake, plans
+from skillpath.stores import effective, lake, plans
 from skillpath.stores.vector import VectorStore
 
 STAGE = "plan_engine"
@@ -54,7 +54,7 @@ def build_items(scheduled: list[dict], meta: dict, profile: dict, rubrics: dict,
 
 
 def generate(employee_key: str, trigger: str = "initial") -> dict:
-    profile = lake.profile(employee_key)
+    profile = effective.profile(employee_key)
     feats = online_features(employee_key)
     sched = schedule_for(employee_key)
     modules, sme_dir = lake.reference("modules"), lake.reference("sme")
@@ -115,10 +115,24 @@ def generate(employee_key: str, trigger: str = "initial") -> dict:
     if profile["track"] == Track.POC_SHIFT:
         plan["deadline"] = profile["assignment"]["deadline"]
     finalise(plan, modules)
+    if prev and fingerprint(contract(Plan, plan)) == fingerprint(prev):
+        log.event(STAGE, "plan unchanged - no new version", employee_key=employee_key, version=prev["version"],
+                  trigger=trigger)
+        return prev
     publish(plan)
     log.event(STAGE, "plan generated", employee_key=employee_key, track=profile["track"], version=version,
               modules=len(items), end=plan["summary"]["final_checkpoint"], status=plan["timeline_status"]["status"])
     return plan
+
+
+# Fields that describe a version rather than its content.
+_VERSION_FIELDS = {"version", "parent_version", "created_at", "trigger", "status", "approval", "is_active"}
+
+
+def fingerprint(plan: dict) -> dict:
+    """Plan content without version bookkeeping. Equal fingerprints => regenerating adds no new version, so
+    re-runs and on-demand requests are idempotent and approvals on the active version are preserved."""
+    return {k: v for k, v in plan.items() if k not in _VERSION_FIELDS}
 
 
 def finalise(plan: dict, modules: list[dict]) -> None:

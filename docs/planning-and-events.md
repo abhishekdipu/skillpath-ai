@@ -28,14 +28,19 @@
 1. validate against the `ScheduleEvent` contract;
 2. check idempotency (`event_id`);
 3. resolve the pseudonym;
-4. append the window to the Silver schedule, or update the deadline;
+4. apply the window or the new deadline on top of the **effective state** (Silver base + earlier events, `stores/effective.py`);
 5. re-simulate from plan start with the **same module order**, so content never changes because of capacity;
 6. re-validate prerequisites;
 7. save v(N+1) with its parent and a `PENDING_APPROVAL` status;
 8. write a versioned **timeline diff** (`runtime/outputs/diffs/<key>_vN_to_vN+1.{json,md}`);
-9. record latency.
+9. record the event in the **durable OLTP event log**, with its latency.
 
 Modules that finished before the event keep their dates automatically.
+
+Silver is rebuilt from the source systems on every run, but events happened *after* ingestion. So events live in the OLTP log, and every consumer reads the effective state: features, planning, the fairness audit, the listener and the API. As a result:
+- a non-destructive re-run keeps every event's effect;
+- an on-demand regeneration keeps a shifted deadline;
+- regeneration is **idempotent**: if a newly generated plan has the same content as the active version, no new version is created, so approvals are preserved.
 
 ## Results (showcase cases, `report/sample_outputs/`)
 

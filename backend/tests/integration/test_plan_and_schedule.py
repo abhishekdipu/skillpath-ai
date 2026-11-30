@@ -59,3 +59,30 @@ def test_duplicate_event_is_idempotent(pipeline_root):
     from skillpath.pipeline.s7_schedule_events.listener import process_event
     ev = json.loads((root / "data/synthetic/events/EVT-001_release_crunch_E1001.json").read_text())
     assert process_event(ev) is None
+
+
+def test_b1_on_demand_regeneration_keeps_deadline_shift(pipeline_root):
+    """B1: regenerating after a deadline-shift event must not revert to the source deadline."""
+    from skillpath.interfaces import services
+    before = [p["version"] for p in services.plan_versions("E3003")]
+    plan = services.on_demand_plan("E3003")
+    assert plan["deadline"] == "2027-01-08"
+    assert plan["timeline_status"]["status"] == "AT_RISK"
+    assert [p["version"] for p in services.plan_versions("E3003")] == before   # content unchanged -> no new version
+
+
+def test_b2_keep_run_is_idempotent_and_preserves_events_and_approvals(pipeline_root):
+    """B2: a non-destructive re-run must keep event effects, plan history and approvals."""
+    from skillpath.interfaces import services
+    from skillpath.orchestration.runner import run
+    from skillpath.stores import effective, oltp
+    services.approve("E1001", 2, "reporting_manager", "MGR-21", "approve", "regression test")
+    before = {e: [p["version"] for p in services.plan_versions(e)] for e in ("E1001", "E2002", "E3003")}
+
+    manifest = run(fresh=False, with_events=True)
+
+    assert manifest["status"] == "SUCCESS"
+    assert {e: [p["version"] for p in services.plan_versions(e)] for e in before} == before
+    assert next(p for p in services.plan_versions("E1001") if p["version"] == 2)["status"] == "APPROVED"
+    calendar = effective.schedule(oltp.key_for_employee("E1001"))["calendar"]
+    assert "EVT-001" in {c.get("event_id") for c in calendar}

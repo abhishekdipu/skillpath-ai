@@ -14,7 +14,7 @@ from statistics import mean
 
 from skillpath.domain.catalogue import select_modules
 from skillpath.pipeline.s4_feature_store.definitions import compute_features
-from skillpath.stores import lake, plans
+from skillpath.stores import effective, lake, plans
 
 SCORE_KEYS = ("jd_match_score", "skill_gaps", "improvement_severity", "feedback_strength", "requirements")
 
@@ -30,10 +30,10 @@ def _counterfactual(sched: dict) -> dict:
 def audit() -> dict:
     jds, modules = lake.reference("jds"), lake.reference("modules")
     violations, groups = [], {}
-    profiles = lake.profiles()
+    profiles = effective.profiles()
     for p in profiles:
         key = p["employee_key"]
-        sched = lake.schedule(key)
+        sched = effective.schedule(key)
         a, _ = compute_features(p, sched, jds, modules, p["as_of_date"])
         b, _ = compute_features(p, _counterfactual(sched), jds, modules, p["as_of_date"])
         diff = [k for k in SCORE_KEYS if a.get(k) != b.get(k)]

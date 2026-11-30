@@ -113,10 +113,12 @@ Each step should leave the tests green and be pushed on its own.
 
 ## B. Bugs and risks found in the review
 
-- [ ] **B1 (P1) On-demand regeneration undoes a deadline shift.** `generator.py:120` reads the deadline from the Silver profile. `listener.py:73` writes the new deadline only into the plan. So `skillpath plan E3003` after EVT-003 goes back to 12 Feb.
+- [x] **B1 (P1) On-demand regeneration undoes a deadline shift.** `generator.py:120` reads the deadline from the Silver profile. `listener.py:73` writes the new deadline only into the plan. So `skillpath plan E3003` after EVT-003 goes back to 12 Feb.
   Fix: persist `assignment.deadline` (with a version and provenance) on deadline events, or keep an assignment record in OLTP that both paths read.
-- [ ] **B2 (P1) "Run batch" in the UI wipes everything.** It sends `fresh=true`, so approvals, plan history and event history are lost.
+  ✅ **Done:** events are stored in full in the OLTP event log, and `stores/effective.py` applies them on top of Silver for every consumer. Regression test: `test_b1_…`.
+- [x] **B2 (P1) "Run batch" in the UI wipes everything.** It sends `fresh=true`, so approvals, plan history and event history are lost.
   Fix: default the UI to a non-destructive run, put "Reset & rebuild" behind a confirm dialog, and check that `--keep` re-runs don't create duplicate plan versions.
+  ✅ **Done:** the API defaults to `fresh=false`; the UI has "Run pipeline" plus a confirm-guarded "Reset & rebuild". Plan generation is idempotent (an unchanged content fingerprint means no new version). Regression test: `test_b2_…`.
 - [ ] **B3 (P1) The API has no access control.** RBAC is applied only on `/view`. `/plans`, `/insights` and `/quality` return everything.
   Fix: add an `X-Role` header (demo-grade) and apply `rbac.view` / filters on every read endpoint. Document that this is not real authentication.
 - [ ] **B4 (P2) Timestamps inside output files make DVC hashes change on every run.** `created_at`, `processed_at` and `computed_at` are the culprits.

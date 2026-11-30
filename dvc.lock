@@ -20,7 +20,7 @@ stages:
     outs:
     - path: runtime/lake/bronze
       hash: md5
-      md5: f0d120c7870a46df6077fb968e396e97.dir
+      md5: 058298c48a9619b82efd3c6e97790517.dir
       size: 73453
       nfiles: 34
   quality_gates:
@@ -46,13 +46,13 @@ stages:
       size: 1811
     - path: runtime/lake/bronze
       hash: md5
-      md5: f0d120c7870a46df6077fb968e396e97.dir
+      md5: 058298c48a9619b82efd3c6e97790517.dir
       size: 73453
       nfiles: 34
     outs:
     - path: runtime/lake/quarantine
       hash: md5
-      md5: 647711992707237d85f6012fc23a1914.dir
+      md5: b417db60b95fff5a430141d02c92e68c.dir
       size: 6830
       nfiles: 3
     - path: runtime/lake/silver/_gate_report.json
@@ -66,7 +66,7 @@ stages:
       nfiles: 3
     - path: runtime/lake/silver/profiles
       hash: md5
-      md5: b08caa7660ee57f0d23e52743689414a.dir
+      md5: 635cbba5a21e33d3a008aa99007ba1e1.dir
       size: 56024
       nfiles: 21
     - path: runtime/lake/silver/reference
@@ -76,8 +76,8 @@ stages:
       nfiles: 5
     - path: runtime/lake/silver/schedules
       hash: md5
-      md5: c617c4e886ea9b6e72720e12cd4997d2.dir
-      size: 6357
+      md5: 3c31956238d906a1f010f3d1708f42ea.dir
+      size: 5978
       nfiles: 21
   storage:
     cmd: uv run --project backend skillpath stage storage
@@ -89,9 +89,9 @@ stages:
       nfiles: 4
     - path: backend/src/skillpath/stores
       hash: md5
-      md5: 4c08c6d6ff5a0deb4d0de6a0dae2e1ba.dir
-      size: 69726
-      nfiles: 12
+      md5: e5ba7cc926634e2a9147d041cc972ac7.dir
+      size: 78492
+      nfiles: 14
     - path: runtime/lake/silver/adhoc
       hash: md5
       md5: 95272942df54aff2d59e48e9a70f3350.dir
@@ -99,7 +99,7 @@ stages:
       nfiles: 3
     - path: runtime/lake/silver/profiles
       hash: md5
-      md5: b08caa7660ee57f0d23e52743689414a.dir
+      md5: 635cbba5a21e33d3a008aa99007ba1e1.dir
       size: 56024
       nfiles: 21
     - path: runtime/lake/silver/reference
@@ -110,7 +110,7 @@ stages:
     outs:
     - path: runtime/stores/vector.json
       hash: md5
-      md5: adced32a50065b991f47499ea20834ec
+      md5: e4705d9bbf9caedd8ff7c9469abf56f4
       size: 31991
   feature_store:
     cmd: uv run --project backend skillpath stage feature_store
@@ -121,8 +121,8 @@ stages:
       size: 4646
     - path: backend/src/skillpath/pipeline/s4_feature_store
       hash: md5
-      md5: fdfe7955089bd1947cb81a04e3cc2b4c.dir
-      size: 31132
+      md5: 8495ed83607c14252c8467046f665646.dir
+      size: 31199
       nfiles: 8
     - path: config/feature_registry.yaml
       hash: md5
@@ -130,7 +130,7 @@ stages:
       size: 4196
     - path: runtime/lake/silver/profiles
       hash: md5
-      md5: b08caa7660ee57f0d23e52743689414a.dir
+      md5: 635cbba5a21e33d3a008aa99007ba1e1.dir
       size: 56024
       nfiles: 21
     - path: runtime/lake/silver/reference
@@ -140,8 +140,8 @@ stages:
       nfiles: 5
     - path: runtime/lake/silver/schedules
       hash: md5
-      md5: c617c4e886ea9b6e72720e12cd4997d2.dir
-      size: 6357
+      md5: 3c31956238d906a1f010f3d1708f42ea.dir
+      size: 5978
       nfiles: 21
     outs:
     - path: runtime/lake/silver/features
@@ -154,8 +154,8 @@ stages:
     deps:
     - path: backend/src/skillpath/pipeline/s5_planning
       hash: md5
-      md5: 2b3369a65699aeb7f2cdc9f88f2e29e7.dir
-      size: 45848
+      md5: a17fd77725ae6fc9a51d91bc89f73323.dir
+      size: 47689
       nfiles: 10
     - path: config/rules.yaml
       hash: md5
@@ -173,12 +173,12 @@ stages:
       nfiles: 5
     - path: runtime/stores/vector.json
       hash: md5
-      md5: adced32a50065b991f47499ea20834ec
+      md5: e4705d9bbf9caedd8ff7c9469abf56f4
       size: 31991
     outs:
     - path: runtime/outputs/plans
       hash: md5
-      md5: c2abd8031672bd9c03df539c60c3a30b.dir
+      md5: 6165aa881967527eb7d2f9b3f24d1b79.dir
       size: 268220
       nfiles: 48
   fairness_audit:
@@ -186,8 +186,8 @@ stages:
     deps:
     - path: backend/src/skillpath/pipeline/s6_fairness_audit
       hash: md5
-      md5: 0fef44e3910ad2f8f44321c07b020e63.dir
-      size: 10001
+      md5: 926a14d9aeaccc832c3a4b398544308d.dir
+      size: 10057
       nfiles: 4
     - path: runtime/lake/silver/features
       hash: md5
@@ -196,7 +196,7 @@ stages:
       nfiles: 21
     - path: runtime/outputs/plans
       hash: md5
-      md5: c2abd8031672bd9c03df539c60c3a30b.dir
+      md5: 6165aa881967527eb7d2f9b3f24d1b79.dir
       size: 268220
       nfiles: 48
     outs:
