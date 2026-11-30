@@ -14,13 +14,14 @@ from copy import deepcopy
 from datetime import date, datetime, timezone
 
 from skillpath.core import settings
-from skillpath.common import log
-from skillpath.common.io import read_json, write_json
-from skillpath.plan_engine.generator import finalise
-from skillpath.plan_engine.scheduler import schedule, validate_prerequisites
-from skillpath.schedule_events.diff import render_md, timeline_diff
-from skillpath.storage import oltp, olap
-from skillpath.storage.loader import reference
+from skillpath.core import log
+from skillpath.core.io import read_json, write_json
+from skillpath.pipeline.s5_planning.generator import finalise
+from skillpath.pipeline.s5_planning.scheduler import schedule, validate_prerequisites
+from skillpath.pipeline.s7_schedule_events.diff import render_md, timeline_diff
+from skillpath.stores import oltp
+from skillpath.stores import olap
+from skillpath.pipeline.s3_storage.loader import reference
 
 STAGE = "schedule_events"
 CAPACITY_TYPES = {"release_crunch", "approved_leave", "client_travel", "shift_duty", "quarter_end_close", "audit"}

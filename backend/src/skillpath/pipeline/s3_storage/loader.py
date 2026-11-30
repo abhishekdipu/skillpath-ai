@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from skillpath.core import settings
-from skillpath.common import log
-from skillpath.common.io import read_json
-from skillpath.storage import olap
-from skillpath.storage.vector import VectorStore
+from skillpath.core import log
+from skillpath.core.io import read_json
+from skillpath.stores import olap
+from skillpath.stores.vector import VectorStore
 
 STAGE = "storage"
 

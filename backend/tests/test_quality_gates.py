@@ -49,7 +49,7 @@ def test_silver_is_pseudonymised(pipeline_root):
 
 
 def test_rbac_hides_committee_notes():
-    from skillpath.common.rbac import view
+    from skillpath.governance.rbac import view
     rec = {"promotion_committee_notes": "x", "full_name": "y", "calendar": [{"start": "a", "end": "b", "type": "leave"}]}
     v = view(rec, "reporting_manager")
     assert v["promotion_committee_notes"].startswith("<redacted")

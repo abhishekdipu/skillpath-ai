@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from prefect import flow, get_run_logger, task
 
-from skillpath.orchestration.pipeline import CORE, STAGES, finish_manifest, new_manifest
+from skillpath.orchestration.runner import CORE, STAGES, finish_manifest, new_manifest
 
 # Ingestion reads external sources -> retry; downstream stages are deterministic -> no retry.
 RETRIES = {"ingestion": 2}
@@ -21,7 +21,7 @@ RETRIES = {"ingestion": 2}
 def _make_task(name: str):
     @task(name=name, retries=RETRIES.get(name, 0), retry_delay_seconds=1)
     def _run() -> dict:
-        from skillpath.orchestration.pipeline import run_stage
+        from skillpath.orchestration.runner import run_stage
         entry = run_stage(name)
         if entry["status"] == "FAILED":
             raise RuntimeError(entry["error"])

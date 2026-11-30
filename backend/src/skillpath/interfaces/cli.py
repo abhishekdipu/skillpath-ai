@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     settings.ensure_dirs()
 
     if args.cmd == "run":
-        from skillpath.orchestration.pipeline import run
+        from skillpath.orchestration.runner import run
         m = run(fresh=not args.keep, with_events=args.with_events)
         print(json.dumps({"run_id": m["run_id"], "status": m["status"],
                           "stages": [(s["stage"], s["status"], s["duration_ms"]) for s in m["stages"]],
@@ -62,8 +62,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if m["status"] == "SUCCESS" else 1
 
     if args.cmd == "stage":
-        from skillpath.common import log
-        from skillpath.orchestration.pipeline import STAGES, run_stage
+        from skillpath.core import log
+        from skillpath.orchestration.runner import STAGES, run_stage
         if args.name not in STAGES:
             raise SystemExit(f"unknown stage {args.name}; choose from {list(STAGES)}")
         log.set_run_id(f"stage-{args.name}")
@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({k: v for k, v in entry.items() if k != "result"}, default=str))
         return 0 if entry["status"] == "SUCCESS" else 1
     if args.cmd == "export-samples":
-        from skillpath.orchestration.pipeline import export_samples
+        from skillpath.orchestration.runner import export_samples
         files = export_samples()
         print(f"exported {len(files)} files to report/sample_outputs/")
         return 0
@@ -81,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"run_id": m["run_id"], "status": m["status"]}, indent=2))
         return 0 if m["status"] == "SUCCESS" else 1
 
-    from skillpath.storage import oltp
+    from skillpath.stores import oltp
 
     def key(emp: str) -> str:
         k = oltp.key_for_employee(emp)
@@ -90,19 +90,19 @@ def main(argv: list[str] | None = None) -> int:
         return k
 
     if args.cmd == "plan":
-        from skillpath.features.store import materialize
-        from skillpath.plan_engine.generator import generate
+        from skillpath.pipeline.s4_feature_store.store import materialize
+        from skillpath.pipeline.s5_planning.generator import generate
         materialize()
         plan = generate(key(args.employee_id), trigger="on_demand")
         print((settings.paths().plans_out / f"{plan['employee_key']}_v{plan['version']}.md").read_text())
     elif args.cmd == "event":
-        from skillpath.schedule_events.listener import drain_inbox
+        from skillpath.pipeline.s7_schedule_events.listener import drain_inbox
         shutil.copy(args.file, settings.paths().event_inbox / args.file.name)
         for d in drain_inbox():
             stem = f"{d['plan_id'].removeprefix('PLAN-')}_v{d['from_version']}_to_v{d['to_version']}"
             print((settings.paths().diffs_out / f"{stem}.md").read_text())
     elif args.cmd == "listen":
-        from skillpath.schedule_events.listener import drain_inbox, listen
+        from skillpath.pipeline.s7_schedule_events.listener import drain_inbox, listen
         drain_inbox() if args.once else listen()
     elif args.cmd == "approve":
         k = key(args.employee_id)
@@ -110,10 +110,10 @@ def main(argv: list[str] | None = None) -> int:
                              "reject" if args.reject else "approve", args.comment)
         print(f"PLAN-{k} v{args.version}: {'REJECTED' if args.reject else 'APPROVED'} by {args.as_role}:{args.approver}")
     elif args.cmd == "view":
-        from skillpath.services import role_view
+        from skillpath.interfaces.services import role_view
         print(json.dumps(role_view(args.employee_id, args.as_role), indent=2))
     elif args.cmd == "search":
-        from skillpath.storage.vector import VectorStore
+        from skillpath.stores.vector import VectorStore
         for h in VectorStore.load().search(args.query, k=5):
             print(f"{h['score']:.3f}  {h['doc_id']}  {h['metadata']}")
     return 0

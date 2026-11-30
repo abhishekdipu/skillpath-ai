@@ -16,8 +16,8 @@ dependencies = [
 dev = ["pytest>=8.0"]
 
 [project.scripts]
-skillpath = "skillpath.cli:main"
-skillpath-api = "skillpath.api.app:main"
+skillpath = "skillpath.interfaces.cli:main"
+skillpath-api = "skillpath.interfaces.api.app:main"
 
 [project.optional-dependencies]
 orchestration = [

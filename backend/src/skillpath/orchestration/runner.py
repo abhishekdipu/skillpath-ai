@@ -19,38 +19,38 @@ from datetime import datetime, timezone
 from typing import Callable
 
 from skillpath.core import settings
-from skillpath.common import log
-from skillpath.common.io import read_json, sha256_file, write_json
+from skillpath.core import log
+from skillpath.core.io import read_json, sha256_file, write_json
 
 
 def _ingestion():
-    from skillpath.ingestion import ingest
+    from skillpath.pipeline.s1_ingestion import ingest
     return ingest.run()
 
 
 def _quality_gates():
-    from skillpath.quality_gates import gate
+    from skillpath.pipeline.s2_quality_gates import gate
     return gate.run()
 
 
 def _storage():
-    from skillpath.storage import loader
+    from skillpath.pipeline.s3_storage import loader
     return loader.run()
 
 
 def _feature_store():
-    from skillpath.features import store
+    from skillpath.pipeline.s4_feature_store import store
     return store.materialize()
 
 
 def _plan_engine():
-    from skillpath.plan_engine import generator
+    from skillpath.pipeline.s5_planning import generator
     return [{"plan": p["plan_id"], "v": p["version"], "end": p["summary"]["final_checkpoint"],
              "status": p["timeline_status"]["status"]} for p in generator.run_batch()]
 
 
 def _fairness_audit():
-    from skillpath.features.fairness import audit
+    from skillpath.pipeline.s6_fairness_audit.audit import audit
     result = audit()
     write_json(settings.paths().governance_out / "fairness_report.json", result)
     write_json(settings.paths().governance_out / "fairness_summary.json", {   # DVC metrics
@@ -63,7 +63,7 @@ def _fairness_audit():
 
 
 def _schedule_events():
-    from skillpath.schedule_events import listener
+    from skillpath.pipeline.s7_schedule_events import listener
     for src in sorted((settings.paths().source / "events").glob("*.json")):
         shutil.copy(src, settings.paths().event_inbox / src.name)
     return [{"plan": d["plan_id"], "slip_days": d["plan_slip_days"], "status": d["timeline_status"]}

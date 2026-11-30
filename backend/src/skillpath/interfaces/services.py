@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 
 from skillpath.core import settings
-from skillpath.common.io import read_json
-from skillpath.common.rbac import view
-from skillpath.storage import oltp
+from skillpath.core.io import read_json
+from skillpath.governance.rbac import view
+from skillpath.stores import oltp
 
 
 class NotFound(LookupError):
@@ -75,7 +75,7 @@ def profile_insights(employee_id: str) -> dict:
     k = key_for(employee_id)
     prof = read_json(settings.paths().silver / "profiles" / f"{k}.json")
     feats = read_json(settings.paths().silver / "features" / f"{k}.json")
-    from skillpath.features.store import skew_check
+    from skillpath.pipeline.s4_feature_store.store import skew_check
     return {"employee_key": k, "track": prof["track"], "unstructured": prof["unstructured"],
             "quality_flags": prof["quality_flags"], "features": feats["features"],
             "guard_report": feats["guard_report"], "feature_version": feats["feature_version"],

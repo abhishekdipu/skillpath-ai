@@ -8,11 +8,11 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from skillpath.core import settings
-from skillpath.common import log
-from skillpath.common.io import read_json, write_json
-from skillpath.ingestion.unstructured import merge, parse_text
-from skillpath.quality_gates import checks
-from skillpath.quality_gates.pii import DIRECT_IDENTIFIERS, mask_names, mask_obj, pseudonym
+from skillpath.core import log
+from skillpath.core.io import read_json, write_json
+from skillpath.pipeline.s2_quality_gates.unstructured import merge, parse_text
+from skillpath.pipeline.s2_quality_gates import checks
+from skillpath.governance.pii import DIRECT_IDENTIFIERS, mask_names, mask_obj, pseudonym
 
 STAGE = "quality_gates"
 
@@ -191,7 +191,7 @@ def run() -> dict:
     report = {"passed": [p["record_id"] for p in passed], "quarantined": quarantined,
               "catalogue_issues": cat_issues}
     write_json(settings.paths().silver / "_gate_report.json", report)
-    from skillpath.storage import oltp
+    from skillpath.stores import oltp
     oltp.upsert_vault(vault_rows)  # direct identifiers go ONLY to the restricted vault
     log.event(STAGE, "gate complete", passed=len(passed), quarantined=len(quarantined))
     return report

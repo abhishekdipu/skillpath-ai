@@ -8,12 +8,13 @@ Both are written from ONE call to compute_features(); `skew_check` proves they a
 from __future__ import annotations
 
 from skillpath.core import settings
-from skillpath.common import log
-from skillpath.common.io import read_json, write_json
-from skillpath.features.definitions import compute_features
-from skillpath.features.guards import skew_diff
-from skillpath.storage import oltp, olap
-from skillpath.storage.loader import reference, silver_profiles
+from skillpath.core import log
+from skillpath.core.io import read_json, write_json
+from skillpath.pipeline.s4_feature_store.definitions import compute_features
+from skillpath.pipeline.s4_feature_store.guards import skew_diff
+from skillpath.stores import oltp
+from skillpath.stores import olap
+from skillpath.pipeline.s3_storage.loader import reference, silver_profiles
 
 STAGE = "feature_store"
 

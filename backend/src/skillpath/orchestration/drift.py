@@ -5,9 +5,9 @@ from __future__ import annotations
 from statistics import mean
 
 from skillpath.core import settings
-from skillpath.common.io import read_json
-from skillpath.common.taxonomy import unknown_term_ratio
-from skillpath.storage import olap
+from skillpath.core.io import read_json
+from skillpath.domain.taxonomy import unknown_term_ratio
+from skillpath.stores import olap
 
 
 def snapshot() -> dict:

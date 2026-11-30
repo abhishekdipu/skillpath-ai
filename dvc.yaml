@@ -7,7 +7,7 @@ stages:
     cmd: uv run --project backend skillpath stage ingestion
     deps:
       - data/synthetic
-      - backend/src/skillpath/ingestion/ingest.py
+      - backend/src/skillpath/pipeline/s1_ingestion
     outs:
       - runtime/lake/bronze:
           cache: false
@@ -15,9 +15,9 @@ stages:
     cmd: uv run --project backend skillpath stage quality_gates
     deps:
       - runtime/lake/bronze
-      - backend/src/skillpath/quality_gates
-      - backend/src/skillpath/ingestion/unstructured.py
-      - backend/src/skillpath/common/taxonomy.py
+      - backend/src/skillpath/pipeline/s2_quality_gates
+      - backend/src/skillpath/governance
+      - backend/src/skillpath/domain
       - config/rules.yaml
     outs:
       - runtime/lake/silver/profiles:
@@ -38,7 +38,8 @@ stages:
       - runtime/lake/silver/profiles
       - runtime/lake/silver/reference
       - runtime/lake/silver/adhoc
-      - backend/src/skillpath/storage
+      - backend/src/skillpath/pipeline/s3_storage
+      - backend/src/skillpath/stores
     outs:
       - runtime/stores/vector.json:
           cache: false
@@ -48,10 +49,10 @@ stages:
       - runtime/lake/silver/profiles
       - runtime/lake/silver/schedules
       - runtime/lake/silver/reference
-      - backend/src/skillpath/features/definitions.py
-      - backend/src/skillpath/features/guards.py
-      - backend/src/skillpath/features/store.py
-      - backend/src/skillpath/plan_engine/selector.py
+      - backend/src/skillpath/pipeline/s4_feature_store
+      - backend/src/skillpath/domain/catalogue.py
+      - backend/src/skillpath/core/settings.py
+      - backend/src/skillpath/domain/taxonomy.py
       - config/feature_registry.yaml
     outs:
       - runtime/lake/silver/features:
@@ -62,7 +63,7 @@ stages:
       - runtime/lake/silver/features
       - runtime/lake/silver/reference
       - runtime/stores/vector.json
-      - backend/src/skillpath/plan_engine
+      - backend/src/skillpath/pipeline/s5_planning
       - config/rules.yaml
     outs:
       - runtime/outputs/plans:
@@ -72,7 +73,7 @@ stages:
     deps:
       - runtime/outputs/plans
       - runtime/lake/silver/features
-      - backend/src/skillpath/features/fairness.py
+      - backend/src/skillpath/pipeline/s6_fairness_audit
     outs:
       - runtime/outputs/governance/fairness_report.json:
           cache: false

@@ -4,8 +4,8 @@ import json
 
 def test_shift_and_leave_do_not_change_scores_or_modules(pipeline_root):
     root, _ = pipeline_root
-    from skillpath.features.definitions import compute_features
-    from skillpath.plan_engine.selector import select_modules
+    from skillpath.pipeline.s4_feature_store.definitions import compute_features
+    from skillpath.domain.catalogue import select_modules
     jds = json.loads((root / "runtime/lake/silver/reference/jds.json").read_text())
     modules = json.loads((root / "runtime/lake/silver/reference/modules.json").read_text())
     for pf in (root / "runtime/lake/silver/profiles").glob("*.json"):

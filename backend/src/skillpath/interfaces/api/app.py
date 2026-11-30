@@ -17,9 +17,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from skillpath import services
+from skillpath.interfaces import services
 from skillpath.core import settings
-from skillpath.services import NotFound
+from skillpath.interfaces.services import NotFound
 
 app = FastAPI(title="SkillPath AI API", version="0.1.0",
               description="Governed L&D plan pipeline: quality gates, feature store, plan engine, schedule events.")
@@ -67,7 +67,7 @@ def health():
 
 @app.post("/api/runs")
 def run_pipeline(req: RunRequest):
-    from skillpath.orchestration.pipeline import run
+    from skillpath.orchestration.runner import run
     with _lock:
         return run(fresh=req.fresh, with_events=req.with_events)
 
@@ -94,8 +94,8 @@ def plans(employee_id: str):
 
 @app.post("/api/employees/{employee_id}/plan")
 def on_demand_plan(employee_id: str):
-    from skillpath.features.store import materialize
-    from skillpath.plan_engine.generator import generate
+    from skillpath.pipeline.s4_feature_store.store import materialize
+    from skillpath.pipeline.s5_planning.generator import generate
     with _lock:
         k = _nf(services.key_for, employee_id)
         materialize()
@@ -117,7 +117,7 @@ def role_view(employee_id: str, role: str):
 
 @app.post("/api/employees/{employee_id}/approvals")
 def approve(employee_id: str, req: ApprovalRequest):
-    from skillpath.storage import oltp
+    from skillpath.stores import oltp
     k = _nf(services.key_for, employee_id)
     try:
         with _lock:
@@ -139,7 +139,7 @@ def diffs(employee_id: str | None = None):
 
 @app.post("/api/events")
 def submit_event(req: EventRequest):
-    from skillpath.schedule_events.listener import EventError, process_event
+    from skillpath.pipeline.s7_schedule_events.listener import EventError, process_event
     with _lock:
         try:
             d = process_event(req.model_dump(exclude_none=True))
@@ -152,7 +152,7 @@ def submit_event(req: EventRequest):
 
 @app.get("/api/search")
 def search(q: str, k: int = 5):
-    from skillpath.storage.vector import VectorStore
+    from skillpath.stores.vector import VectorStore
     try:
         return VectorStore.load().search(q, k=k)
     except FileNotFoundError:
@@ -176,4 +176,4 @@ if _DIST.exists():
 
 def main() -> None:
     import uvicorn
-    uvicorn.run("skillpath.api.app:app", host="127.0.0.1", port=8000, reload=False)
+    uvicorn.run("skillpath.interfaces.api.app:app", host="127.0.0.1", port=8000, reload=False)

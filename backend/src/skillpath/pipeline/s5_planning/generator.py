@@ -5,17 +5,18 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 
 from skillpath.core import settings
-from skillpath.common import log
-from skillpath.common.io import read_json, write_json
-from skillpath.common.taxonomy import label
-from skillpath.features.store import online_features, registry_version, schedule_for
-from skillpath.plan_engine.evaluation import build_evaluation
-from skillpath.plan_engine.scheduler import (hours_needed_for_deadline, next_monday_after, schedule,
+from skillpath.core import log
+from skillpath.core.io import read_json, write_json
+from skillpath.domain.taxonomy import label
+from skillpath.pipeline.s4_feature_store.store import online_features, registry_version, schedule_for
+from skillpath.pipeline.s5_planning.evaluation import build_evaluation
+from skillpath.pipeline.s5_planning.scheduler import (hours_needed_for_deadline, next_monday_after, schedule,
                                              validate_prerequisites)
-from skillpath.plan_engine.selector import select_modules, topo_order
-from skillpath.storage import oltp, olap
-from skillpath.storage.loader import reference
-from skillpath.storage.vector import VectorStore
+from skillpath.domain.catalogue import select_modules, topo_order
+from skillpath.stores import oltp
+from skillpath.stores import olap
+from skillpath.pipeline.s3_storage.loader import reference
+from skillpath.stores.vector import VectorStore
 
 STAGE = "plan_engine"
 TRACK_LABEL = {"onboarding": "New-Hire Onboarding", "promotion": "Internal Promotion", "poc_shift": "Work-Stack / PoC Shift"}

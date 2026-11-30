@@ -16,7 +16,7 @@ def test_three_tracks_have_v1_and_v2(pipeline_root):
 
 def test_prerequisites_respected_in_every_version(pipeline_root):
     root, _ = pipeline_root
-    from skillpath.plan_engine.scheduler import validate_prerequisites
+    from skillpath.pipeline.s5_planning.scheduler import validate_prerequisites
     modules = json.loads((root / "runtime/lake/silver/reference/modules.json").read_text())
     for p in _plans(root).values():
         assert validate_prerequisites(p["items"], modules) == []
@@ -56,6 +56,6 @@ def test_deadline_pull_in_flags_at_risk_for_human(pipeline_root):
 
 def test_duplicate_event_is_idempotent(pipeline_root):
     root, _ = pipeline_root
-    from skillpath.schedule_events.listener import process_event
+    from skillpath.pipeline.s7_schedule_events.listener import process_event
     ev = json.loads((root / "data/synthetic/events/EVT-001_release_crunch_E1001.json").read_text())
     assert process_event(ev) is None

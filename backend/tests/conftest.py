@@ -17,7 +17,7 @@ def pipeline_root(tmp_path_factory):
     shutil.copytree(REPO / "data" / "synthetic", root / "data" / "synthetic")
     shutil.copytree(REPO / "config", root / "config")
     os.environ["SKILLPATH_ROOT"] = str(root)
-    from skillpath.orchestration.pipeline import run
+    from skillpath.orchestration.runner import run
     manifest = run(fresh=True, with_events=True)
     assert manifest["status"] == "SUCCESS", manifest
     return root, manifest

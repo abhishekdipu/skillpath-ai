@@ -10,8 +10,8 @@ from __future__ import annotations
 from datetime import date, timedelta
 from statistics import mean
 
-from skillpath.features.guards import assert_no_forbidden, point_in_time
-from skillpath.plan_engine.selector import prerequisite_depth, select_modules
+from skillpath.pipeline.s4_feature_store.guards import assert_no_forbidden, point_in_time
+from skillpath.domain.catalogue import prerequisite_depth, select_modules
 
 
 def current_levels(p: dict) -> dict[str, int]:

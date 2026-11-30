@@ -13,11 +13,11 @@ import copy
 from statistics import mean
 
 from skillpath.core import settings
-from skillpath.common.io import read_json
-from skillpath.features.definitions import compute_features
-from skillpath.plan_engine.selector import select_modules
-from skillpath.storage import oltp
-from skillpath.storage.loader import reference, silver_profiles
+from skillpath.core.io import read_json
+from skillpath.pipeline.s4_feature_store.definitions import compute_features
+from skillpath.domain.catalogue import select_modules
+from skillpath.stores import oltp
+from skillpath.pipeline.s3_storage.loader import reference, silver_profiles
 
 SCORE_KEYS = ("jd_match_score", "skill_gaps", "improvement_severity", "feedback_strength", "requirements")
 

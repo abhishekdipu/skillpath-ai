@@ -6,7 +6,7 @@ import re
 from functools import lru_cache
 
 from skillpath.core import settings
-from skillpath.common.io import read_json
+from skillpath.core.io import read_json
 
 
 @lru_cache

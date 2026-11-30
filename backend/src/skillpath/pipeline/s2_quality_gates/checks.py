@@ -14,8 +14,8 @@ from datetime import date
 from pydantic import ValidationError
 
 from skillpath.core import settings
-from skillpath.common.taxonomy import skill_ids
-from skillpath.quality_gates.models import Profile, level_range_errors
+from skillpath.domain.taxonomy import skill_ids
+from skillpath.domain.models import Profile, level_range_errors
 
 
 def issue(check: str, severity: str, detail: str, fallback: str | None = None) -> dict:

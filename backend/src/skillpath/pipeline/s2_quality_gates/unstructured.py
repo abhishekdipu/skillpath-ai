@@ -8,7 +8,7 @@ Free text is (1) PII-masked, (2) parsed into skill requirements with line-level 
 
 from __future__ import annotations
 
-from skillpath.common.taxonomy import extract_requirements
+from skillpath.domain.taxonomy import extract_requirements
 
 
 def reconcile(extractions: list[dict], baseline: dict[str, int]) -> dict:
